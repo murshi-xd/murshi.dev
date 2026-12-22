@@ -247,10 +247,18 @@ section:nth-of-type(even){
 /* Refined responsive navigation */
 header.wrap{
   position:sticky;top:0;z-index:100;
+  background:transparent;
+  border-bottom:0;
+}
+header.wrap::before{
+  content:"";position:absolute;z-index:-1;
+  top:0;bottom:0;left:50%;width:100vw;
+  transform:translateX(-50%);
   background:rgba(21,34,56,.84);
   border-bottom:1px solid rgba(190,211,238,.14);
   -webkit-backdrop-filter:blur(18px);
   backdrop-filter:blur(18px);
+  pointer-events:none;
 }
 header.wrap nav{
   min-height:78px;
