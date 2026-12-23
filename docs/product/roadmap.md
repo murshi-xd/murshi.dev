@@ -20,7 +20,8 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 
 ## Current status
 - Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
-- Phase 2 has started: the native homepage, Learn, Courses, Engineering Notes and Projects routes are present.
+- Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
 - The original portfolio remains available at `/portfolio/index.html` during content migration.
 - Courses and notes are explicitly marked unpublished until real content is ready.
+- Resources link to official documentation; no learner accounts, backend data or fake contact forms are introduced.
 - No backend, identity, payment or AI integrations are active.
