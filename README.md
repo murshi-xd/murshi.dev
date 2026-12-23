@@ -18,6 +18,9 @@ Technology education and learning platform.
 - `/courses` — course catalogue landing page; no courses are published yet.
 - `/notes` — engineering-notes landing page; no notes are published yet.
 - `/projects` — link to the preserved project portfolio.
+- `/resources` — curated links to official engineering documentation and primary references.
+- `/about` — background, focus areas and engineering principles.
+- `/contact` — direct email and professional links.
 
 ## Requirements
 Node.js 20.9+ and npm 10+.
