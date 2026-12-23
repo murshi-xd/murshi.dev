@@ -9,11 +9,18 @@ Technology education and learning platform.
 - Tailwind CSS v4; brand tokens in `src/app/globals.css`.
 - Reusable UI, layout and shared components under `src/components/`.
 - Zod for runtime validation at data boundaries when needed.
-- Verified existing portfolio retained at `public/portfolio/`; root temporarily redirects there to preserve the current experience during migration.
+- Native routes are served from `src/app/`; the original portfolio remains available at `/portfolio/index.html` during content migration.
 - No database, authentication, payments or AI services are connected in this phase.
 
+## Public routes
+- `/` — platform homepage.
+- `/learn` — learning-path overview.
+- `/courses` — course catalogue landing page; no courses are published yet.
+- `/notes` — engineering-notes landing page; no notes are published yet.
+- `/projects` — link to the preserved project portfolio.
+
 ## Requirements
-Node.js 20.9+ (Node 24 LTS recommended), npm 10+.
+Node.js 20.9+ and npm 10+.
 
 ## Commands
 ```bash
