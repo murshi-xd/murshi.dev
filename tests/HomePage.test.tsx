@@ -14,6 +14,9 @@ describe('HomePage', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/courses');
     expect(screen.getByRole('link', { name: 'Engineering notes' })).toHaveAttribute('href', '/notes');
+    expect(screen.getByRole('link', { name: 'Resources' })).toHaveAttribute('href', '/resources');
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
   });
 
   it('exposes the learning and projects pathways', () => {
