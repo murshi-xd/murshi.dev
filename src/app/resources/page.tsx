@@ -108,6 +108,7 @@ export default function ResourcesPage() {
                       </div>
                       <a
                         href={resource.href}
+                        aria-label={`Open ${resource.name}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-blue-300 hover:text-white focus-visible:text-white"
