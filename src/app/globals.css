@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --color-brand-navy: #10151f;
+  --color-brand-blue: #2563eb;
+  --color-brand-off-white: #f8fafc;
+  --color-brand-slate: #94a3b8;
+  --color-surface: #172131;
+  --color-border: rgb(148 163 184 / 18%);
+  --font-heading: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: Inter, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono', 'SFMono-Regular', monospace;
+}
+@theme inline {
+  --color-brand-navy: var(--color-brand-navy);
+  --color-brand-blue: var(--color-brand-blue);
+  --color-brand-off-white: var(--color-brand-off-white);
+  --color-brand-slate: var(--color-brand-slate);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--color-brand-navy); }
+body { min-height: 100vh; margin: 0; background: var(--color-brand-navy); color: var(--color-brand-off-white); font-family: var(--font-body); text-rendering: optimizeLegibility; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+::selection { background: rgb(37 99 235 / 35%); color: white; }
