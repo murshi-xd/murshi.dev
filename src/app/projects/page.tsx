@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Code2 } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Projects',
   description: 'Software and engineering projects by Muhammed Murshid.',
-};
+  path: '/projects',
+});
 
 export default function ProjectsPage() {
   return (
