@@ -33,12 +33,12 @@ export default function ProjectsPage() {
                 The original project portfolio remains available while its content is migrated into
                 the new site.
               </p>
-              <a
+              <Link
                 href="/portfolio/index.html"
                 className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white"
               >
                 Open existing portfolio <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </Card>
           <Link href="/" className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-white">
