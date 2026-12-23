@@ -13,7 +13,7 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 ## Phases
 1. **Engineering foundation:** audit, framework, design tokens, reusable components, docs, linting and tests.
 2. **Public website:** Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
-3. **Learning experience:** course discovery, learning paths, modules, lessons and progress-ready structured content. Clearly distinguish mock data from persisted learner data.
+3. **Learning experience:** course discovery, learning paths, modules, lessons and progress-ready structured content.
 4. **Backend and identity:** only after approval; evaluate Supabase Auth, PostgreSQL, RLS, storage, enrolments and progress.
 5. **AI learning support:** only after approval and reliable content, permissions and retrieval foundations; include citations, evaluations, injection controls, privacy and escalation.
 6. **Production readiness:** security, accessibility, performance, SEO, observability, recovery and E2E testing.
@@ -22,6 +22,6 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
 - Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
 - The original portfolio remains available at `/portfolio/index.html` during content migration.
-- Courses and notes are explicitly marked unpublished until real content is ready.
-- Resources link to official documentation; no learner accounts, backend data or fake contact forms are introduced.
-- No backend, identity, payment or AI integrations are active.
+- Courses and notes remain clearly labelled until their actual content is published.
+- Phase 3 has started with a Zod-validated local course contract, an AI Engineering Foundations outline preview and a dynamic course-detail route.
+- There is no enrolment, learner progress, backend, identity, payment or AI integration.

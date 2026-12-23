@@ -6,12 +6,18 @@ Murshi.dev is a technology education platform built incrementally on Next.js App
 ## Public route structure
 - `/`: platform homepage and learning entry points.
 - `/learn`: learning-path overview.
-- `/courses`: course catalogue landing page.
+- `/courses`: course catalogue.
+- `/courses/[slug]`: course outline and curriculum preview.
 - `/notes`: engineering-notes landing page.
 - `/projects`: project portfolio migration entry point.
 - `/resources`: curated official documentation links.
 - `/about`: author background and engineering principles.
 - `/contact`: direct contact channels.
+
+## Content boundary
+Course records are validated with Zod in `src/content/courses.ts`. Catalogue and course-detail pages consume this contract rather than embedding content in presentation components. Content status is explicit: planned, draft or published. The initial course is an outline preview only; lessons and enrolment are not available.
+
+Keep the content contract independent of the storage mechanism. When persistence is approved, introduce a server-side repository/service adapter that maps Supabase records to the same validated domain shape. Do not add database access or authoring permissions to client components.
 
 ## Migration bridge
 The original portfolio is preserved under `public/portfolio/` with its relative image assets and remains available at `/portfolio/index.html`. Native routes now serve the public site. The old portfolio remains intact while its project and professional content is migrated; do not remove it until native pages pass content, visual, responsive, accessibility and SEO parity checks.
@@ -21,9 +27,9 @@ The original portfolio is preserved under `public/portfolio/` with its relative 
 - `components/ui/`: reusable presentation primitives.
 - `components/layout/`: navigation, footer and page chrome.
 - `components/shared/`: shared page composition.
-- `content/` (future): structured editorial/course content.
+- `content/`: validated static course and editorial content.
 - `features/` (future): domain features when justified.
-- `lib/` (future): validation, configuration and service boundaries.
+- `lib/`: metadata and shared service boundaries.
 
 Keep abstractions proportionate. Local structured content can precede a database. Supabase and external APIs require explicit approval.
 

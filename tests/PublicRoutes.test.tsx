@@ -2,7 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import AboutPage from '@/app/about/page';
 import ContactPage from '@/app/contact/page';
+import CourseDetailPage from '@/app/courses/[slug]/page';
 import ResourcesPage from '@/app/resources/page';
+import { getCourseBySlug, getCourses } from '@/content/courses';
 import NotFound from '@/app/not-found';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
@@ -72,5 +74,24 @@ describe('public information pages', () => {
       'rel',
       'noopener noreferrer',
     );
+  });
+
+  it('validates planned course content and renders an outline preview', async () => {
+    const course = getCourseBySlug('ai-engineering-foundations');
+
+    expect(getCourses()).toHaveLength(1);
+    expect(course?.status).toBe('in-development');
+    expect(course?.modules).toHaveLength(4);
+
+    const page = await CourseDetailPage({
+      params: Promise.resolve({ slug: 'ai-engineering-foundations' }),
+    });
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'AI Engineering Foundations',
+    );
+    expect(screen.getByText('Lessons are not published and enrolment is not available yet.')).toBeInTheDocument();
+    expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
   });
 });
