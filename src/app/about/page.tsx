@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import { ArrowRight, BrainCircuit, Code2, GraduationCap, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { PageLayout } from '@/components/layout/PageLayout';
@@ -6,10 +6,11 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'About',
   description: 'Learn about Muhammed Murshid and the engineering principles behind Murshi.dev.',
-};
+  path: '/about',
+});
 
 const principles = [
   {
