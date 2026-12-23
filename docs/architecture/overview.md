@@ -4,10 +4,10 @@
 Murshi.dev is a technology education platform built incrementally on Next.js App Router, React and strict TypeScript. Public content should remain server-rendered by default. Client code is reserved for genuine interaction.
 
 ## Migration bridge
-The verified live source is `murshi-portfolio/index.html`. It is preserved under `public/portfolio/` with its relative image assets. The root route temporarily redirects to `/portfolio/`, preserving the existing experience while native routes are implemented. This is transitional, not the target architecture. Do not remove it until native pages pass content, visual, responsive, accessibility and SEO parity checks.
+The original portfolio is preserved under `public/portfolio/` with its relative image assets and remains available at `/portfolio/index.html`. The native homepage now serves at `/`. The Learn, Courses, Engineering Notes and Projects routes provide the first public information architecture. The old portfolio remains intact while its content is migrated; do not remove it until native pages pass content, visual, responsive, accessibility and SEO parity checks.
 
 ## Boundaries
-- `app/`: route composition, layouts and metadata.
+- `app/`: route composition and page metadata.
 - `components/ui/`: reusable presentation primitives.
 - `components/layout/`: navigation, footer and page chrome.
 - `components/shared/`: shared page composition.
