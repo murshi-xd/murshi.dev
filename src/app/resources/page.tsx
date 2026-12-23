@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import { ArrowUpRight, BookOpen, BrainCircuit, Cloud, Code2, Database, ShieldCheck } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Resources',
   description: 'A curated starting point for official engineering, AI, data, cloud and security documentation.',
-};
+  path: '/resources',
+});
 
 const collections = [
   {
