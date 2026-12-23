@@ -7,7 +7,7 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Think like an engineer.Build with AI.',
+      /Think like an engineer\.\s*Build with AI\./,
     );
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/courses');
