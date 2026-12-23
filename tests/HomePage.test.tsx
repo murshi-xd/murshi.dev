@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
 
@@ -14,9 +14,10 @@ describe('HomePage', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/courses');
     expect(screen.getByRole('link', { name: 'Engineering notes' })).toHaveAttribute('href', '/notes');
-    expect(screen.getByRole('link', { name: 'Resources' })).toHaveAttribute('href', '/resources');
-    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
-    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
+    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(navigation.getByRole('link', { name: 'Resources' })).toHaveAttribute('href', '/resources');
+    expect(navigation.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
+    expect(navigation.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
   });
 
   it('exposes the learning and projects pathways', () => {
