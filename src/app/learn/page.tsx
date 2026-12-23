@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { ArrowRight, BrainCircuit, Cloud, Network, Workflow } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
@@ -6,10 +6,11 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Learn',
   description: 'Explore the engineering foundations behind AI, software architecture and production systems.',
-};
+  path: '/learn',
+});
 
 const paths = [
   {
