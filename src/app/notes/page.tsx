@@ -1,14 +1,15 @@
-import type { Metadata } from 'next';
+import { createPageMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { ArrowRight, FileText } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: 'Engineering Notes',
   description: 'Technical notes on AI engineering, software architecture and production systems.',
-};
+  path: '/notes',
+});
 
 export default function NotesPage() {
   return (
