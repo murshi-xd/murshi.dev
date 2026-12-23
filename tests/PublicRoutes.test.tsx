@@ -3,6 +3,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import AboutPage from '@/app/about/page';
 import ContactPage from '@/app/contact/page';
 import ResourcesPage from '@/app/resources/page';
+import NotFound from '@/app/not-found';
+import robots from '@/app/robots';
+import sitemap from '@/app/sitemap';
 
 afterEach(cleanup);
 
@@ -34,6 +37,27 @@ describe('public information pages', () => {
       'href',
       'https://github.com/murshi-xd',
     );
+  });
+
+  it('renders a useful branded not-found page', () => {
+    render(<NotFound />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'This page isn’t part of the system.',
+    );
+    expect(screen.getByRole('link', { name: /Go home/i })).toHaveAttribute('href', '/');
+  });
+
+  it('exposes the public sitemap and crawler rules', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toContain('https://murshi.dev/');
+    expect(urls).toContain('https://murshi.dev/resources');
+    expect(urls).toContain('https://murshi.dev/contact');
+
+    expect(robots()).toEqual({
+      rules: { userAgent: '*', allow: '/' },
+      sitemap: 'https://murshi.dev/sitemap.xml',
+    });
   });
 
   it('lists official resources with safe external-link attributes', () => {
