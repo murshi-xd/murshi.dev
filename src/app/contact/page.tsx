@@ -1,5 +1,5 @@
 import { createPageMetadata } from '@/lib/metadata';
-import { ArrowUpRight, Github, Linkedin, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, GitBranch, Mail, MessageCircle } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
@@ -12,14 +12,14 @@ export const metadata = createPageMetadata({
 
 const channels = [
   {
-    icon: Linkedin,
+    icon: BriefcaseBusiness,
     name: 'LinkedIn',
     description: 'Professional updates and conversations.',
     href: 'https://linkedin.com/in/murshidpp',
     action: 'Connect on LinkedIn',
   },
   {
-    icon: Github,
+    icon: GitBranch,
     name: 'GitHub',
     description: 'Code, repositories and project work.',
     href: 'https://github.com/murshi-xd',
