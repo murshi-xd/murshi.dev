@@ -1,0 +1,23 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import HomePage from '@/app/page';
+
+describe('HomePage', () => {
+  it('renders the platform message and primary navigation', () => {
+    render(<HomePage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Think like an engineer.Build with AI.',
+    );
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/courses');
+    expect(screen.getByRole('link', { name: 'Engineering notes' })).toHaveAttribute('href', '/notes');
+  });
+
+  it('exposes the learning and projects pathways', () => {
+    render(<HomePage />);
+
+    expect(screen.getAllByRole('link', { name: /Explore learning/i }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: 'View projects' })).toHaveAttribute('href', '/projects');
+  });
+});
