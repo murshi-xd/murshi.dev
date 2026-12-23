@@ -19,4 +19,8 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 6. **Production readiness:** security, accessibility, performance, SEO, observability, recovery and E2E testing.
 
 ## Current status
-Core Phase 0 audit complete. Phase 1 foundation in progress. Existing portfolio remains available through a temporary migration bridge. No backend or AI integrations are active.
+- Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
+- Phase 2 has started: the native homepage, Learn, Courses, Engineering Notes and Projects routes are present.
+- The original portfolio remains available at `/portfolio/index.html` during content migration.
+- Courses and notes are explicitly marked unpublished until real content is ready.
+- No backend, identity, payment or AI integrations are active.
