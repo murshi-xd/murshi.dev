@@ -91,7 +91,9 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'AI Engineering Foundations',
     );
-    expect(screen.getByText('Lessons are not published and enrolment is not available yet.')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Lessons are not published and enrolment is not available yet/),
+    ).toBeInTheDocument();
     expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
   });
 });

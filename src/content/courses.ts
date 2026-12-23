@@ -1,27 +1,43 @@
 import { z } from 'zod';
 
+const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
 const lessonSchema = z.object({
-  slug: z.string().min(1),
+  slug: slugSchema,
   title: z.string().min(1),
   summary: z.string().min(1),
   status: z.enum(['planned', 'draft', 'published']),
 });
 
 const moduleSchema = z.object({
-  slug: z.string().min(1),
+  slug: slugSchema,
   title: z.string().min(1),
   summary: z.string().min(1),
   lessons: z.array(lessonSchema).min(1),
 });
 
 const courseSchema = z.object({
-  slug: z.string().min(1),
+  slug: slugSchema,
   title: z.string().min(1),
   description: z.string().min(1),
   level: z.string().min(1),
   status: z.enum(['in-development', 'published']),
   outcomes: z.array(z.string().min(1)).min(1),
   modules: z.array(moduleSchema).min(1),
+}).superRefine((course, context) => {
+  if (course.status !== 'published') return;
+
+  course.modules.forEach((module, moduleIndex) => {
+    module.lessons.forEach((lesson, lessonIndex) => {
+      if (lesson.status !== 'published') {
+        context.addIssue({
+          code: 'custom',
+          message: 'A published course can only expose published lessons.',
+          path: ['modules', moduleIndex, 'lessons', lessonIndex, 'status'],
+        });
+      }
+    });
+  });
 });
 
 export type Course = z.infer<typeof courseSchema>;
