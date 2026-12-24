@@ -27,7 +27,7 @@ Lesson records live in `src/content/lessons.ts` and are validated independently 
 - Course and module identifiers, stable slug, title and summary.
 - Explicit draft or published state and an estimated reading time.
 - Measurable learning outcomes.
-- Ordered content blocks for leads, headings, paragraphs, lists, callouts and labelled code examples.
+- Ordered content blocks for leads, headings, paragraphs, lists, callouts and labelled JSON, TypeScript or Python code examples.
 - Primary documentation and security references.
 
 Draft lesson pages carry a visible draft notice and `noindex, nofollow` metadata. Only published lessons are added to the sitemap. The course itself remains in development until its content and learning experience have been reviewed.

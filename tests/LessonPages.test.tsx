@@ -22,7 +22,10 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(2);
+    expect(getLessons()).toHaveLength(3);
+    const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
+    expect(third?.status).toBe('draft');
+    expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -43,9 +46,13 @@ describe('course lessons', () => {
       'href',
       'https://developers.openai.com/api/docs/guides/structured-outputs',
     );
-    expect(screen.getByRole('link', { name: /Previous lesson: The LLM application landscape/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: `Previous lesson: The LLM application landscape` })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/${firstLessonSlug}`,
+    );
+    expect(screen.getByRole('link', { name: 'Next lesson: Embeddings and semantic search' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
     );
   });
 
@@ -62,8 +69,32 @@ describe('course lessons', () => {
     );
   });
 
+  it('renders the embeddings lesson with a Python semantic-search example', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({
+        slug: courseSlug,
+        lessonSlug: 'embeddings-and-semantic-search',
+      }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Embeddings and semantic search',
+    );
+    expect(screen.getByText('A small semantic-search example with Sentence Transformers')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Vector embeddings/i })).toHaveAttribute(
+      'href',
+      'https://developers.openai.com/api/docs/guides/embeddings',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Context and structured outputs' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
+    );
+  });
+
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug]) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -89,6 +120,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Context and structured outputs' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
+    );
+    expect(screen.getByRole('link', { name: 'Embeddings and semantic search' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();

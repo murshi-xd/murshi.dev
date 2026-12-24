@@ -6,7 +6,7 @@ const contentBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('paragraph'), text: z.string().min(1) }),
   z.object({
     type: z.literal('code'),
-    language: z.enum(['json', 'typescript']),
+    language: z.enum(['json', 'typescript', 'python']),
     label: z.string().min(1),
     code: z.string().min(1),
   }),
@@ -488,6 +488,228 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         "title": "JSON Schema: objects and properties",
         "publisher": "JSON Schema documentation",
         "url": "https://json-schema.org/understanding-json-schema/reference/object"
+      }
+    ]
+  },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "retrieval-and-knowledge",
+    "slug": "embeddings-and-semantic-search",
+    "title": "Embeddings and semantic search",
+    "summary": "Understand how text becomes vectors, how similarity ranking works, and how to evaluate semantic retrieval instead of trusting a score.",
+    "status": "draft",
+    "durationMinutes": 25,
+    "outcomes": [
+      "Explain what an embedding represents and what it does not guarantee.",
+      "Describe the corpus-embedding and query-embedding stages of semantic search.",
+      "Compare lexical search, semantic search and hybrid retrieval.",
+      "Explain cosine similarity and why a similarity score is not a probability.",
+      "Identify the metadata, model-version and permission controls required for a reliable vector index.",
+      "Evaluate retrieval quality using labelled queries and relevant metrics."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "Semantic search starts by representing text as vectors, then finding the stored vectors most related to a query. It can retrieve useful material even when the wording differs—but a high similarity score is only a ranking signal, not proof that a result answers the question."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "What is an embedding?"
+      },
+      {
+        "type": "paragraph",
+        "text": "An embedding is a numerical vector produced by an embedding model from an input such as a sentence, paragraph or document. The model maps the input into a vector space that it has learned to make useful for a task. Similarity between vectors can then be used to rank related inputs."
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, a search for “reset my login credentials” may retrieve a document titled “How to change your password”, even when the exact words do not match. That is the motivation behind semantic search: retrieve by learned relationships in the representation rather than relying only on exact keyword overlap."
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "What an embedding is not",
+        "text": "An embedding is not a miniature copy of the original document, a human-readable explanation of its meaning, a unique identifier or a guarantee that two pieces of text are factually equivalent."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "The two sides of semantic search"
+      },
+      {
+        "type": "paragraph",
+        "text": "A basic semantic-search system has two paths. The indexing path prepares the searchable corpus. The query path converts a user's question into the same vector space and searches the stored representations."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Prepare the corpus: decide what each searchable record represents and retain its source identifier and metadata.",
+          "Embed the corpus: pass each text unit through the selected embedding model and store its vector with the corresponding record.",
+          "Embed the query: process the user's search text with the compatible query-embedding configuration.",
+          "Retrieve candidates: compare the query vector with stored vectors and rank the closest matches.",
+          "Apply filters and checks: enforce access rules, remove ineligible records and retain useful source metadata.",
+          "Return evidence: provide the selected text and source information to the next application stage."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "The corpus does not normally need to be embedded again for every user question. You create or update embeddings when source content changes, while each new query is embedded at search time. The next lesson will look more closely at how source documents are divided into retrieval units."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Lexical search and semantic search"
+      },
+      {
+        "type": "paragraph",
+        "text": "Lexical search looks for matching terms or tokens. It is often strong when a user knows the exact product code, error identifier, person's name or phrase. Semantic search looks for learned relationships in the text representations and can be useful for paraphrases, synonyms and natural-language questions."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Lexical retrieval: useful for exact terms, identifiers, codes and rare names.",
+          "Dense semantic retrieval: useful when the query and document express related ideas using different wording.",
+          "Hybrid retrieval: combines lexical and semantic candidates or scores to use the strengths of both."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "These approaches are not mutually exclusive. A production search system may combine keyword matching, vector similarity, metadata filters and a later reranking step. Choose the retrieval design using the types of questions and source material your users actually have."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Similarity: ranking, not certainty"
+      },
+      {
+        "type": "paragraph",
+        "text": "A similarity function compares two vectors. Cosine similarity measures the cosine of the angle between them. When vectors are normalised to unit length, their dot product equals cosine similarity, which can make ranking efficient."
+      },
+      {
+        "type": "paragraph",
+        "text": "A score tells you how close two vectors are under the selected representation and metric. It does not directly tell you the probability that a document is relevant, correct or sufficient to answer a question. Scores can vary across models, datasets and retrieval tasks."
+      },
+      {
+        "type": "code",
+        "language": "python",
+        "label": "A small semantic-search example with Sentence Transformers",
+        "code": "from sentence_transformers import SentenceTransformer, util\n\nmodel = SentenceTransformer(\"sentence-transformers/all-MiniLM-L6-v2\")\n\ndocuments = [\n    \"Reset your password from the account security page.\",\n    \"Enable multi-factor authentication to protect sign-in.\",\n    \"Update your billing details from account settings.\",\n]\n\nquery = \"How can I make my login more secure?\"\n\ndocument_vectors = model.encode_document(\n    documents,\n    convert_to_tensor=True,\n)\nquery_vector = model.encode_query(\n    [query],\n    convert_to_tensor=True,\n)\n\nhits = util.semantic_search(\n    query_vector,\n    document_vectors,\n    top_k=2,\n)[0]\n\nfor hit in hits:\n    source_text = documents[hit[\"corpus_id\"]]\n    print(round(hit[\"score\"], 3), source_text)"
+      },
+      {
+        "type": "paragraph",
+        "text": "This example demonstrates the retrieval flow, not a complete production service. Sentence Transformers provides query/document encoding methods for retrieval models that use different prompts or task modes for queries and passages. When a selected model does not define specialised prompts, those methods behave like its regular encoding method. Check the model card and library documentation before assuming all embedding models behave the same way."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Choosing a retrieval cutoff"
+      },
+      {
+        "type": "paragraph",
+        "text": "A common mistake is to choose an arbitrary similarity threshold and assume every result above it is relevant. A score such as 0.75 is not universally meaningful. Build a labelled set of representative queries, including questions for which the correct outcome is to return no result, and measure how the system behaves."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Precision at k: the share of the top-k retrieved results that are relevant.",
+          "Recall at k: the share of all known relevant results that appear in the top-k.",
+          "Mean reciprocal rank: rewards systems that place the first relevant result near the top.",
+          "No-result behaviour: checks whether the system can avoid presenting weak matches as useful evidence."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "If your system retrieves the right document but places it too low in the list, you may need a better ranking strategy. If the right document is not retrieved at all, investigate the source text, retrieval units, embedding model, query formulation and filters before adding a reranker."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "The vector index is part of your data architecture"
+      },
+      {
+        "type": "paragraph",
+        "text": "A vector database or search engine can index embeddings and find nearest neighbours efficiently. Approximate nearest-neighbour indexes trade some exactness for speed and scale; the practical trade-off should be measured on your own workload. Small datasets can also be searched directly without a specialised vector database."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Store a stable source ID and enough metadata to trace a result back to its original record.",
+          "Keep the embedding model, version and vector dimensions consistent within an index.",
+          "Re-embed the corpus when changing to an incompatible embedding model or vector space.",
+          "Use metadata filters for tenant, document status, language or other access boundaries.",
+          "Enforce permissions in the application and data layer; do not rely on the model or prompt to hide unauthorised records.",
+          "Plan how edits and deletions in the source system update or remove the corresponding vectors."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "A vector match is not an access decision",
+        "text": "A nearest-neighbour search can return a vector that is similar to the query but belongs to a record the caller must not see. Apply access controls to the underlying records and the retrieval query, then verify access before exposing the content."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: build a small relevance set"
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a collection of 15–20 short support articles. Write ten natural-language questions, including paraphrases and at least two questions that have no answer in the collection. For each query, label which documents are relevant before running the embedding search."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Run lexical search and semantic search over the same collection.",
+          "Compare the top three results for each query and record where the methods differ.",
+          "Calculate precision@3 and recall@3 from your labels.",
+          "Identify queries where an exact identifier or rare term makes lexical retrieval useful.",
+          "Test a hybrid approach and compare the same metrics.",
+          "Choose a no-result rule from the observed data instead of assuming a universal similarity threshold."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "What does an embedding model produce, and why is the vector not a probability?",
+          "Why can the corpus usually be embedded ahead of the user's search request?",
+          "When might lexical search outperform semantic search?",
+          "What changes when you move from cosine similarity to another ranking metric?",
+          "Why must the embedding model and vector dimensions be consistent within an index?",
+          "How would you evaluate a retrieval system that sometimes should return no results?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Vector embeddings",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/embeddings"
+      },
+      {
+        "title": "Semantic Search",
+        "publisher": "Sentence Transformers documentation",
+        "url": "https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html"
+      },
+      {
+        "title": "Sentence Transformers usage",
+        "publisher": "Sentence Transformers documentation",
+        "url": "https://www.sbert.net/docs/sentence_transformer/usage/usage.html"
+      },
+      {
+        "title": "Retrieve & Re-Rank",
+        "publisher": "Sentence Transformers documentation",
+        "url": "https://www.sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html"
       }
     ]
   },

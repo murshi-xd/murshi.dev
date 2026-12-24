@@ -65,7 +65,7 @@ function LessonBlock({ block }: { block: LessonBlock }) {
             {block.label}
           </figcaption>
           <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm">
-            <code className={block.language === 'json' ? 'language-json' : 'language-typescript'}>
+            <code className={block.language === 'json' ? 'language-json' : block.language === 'python' ? 'language-python' : 'language-typescript'}>
               {block.code}
             </code>
           </pre>

@@ -89,7 +89,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'embeddings-and-semantic-search',
             title: 'Embeddings and semantic search',
             summary: 'Build an intuition for vector representations and similarity search.',
-            status: 'planned',
+            status: 'draft',
           },
           {
             slug: 'retrieval-augmented-generation',
