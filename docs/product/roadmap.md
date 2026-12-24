@@ -22,6 +22,6 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
 - Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
 - The original portfolio remains available at `/portfolio/index.html` during content migration.
-- Courses and notes remain clearly labelled until their actual content is published.
-- Phase 3 has started with a Zod-validated local course contract, an AI Engineering Foundations outline preview and a dynamic course-detail route.
-- There is no enrolment, learner progress, backend, identity, payment or AI integration.
+- The first Phase 3 lesson route and structured content model are implemented as a draft preview for review.
+- AI Engineering Foundations remains in development; no lesson is published and enrolment is unavailable.
+- There is no learner progress, backend, identity, payment or AI integration.

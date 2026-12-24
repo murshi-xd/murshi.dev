@@ -70,7 +70,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'llm-application-landscape',
             title: 'The LLM application landscape',
             summary: 'Models, application code, context, tools and the systems around them.',
-            status: 'planned',
+            status: 'draft',
           },
           {
             slug: 'context-and-structured-outputs',

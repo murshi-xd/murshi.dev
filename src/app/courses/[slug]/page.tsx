@@ -124,10 +124,19 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                             ) : (
                               <CircleDashed size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
                             )}
-                            <div>
-                              <p className="text-sm font-medium text-slate-200">{lesson.title}</p>
+                            <div className="min-w-0">
+                              {lesson.status === 'planned' ? (
+                                <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
+                              ) : (
+                                <Link
+                                  href={`/courses/${course.slug}/lessons/${lesson.slug}`}
+                                  className="text-sm font-semibold text-blue-300 hover:text-white"
+                                >
+                                  {lesson.title}
+                                </Link>
+                              )}
                               <p className="mt-1 text-xs leading-5 text-slate-500">{lesson.summary}</p>
-                              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+                              <p className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${lesson.status === 'published' ? 'text-emerald-300' : lesson.status === 'draft' ? 'text-amber-200' : 'text-slate-600'}`}>
                                 {lesson.status}
                               </p>
                             </div>
