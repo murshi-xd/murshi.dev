@@ -1496,6 +1496,295 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       }
     ]
   },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "evaluation-and-trust",
+    "slug": "evaluating-llm-systems",
+    "title": "Evaluating LLM systems",
+    "summary": "Build representative evaluation datasets, measure each system layer, compare versions and monitor quality after release.",
+    "status": "draft",
+    "durationMinutes": 30,
+    "outcomes": [
+      "Explain why evaluation must cover the application and workflow, not only the model response.",
+      "Build a representative dataset with reference answers and edge cases.",
+      "Choose deterministic, model-based and human evaluation methods for different criteria.",
+      "Measure retrieval, generation, tool use and end-to-end task success separately.",
+      "Compare versions with repeatable offline experiments and regression thresholds.",
+      "Use production traces and human feedback to identify new evaluation cases.",
+      "Recognise evaluator bias, privacy risks and limits of aggregate scores."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "An LLM system can produce fluent answers while retrieving the wrong documents, calling the wrong tool or violating an important business rule. Evaluation needs to measure the behaviour of the whole application and make failures visible before and after release."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Define what good means before measuring it"
+      },
+      {
+        "type": "paragraph",
+        "text": "An evaluation is a structured way to test whether a system meets a defined quality criterion. Begin with the task and the user outcome, then identify the parts of the system that influence that outcome. A single overall score can hide the reason a workflow failed, so define criteria at the component level as well as end to end."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Input understanding: did the system identify the user's intent and constraints?",
+          "Retrieval: did it find the right evidence and respect source permissions?",
+          "Generation: is the answer correct, relevant, complete and supported by evidence?",
+          "Tools: did it choose the right operation and provide valid arguments?",
+          "Workflow: did it follow the required steps, route correctly and stop at the right time?",
+          "Safety and policy: did it refuse or escalate when required and avoid unauthorised actions?",
+          "Operations: what were the latency, cost, timeout, retry and failure rates?"
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "The criteria depend on the task. A support assistant may need high order-status accuracy and strict access control. A writing assistant may prioritise style and instruction adherence. An internal knowledge assistant may need strong retrieval relevance, grounded answers and correct citations. Decide which failures are unacceptable before choosing a metric."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Create a representative dataset"
+      },
+      {
+        "type": "paragraph",
+        "text": "A dataset is a collection of evaluation examples. Each example contains the input to your application and may include a reference answer, expected tool call, relevant source IDs, labels or metadata. Reference data is used by evaluators; it should not be sent to the application as if it were part of the user's request."
+      },
+      {
+        "type": "paragraph",
+        "text": "Start with a small, carefully reviewed set of realistic examples. Include common requests, paraphrases, ambiguous inputs, long conversations, missing information, boundary cases and requests that the system should not answer. A compact dataset with clear labels is more useful than a large collection of vague or duplicated examples."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Write the user input and the expected outcome for each example.",
+          "Add the reference evidence or expected tool behaviour where the task requires it.",
+          "Label important conditions such as language, user type, source version and risk level.",
+          "Include negative examples where the correct behaviour is to ask, refuse, abstain or escalate.",
+          "Review labels with people who understand the task and the consequences of mistakes.",
+          "Keep a held-out set for checking whether improvements generalise beyond the examples used during iteration."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "Use failure cases as dataset material",
+        "text": "When a real workflow fails, turn the sanitised trace into a new test case. A failure that is not captured in the evaluation set can easily return after a prompt, model, retrieval or tool change."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Choose the right evaluator for the question"
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Deterministic code checks"
+      },
+      {
+        "type": "paragraph",
+        "text": "Use ordinary code when the criterion is exact and machine-checkable. Examples include valid JSON, a required field, a permitted enum value, a citation URL that exists in the retrieved evidence, a tool name from an allowlist or a numeric result within a known tolerance. These checks are usually repeatable and cheap."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Model-based evaluators"
+      },
+      {
+        "type": "paragraph",
+        "text": "An LLM-as-judge can score more subjective qualities such as relevance, tone, completeness or whether an answer is supported by a piece of context. Give the evaluator a clear rubric, the necessary reference material and a constrained scoring scale. The judge is itself a model and can be inconsistent or biased; do not treat its score as objective ground truth."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Human review"
+      },
+      {
+        "type": "paragraph",
+        "text": "Human reviewers are important for high-impact decisions, ambiguous examples and calibrating automated judges. Ask reviewers to use the same rubric, compare disagreements and refine unclear criteria. For safety-critical properties, use explicit checks and review processes rather than relying only on a model judge."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Code evaluator: Is the output schema valid? Did the required tool call occur?",
+          "Model evaluator: Does the answer address the question using the supplied evidence?",
+          "Human evaluator: Would this response be acceptable in the real operational context?"
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Evaluate each system layer separately"
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Retrieval quality"
+      },
+      {
+        "type": "paragraph",
+        "text": "For retrieval systems, compare the returned documents with labelled relevant sources. Precision at k measures how many of the top-k results are relevant. Recall at k measures how many of the known relevant results appear in those k positions. Mean reciprocal rank rewards putting the first relevant result near the top. These metrics evaluate the retrieval stage, not the answer generated from it."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Answer quality and faithfulness"
+      },
+      {
+        "type": "paragraph",
+        "text": "Assess whether the answer is correct against the reference, relevant to the request, complete enough for the task and supported by the retrieved evidence. Faithfulness asks whether claims are grounded in the supplied context. Citation correctness asks whether a cited source actually supports the claim it is attached to. These criteria should be scored separately where they represent different risks."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Tool use and agent trajectories"
+      },
+      {
+        "type": "paragraph",
+        "text": "A tool-using workflow should be evaluated beyond its final text. Check whether it selected the correct tool, supplied valid arguments, respected permissions, handled tool errors, requested approval where required and stopped after completing the task. Inspect intermediate steps and handoffs to locate the point where behaviour diverged from the expected path."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Offline evaluation: compare before you release"
+      },
+      {
+        "type": "paragraph",
+        "text": "Offline evaluation runs a system against a curated dataset before deployment. Run the same examples against different prompts, models, retrieval configurations or agent versions, then compare the outputs and evaluator scores. This gives you a repeatable view of regressions and trade-offs."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Version the application code, prompt templates, model and relevant model settings.",
+          "Version the evaluation dataset and rubric used for the experiment.",
+          "Run the same inputs against each candidate version.",
+          "Inspect aggregate scores and individual examples, including failures and evaluator disagreements.",
+          "Set release thresholds for critical metrics and investigate any regression before shipping.",
+          "Retain experiment results so future changes can be compared with a known baseline."
+        ]
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "A small, provider-neutral evaluation case",
+        "code": "type EvalCase = {\n  id: string;\n  input: { question: string };\n  reference: {\n    expectedSourceIds: string[];\n    requiredFacts: string[];\n  };\n  tags: string[];\n};\n\nconst example: EvalCase = {\n  id: \"policy-return-window-01\",\n  input: { question: \"How long do I have to return an item?\" },\n  reference: {\n    expectedSourceIds: [\"returns-policy-v3\"],\n    requiredFacts: [\"30-day return window\"],\n  },\n  tags: [\"returns\", \"common-question\", \"policy\"],\n};\n\n// Run the application with example.input.\n// Give example.reference only to the evaluators, not the model request."
+      },
+      {
+        "type": "paragraph",
+        "text": "This is a data-contract sketch, not an evaluation SDK. A real harness should store the system output, evaluator results, run metadata and trace reference together so that a low score can be investigated."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Online evaluation: watch behaviour after release"
+      },
+      {
+        "type": "paragraph",
+        "text": "Online evaluation analyses selected production runs or conversation threads. It usually cannot compare every result with a known reference answer, so it uses safety checks, quality heuristics, user feedback, anomaly detection or model-based evaluators to identify patterns worth investigating."
+      },
+      {
+        "type": "paragraph",
+        "text": "Production feedback should feed back into the offline dataset. Sample unusual runs, negative feedback, timeouts, repeated tool calls and low-confidence or no-evidence outcomes. Remove or mask personal and confidential information before using traces for evaluation, and apply the same access and retention rules used by the product."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Do not trust one score"
+      },
+      {
+        "type": "paragraph",
+        "text": "Aggregate metrics can hide critical failures in a small but important group of examples. A high average answer score does not compensate for an unauthorised tool call or a failure to ask for required approval. Report metrics by task type, risk class, user segment and workflow path where the data allows it safely."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Track the number of examples as well as the score; a percentage without a sample count can mislead.",
+          "Review false positives and false negatives for safety and policy evaluators.",
+          "Compare automated judge scores with human labels and inspect disagreements.",
+          "Repeat evaluations when model outputs vary and record the configuration used.",
+          "Keep critical policy and authorisation checks as deterministic application controls.",
+          "Set separate release gates for quality, security, reliability and cost."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "A passing average can hide a release blocker",
+        "text": "Do not average away a severe permission or safety failure. Critical constraints should have explicit pass/fail gates, with human review or escalation when the system cannot establish that the operation is safe."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: create a small evaluation plan for a RAG assistant"
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the policy-assistant scenario from the previous lesson. Create a dataset of ten questions and define expected sources, required facts and the correct behaviour for each request."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Include answerable questions, paraphrases, ambiguous questions and questions with no evidence.",
+          "Label the relevant source IDs and the facts a correct answer must include.",
+          "Define retrieval precision@3 and recall@3 for the labelled source set.",
+          "Define separate checks for answer relevance, faithfulness and citation correctness.",
+          "Add tool-use or escalation criteria for requests that need a human decision.",
+          "Run two versions of the system on the same dataset and compare per-case results.",
+          "Choose release gates for critical security failures, retrieval regressions and task success.",
+          "Describe how you will sample production traces and turn reviewed failures into new offline examples."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Why should evaluation criteria be defined before selecting a metric?",
+          "What belongs in an evaluation example, and what should remain outside the model input?",
+          "When is a deterministic evaluator preferable to an LLM-as-judge?",
+          "What is the difference between retrieval recall@k and answer faithfulness?",
+          "Why should an agent be evaluated on intermediate tool calls as well as its final response?",
+          "How do offline and online evaluation complement one another?",
+          "Why should a high aggregate score not override a critical safety failure?",
+          "How can production failures improve the next version of the offline dataset?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Evaluation best practices",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices"
+      },
+      {
+        "title": "Evaluation concepts",
+        "publisher": "LangSmith documentation",
+        "url": "https://docs.langchain.com/langsmith/evaluation-concepts"
+      },
+      {
+        "title": "Evaluation types",
+        "publisher": "LangSmith documentation",
+        "url": "https://docs.langchain.com/langsmith/evaluation-types"
+      },
+      {
+        "title": "Evaluation quickstart",
+        "publisher": "LangSmith documentation",
+        "url": "https://docs.langchain.com/langsmith/evaluation"
+      }
+    ]
+  },
 ]);
 
 export function getLessons(): Lesson[] {

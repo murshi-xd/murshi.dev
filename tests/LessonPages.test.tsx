@@ -22,7 +22,7 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(6);
+    expect(getLessons()).toHaveLength(7);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
@@ -35,6 +35,9 @@ describe('course lessons', () => {
     const sixth = getLessonBySlug(courseSlug, 'agent-orchestration');
     expect(sixth?.status).toBe('draft');
     expect(sixth?.moduleSlug).toBe('tools-and-agent-workflows');
+    const seventh = getLessonBySlug(courseSlug, 'evaluating-llm-systems');
+    expect(seventh?.status).toBe('draft');
+    expect(seventh?.moduleSlug).toBe('evaluation-and-trust');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -180,8 +183,33 @@ describe('course lessons', () => {
     );
   });
 
+  it('renders the evaluation lesson with eval dataset example and official references', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: 'evaluating-llm-systems' }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Evaluating LLM systems',
+    );
+    expect(screen.getByText('A small, provider-neutral evaluation case')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Evaluation best practices/i })).toHaveAttribute(
+      'href',
+      'https://developers.openai.com/api/docs/guides/evaluation-best-practices',
+    );
+    expect(screen.getByRole('link', { name: /Evaluation concepts/i })).toHaveAttribute(
+      'href',
+      'https://docs.langchain.com/langsmith/evaluation-concepts',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Agent orchestration and state' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/agent-orchestration`,
+    );
+  });
+
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration']) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration', 'evaluating-llm-systems']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -223,6 +251,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Agent orchestration and state' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/agent-orchestration`,
+    );
+    expect(screen.getByRole('link', { name: 'Evaluating LLM systems' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/evaluating-llm-systems`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();

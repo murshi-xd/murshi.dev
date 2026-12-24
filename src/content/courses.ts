@@ -127,7 +127,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'evaluating-llm-systems',
             title: 'Evaluating LLM systems',
             summary: 'Create representative test cases and assess retrieval and response quality.',
-            status: 'planned',
+            status: 'draft',
           },
           {
             slug: 'safety-privacy-and-observability',
