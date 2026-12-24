@@ -3,12 +3,10 @@ import { Container } from '@/components/ui/Container';
 
 const links = [
   { href: '/learn', label: 'Learn' },
-  { href: '/courses', label: 'Courses' },
-  { href: '/notes', label: 'Engineering notes' },
+  { href: '/blog', label: 'Blog' },
   { href: '/projects', label: 'Projects' },
-  { href: '/resources', label: 'Resources' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/#about', label: 'About' },
+  { href: '/#contact', label: 'Contact' },
 ];
 
 export function Navbar() {

@@ -53,7 +53,8 @@ export type Profile = z.infer<typeof profileSchema>;
 /** Professional profile content migrated from the preserved portfolio. */
 export const profile: Profile = profileSchema.parse({
   experience: [
-    { role: 'Lead Software Engineer', organisation: 'SAHA Care', period: 'Sep 2025 — Present · Preston, UK', description: 'Leading engineering across a regulated telehealth platform: multi-agent AI, clinical workflows, retrieval, analytics, cloud infrastructure and delivery quality.' },
+    { role: 'Lead Software Engineer', organisation: 'SAHA Care', period: 'Feb 2026 — Present · Preston, UK', description: 'Leading engineering across a regulated telehealth platform: multi-agent AI, clinical workflows, retrieval, analytics, cloud infrastructure and delivery quality.' },
+    { role: 'Software Developer', organisation: 'SAHA Care', period: 'Sep 2025 — Jan 2026 · Preston, UK', description: 'Contributed to the healthcare platform’s application engineering, integrations and workflow automation foundations.' },
     { role: 'Full Stack Developer', organisation: 'Freelance', period: 'Sep 2024 — Jun 2025 · Remote', description: 'Designed, developed and deployed full-stack applications and data workflows using React, Spring Boot, Node.js, PostgreSQL, AWS and Docker.' },
     { role: 'Operations Supervisor', organisation: 'Brown Sugar Ice Creams', period: 'Oct 2023 — May 2024 · Preston, UK', description: 'Supported operations across two outlets, including team coordination, inventory, sales analysis and process improvement.' },
     { role: 'Data Science Intern', organisation: 'Codelab Systems', period: 'Sep 2022 — Nov 2022 · India', description: 'Built sales reporting and Power BI dashboards, and analysed business data using Python, SQL and Excel.' },
@@ -72,7 +73,6 @@ export const profile: Profile = profileSchema.parse({
     { headline: '42% smaller Docker image', detail: 'Reduced image size from 3.43 GB to approximately 2 GB.' },
     { headline: '80% faster warm builds', detail: 'Reduced build time from 17 minutes to approximately 3–4 minutes.' },
     { headline: '60% faster Fargate cold starts', detail: 'Reduced cold-start time from 25 seconds to approximately 8–10 seconds.' },
-    { headline: 'Approximately 47% lower relevant costs', detail: 'Cost optimisation through AWS resource and deployment analysis.' },
   ],
   education: [
     { qualification: 'MSc Applied Data Science', institution: 'University of Central Lancashire · Preston, UK', period: 'Sep 2023 — Sep 2024', result: 'GPA 3.11 / 4.0' },

@@ -10,18 +10,26 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - System Design and Architecture — 15%
 - Cloud and DevOps — 5%
 
+## Public information architecture
+- Home is personal-brand-first: identity, professional background, experience, engineering approach, platform mission, four learning paths, selected work and credentials.
+- Learn is the single learning hub. The four paths contain their relevant course outlines and lessons; there is no separate course catalogue landing page.
+- Blog is the home for Engineering Notes.
+- Resources are reached from the Learn page rather than primary navigation.
+- Projects and Contact remain distinct destinations.
+- About is a section on Home, not a duplicate standalone page.
+
 ## Phases
 1. **Engineering foundation:** audit, framework, design tokens, reusable components, docs, linting and tests.
-2. **Public website:** Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
-3. **Learning experience:** course discovery, learning paths, modules, lessons and progress-ready structured content.
+2. **Personal website and public content:** Home, Learn, Blog, Projects and Contact; preserve the original portfolio until migration parity is reviewed.
+3. **Learning experience:** course discovery within learning paths, modules, lessons and progress-ready structured content.
 4. **Backend and identity:** only after approval; evaluate Supabase Auth, PostgreSQL, RLS, storage, enrolments and progress.
 5. **AI learning support:** only after approval and reliable content, permissions and retrieval foundations; include citations, evaluations, injection controls, privacy and escalation.
 6. **Production readiness:** security, accessibility, performance, SEO, observability, recovery and E2E testing.
 
 ## Current status
-- Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
-- Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
-- Seven selected project summaries and their existing repository links are migrated to the native Projects page. The About page now includes the original portfolio's experience, skills, impact, education, credentials, memberships and coding profile. The original portfolio remains available at `/portfolio/index.html` as a migration fallback.
-- All eight lesson routes now have draft previews: LLM application architecture, context and structured outputs, embeddings and semantic search, retrieval-augmented generation, tool contracts and validation, agent orchestration and state, evaluating LLM systems, and safety, privacy and observability.
-- AI Engineering Foundations remains in development; no lesson is published and enrolment is unavailable.
-- There is no learner progress, backend, identity, payment or AI integration.
+- Phase 0 audit and Phase 1 platform foundation are implemented in the open feature-branch PR.
+- The public landing page is being aligned around the personal brand, with the original portfolio and current About content combined.
+- Four shared learning paths are defined in validated structured content and reused on Home and Learn.
+- The course outline and eight lessons remain draft/in-development; no enrolment or progress tracking is enabled.
+- The legacy portfolio remains available at `/portfolio/index.html`.
+- There is no database, learner identity, payment or AI integration.

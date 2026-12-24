@@ -28,11 +28,16 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
     });
   }
 
-  return createPageMetadata({
-    title: course.title,
-    description: course.description,
-    path: `/courses/${course.slug}`,
-  });
+  return {
+    ...createPageMetadata({
+      title: course.title,
+      description: course.description,
+      path: `/courses/${course.slug}`,
+    }),
+    robots: course.status === 'published'
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
+  };
 }
 
 export default async function CourseDetailPage({ params }: CoursePageProps) {

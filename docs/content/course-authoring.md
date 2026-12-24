@@ -1,7 +1,7 @@
 # Course authoring
 
 ## Current approach
-Course outlines and lesson bodies are local-first content validated with Zod in `src/content/`. Course discovery renders through the public catalogue and `/courses/[slug]`; lesson bodies render through `/courses/[slug]/lessons/[lessonSlug]`. The content contract is intentionally independent of the UI so a future content service can map database records to the same shape.
+Course outlines and lesson bodies are local-first content validated with Zod in `src/content/`. Learning paths on Home and Learn link directly to related courses; there is no separate course catalogue landing page. Course outlines render through `/courses/[slug]`, and lesson bodies render through `/courses/[slug]/lessons/[lessonSlug]`.
 
 No database, learner authentication, enrolment, lesson progress or course editor is connected.
 
@@ -12,25 +12,10 @@ No database, learner authentication, enrolment, lesson progress or course editor
 
 A course has its own `in-development` or `published` status. A published course must only expose lessons whose content is actually published.
 
-## Course structure
-Each course contains:
-- Stable slug, title, description and level.
-- Course publication status.
-- Explicit learning outcomes.
-- Ordered modules with titles and summaries.
-- Ordered lessons with stable slugs, summaries and publication status.
-
-Keep identifiers stable when titles are edited. Do not put long lesson bodies into catalogue cards; lesson content has its own content boundary.
-
 ## Lesson content
-Lesson records live in `src/content/lessons.ts` and are validated independently from the course catalogue. A lesson includes:
-- Course and module identifiers, stable slug, title and summary.
-- Explicit draft or published state and an estimated reading time.
-- Measurable learning outcomes.
-- Ordered content blocks for leads, headings, paragraphs, lists, callouts and labelled JSON, TypeScript or Python code examples.
-- Primary documentation and security references.
+Lesson records live in `src/content/lessons.ts` and are validated independently from the course catalogue. A lesson includes stable identifiers, publication state, reading time, outcomes, ordered content blocks and primary documentation references.
 
-Draft lesson pages carry a visible draft notice and `noindex, nofollow` metadata. Only published lessons are added to the sitemap. The course itself remains in development until its content and learning experience have been reviewed.
+Draft lesson pages carry a visible draft notice and `noindex, nofollow` metadata. Only published courses and lessons are added to the sitemap.
 
 ## Authoring standards
 1. Write measurable outcomes that describe what a learner can explain or build.
@@ -42,4 +27,4 @@ Draft lesson pages carry a visible draft notice and `noindex, nofollow` metadata
 7. Validate lesson routes, metadata, source links and content rendering with automated tests.
 
 ## Future persistence
-When a backend is approved, preserve this public content contract behind a repository/service boundary. Enforce authoring permissions server-side and in database policies. Do not expose draft course or lesson records to unauthorised learners.
+When a backend is approved, preserve the public content contract behind a repository/service boundary. Enforce authoring permissions server-side and in database policies. Do not expose draft course or lesson records to unauthorised learners.
