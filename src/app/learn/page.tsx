@@ -80,7 +80,7 @@ export default function LearnPage() {
                               <span>{course.status === 'published' ? 'Published course' : 'In development'}</span>
                             </div>
                             <Link href={'/courses/' + course.slug}>
-                              View outline <ArrowRight size={13} aria-hidden="true" />
+                              View {course.title} outline <ArrowRight size={13} aria-hidden="true" />
                             </Link>
                           </div>
                         ))}
