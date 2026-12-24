@@ -19,6 +19,16 @@ describe('public information pages', () => {
       'Engineering is how I turn complex ideas into useful systems.',
     );
     expect(screen.getByRole('heading', { name: 'Academic background' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Professional experience' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Engineering toolkit' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Selected impact' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Featured certifications' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Professional memberships' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /AWS Cloud Practitioner Certification/i })).toHaveAttribute(
+      'href',
+      'https://www.credly.com/badges/ca0c0afa-188e-458f-945b-3de94e109d71/public_url',
+    );
     expect(screen.getByRole('link', { name: /Explore projects/i })).toHaveAttribute(
       'href',
       '/projects',

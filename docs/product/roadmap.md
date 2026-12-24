@@ -21,7 +21,7 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 ## Current status
 - Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
 - Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
-- Seven selected project summaries and their existing repository links are now migrated to the native Projects page; the original portfolio remains available at `/portfolio/index.html` for background details.
+- Seven selected project summaries and their existing repository links are migrated to the native Projects page. The About page now includes the original portfolio's experience, skills, impact, education, credentials, memberships and coding profile. The original portfolio remains available at `/portfolio/index.html` as a migration fallback.
 - All eight lesson routes now have draft previews: LLM application architecture, context and structured outputs, embeddings and semantic search, retrieval-augmented generation, tool contracts and validation, agent orchestration and state, evaluating LLM systems, and safety, privacy and observability.
 - AI Engineering Foundations remains in development; no lesson is published and enrolment is unavailable.
 - There is no learner progress, backend, identity, payment or AI integration.
