@@ -22,7 +22,7 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(7);
+    expect(getLessons()).toHaveLength(8);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
@@ -38,6 +38,9 @@ describe('course lessons', () => {
     const seventh = getLessonBySlug(courseSlug, 'evaluating-llm-systems');
     expect(seventh?.status).toBe('draft');
     expect(seventh?.moduleSlug).toBe('evaluation-and-trust');
+    const eighth = getLessonBySlug(courseSlug, 'safety-privacy-and-observability');
+    expect(eighth?.status).toBe('draft');
+    expect(eighth?.moduleSlug).toBe('evaluation-and-trust');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -208,8 +211,33 @@ describe('course lessons', () => {
     );
   });
 
+  it('renders the safety lesson with privacy and observability references', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: 'safety-privacy-and-observability' }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Safety, privacy and observability',
+    );
+    expect(screen.getByText('A safe-by-default telemetry event shape')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Top 10 for LLM Applications/i })).toHaveAttribute(
+      'href',
+      'https://genai.owasp.org/top-10-for-llm-applications-2026/',
+    );
+    expect(screen.getByRole('link', { name: /Generative AI Profile/i })).toHaveAttribute(
+      'href',
+      'https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Evaluating LLM systems' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/evaluating-llm-systems`,
+    );
+  });
+
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration', 'evaluating-llm-systems']) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration', 'evaluating-llm-systems', 'safety-privacy-and-observability']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -255,6 +283,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Evaluating LLM systems' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/evaluating-llm-systems`,
+    );
+    expect(screen.getByRole('link', { name: 'Safety, privacy and observability' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/safety-privacy-and-observability`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();

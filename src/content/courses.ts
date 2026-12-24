@@ -133,7 +133,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'safety-privacy-and-observability',
             title: 'Safety, privacy and observability',
             summary: 'Plan safeguards, privacy boundaries, auditability and monitoring.',
-            status: 'planned',
+            status: 'draft',
           },
         ],
       },

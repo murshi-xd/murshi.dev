@@ -1785,6 +1785,265 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       }
     ]
   },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "evaluation-and-trust",
+    "slug": "safety-privacy-and-observability",
+    "title": "Safety, privacy and observability",
+    "summary": "Threat-model LLM applications, minimise sensitive data, enforce least privilege and instrument workflows without leaking what they process.",
+    "status": "draft",
+    "durationMinutes": 35,
+    "outcomes": [
+      "Identify assets, trust boundaries and misuse cases in an LLM application.",
+      "Apply data minimisation, redaction and retention rules to model requests and traces.",
+      "Explain why prompts and retrieved content cannot replace authentication or authorisation.",
+      "Use least privilege, bounded tools, human approval and resource limits to reduce excessive agency.",
+      "Design traces, metrics and logs that help diagnose workflows without exposing unnecessary sensitive content.",
+      "Define incident, escalation and rollback procedures for unsafe or degraded behaviour."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "A trustworthy LLM application is more than a model with a careful prompt. It needs security controls around every data and action boundary, privacy rules for the information it processes, and enough observability to detect, investigate and improve failures without turning telemetry into another source of sensitive data."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Start with assets and trust boundaries"
+      },
+      {
+        "type": "paragraph",
+        "text": "Threat modelling begins by identifying what the system protects and where information or authority crosses a boundary. Map the user interface, backend, identity provider, model provider, retrieval index, database, tool services, human-review queue and telemetry pipeline. Note which components can read data, change state, issue external actions or retain information."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Assets: account records, health or financial information, credentials, prompts, documents, business rules and tool capabilities.",
+          "Trust boundaries: browser to backend, application to model provider, retrieval service to model context, workflow to external tool, and application to logging platform.",
+          "Actors: authenticated users, unauthenticated visitors, administrators, reviewers, service identities and external providers.",
+          "Misuse cases: prompt injection, sensitive information disclosure, unauthorised tool use, data poisoning, output misuse, resource exhaustion and compromised dependencies."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Use a threat model that follows the data and the authority of the system. Ask what an attacker or a mistaken model output could read, influence, trigger or retain at each boundary. Revisit the model when a new tool, data source, provider or workflow capability is added."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Minimise the data sent to models"
+      },
+      {
+        "type": "paragraph",
+        "text": "A model request should contain only the information required for the task. Before sending content to a provider, identify sensitive fields, remove unnecessary data and apply the organisation's rules for the specific data class and provider configuration. Replacing a name with a random-looking identifier is pseudonymisation, not guaranteed anonymisation, if the information can still be linked back to a person."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Classify the source data and determine whether it is allowed for this use case and provider.",
+          "Select only the records and fields required to answer the request.",
+          "Mask or remove identifiers and unrelated sensitive attributes where possible.",
+          "Keep lookup keys and re-identification mappings in a protected system that the model cannot access.",
+          "Define retention, deletion, residency and access requirements for prompts, outputs, files, traces and evaluation datasets.",
+          "Document provider data controls and verify the configuration rather than assuming that no data is retained."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Logs can become a second copy of the data",
+        "text": "Redacting the model request but storing the full prompt, retrieved documents and tool output in telemetry does not solve the privacy problem. Apply data minimisation and access controls to every system that receives a copy."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Prompts are not a security boundary"
+      },
+      {
+        "type": "paragraph",
+        "text": "System instructions can guide model behaviour, but they do not authenticate a user, enforce a permission or make retrieved text trustworthy. A user can try to override instructions, and an external document can contain indirect prompt injection. Treat user input, retrieved content and model output as untrusted data even when they appear in a well-formed conversation."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Authenticate the caller in the application and establish identity from a trusted session.",
+          "Enforce access to records and tools in backend services and the data layer.",
+          "Keep system policy and tool definitions separate from user-provided and retrieved content.",
+          "Validate and encode model output before rendering it or passing it to another interpreter or system.",
+          "Verify source IDs and citations against the actual retrieval results.",
+          "Test direct and indirect prompt-injection attempts using realistic documents and user inputs."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Reduce excessive agency"
+      },
+      {
+        "type": "paragraph",
+        "text": "An agent can create risk when it has more tools, permissions or autonomy than the task needs. A workflow should expose only the minimum capabilities required, validate every tool request and require human approval before sensitive or irreversible actions. The model's request to execute an operation is not evidence that the user consented."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Use narrow tools with specific inputs and outputs rather than a general-purpose command executor.",
+          "Assign distinct permissions to read, write, approve and administer operations.",
+          "Bind every operation to the authenticated principal and the target resource.",
+          "Require confirmation for consequential actions and re-check resource state before execution.",
+          "Limit model turns, tool calls, execution time, output size and provider spend.",
+          "Use idempotency keys and safe retry behaviour for operations with side effects."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Protect the model and tool supply chain"
+      },
+      {
+        "type": "paragraph",
+        "text": "The application depends on more than its own code. Models, embedding models, prompt templates, plugins, tools, external APIs, packages, datasets and source documents can all introduce risk. Record which components and versions are in use, review their sources and permissions, and have a process for replacing or disabling a compromised dependency."
+      },
+      {
+        "type": "paragraph",
+        "text": "Retrieved or ingested data can also be poisoned or manipulated. Define who may add or approve knowledge sources, verify provenance where possible, monitor unusual changes and make it possible to remove a source and rebuild the index."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Observability: make the workflow inspectable"
+      },
+      {
+        "type": "paragraph",
+        "text": "A trace should connect the end-to-end request to the important steps within it: model calls, retrieval, tool execution, routing, handoffs, approvals and final response. A span represents an individual operation within the trace. Metrics aggregate behaviour over time, while logs and events provide additional context about specific outcomes."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Trace data: run ID, parent-child relationships, step names, durations, status and error category.",
+          "Model metadata: provider, model identifier, prompt or configuration version, token counts and response status.",
+          "Retrieval metadata: index version, filter identifiers, result counts, ranking scores and source IDs where permitted.",
+          "Tool metadata: tool name, validation outcome, permission result, operation ID, retry count and final status.",
+          "Operational metrics: request volume, latency, token usage, timeout rate, error rate, retry rate and estimated cost.",
+          "Quality and safety signals: evaluation scores, no-evidence outcomes, refusal rate, human escalation and user feedback."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Use stable correlation IDs to connect events across services. Keep high-cardinality or sensitive fields out of metric labels. A trace should help engineers identify where a workflow failed without requiring every prompt, response or personal record to be stored indefinitely."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Redact telemetry deliberately"
+      },
+      {
+        "type": "paragraph",
+        "text": "Observability is useful only if the data is safe to collect and access. Prefer structured metadata and explicit event fields over recording arbitrary request bodies. Redact secrets and personal data before export, restrict access to trace stores, define retention periods and audit access to sensitive records. When content capture is necessary for debugging, use an approved, time-limited path with a clear purpose."
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "A safe-by-default telemetry event shape",
+        "code": "type WorkflowEvent = {\n  runId: string;\n  step: \"retrieve\" | \"model\" | \"tool\" | \"approval\";\n  status: \"ok\" | \"error\" | \"blocked\";\n  durationMs: number;\n  model?: string;\n  toolName?: string;\n  errorCode?: string;\n};\n\n// Record identifiers and outcomes, not raw prompts or secrets.\nfunction toTelemetryEvent(input: WorkflowEvent) {\n  return {\n    run_id: input.runId,\n    workflow_step: input.step,\n    status: input.status,\n    duration_ms: input.durationMs,\n    model: input.model,\n    tool_name: input.toolName,\n    error_code: input.errorCode,\n  };\n}"
+      },
+      {
+        "type": "paragraph",
+        "text": "This is a small event-shape illustration, not a complete OpenTelemetry exporter. Production instrumentation should follow the telemetry framework's current semantic conventions, configure sampling and redaction, and make sure identifiers cannot expose private data."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Prepare for incidents and degraded behaviour"
+      },
+      {
+        "type": "paragraph",
+        "text": "Monitoring should be connected to an operational response. Define which signals require investigation, who is notified and what actions are available. A spike in tool failures may call for disabling a tool. A prompt-injection incident may require removing a knowledge source or tightening the workflow. A provider outage may require a safe fallback or a clear temporary unavailability response."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Detect: use alerts for abnormal error rates, resource consumption, unsafe tool attempts and quality drift.",
+          "Triage: inspect protected traces and determine which users, workflows, sources or tools were affected.",
+          "Contain: disable a risky tool, pause a workflow, revoke credentials, remove a source or switch to a safe fallback.",
+          "Recover: restore service only after permissions, data and workflow behaviour have been checked.",
+          "Learn: add sanitised examples to security tests and evaluation datasets, then record the corrective action."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Do not use the model as the only safety monitor for itself. Critical access-control, output-validation and resource-limit failures should be detected and blocked by deterministic application controls."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: threat-model an internal knowledge assistant"
+      },
+      {
+        "type": "paragraph",
+        "text": "Design a RAG assistant that can search internal policy documents and open a support ticket through a tool. It must keep tenant data separate, minimise the information sent to the model and allow engineers to investigate failures."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Draw the user, backend, identity provider, retrieval index, model provider, ticket tool and telemetry pipeline.",
+          "Mark where personal or confidential data crosses a trust boundary.",
+          "List three prompt-injection or unauthorised-access scenarios and the deterministic control that blocks each one.",
+          "Define which fields may appear in a trace and which must be redacted or omitted.",
+          "Choose metrics for latency, token usage, retrieval failures, tool errors, safety blocks and human escalation.",
+          "Write an incident runbook for a compromised knowledge source and an unauthorised ticket action.",
+          "Identify which sanitised incident examples should become regression tests."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Why should a threat model follow data flows and tool authority rather than only the model prompt?",
+          "What is the difference between pseudonymisation and anonymisation?",
+          "Why can't a system prompt enforce access to a database record?",
+          "How do least privilege and bounded autonomy reduce agent risk?",
+          "What is the difference between a trace, a metric and a log or event?",
+          "Why can storing full prompts in telemetry undermine data minimisation?",
+          "Which operational actions should be available when a tool or data source becomes unsafe?",
+          "How should a real incident improve the next evaluation and security test set?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Top 10 for LLM Applications (2026)",
+        "publisher": "OWASP GenAI Security Project",
+        "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/"
+      },
+      {
+        "title": "Generative AI Profile",
+        "publisher": "NIST AI Risk Management Framework",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"
+      },
+      {
+        "title": "OpenTelemetry semantic conventions",
+        "publisher": "OpenTelemetry documentation",
+        "url": "https://opentelemetry.io/docs/specs/semconv/"
+      },
+      {
+        "title": "OpenTelemetry for Generative AI",
+        "publisher": "OpenTelemetry",
+        "url": "https://opentelemetry.io/blog/2024/otel-generative-ai/"
+      }
+    ]
+  },
 ]);
 
 export function getLessons(): Lesson[] {
