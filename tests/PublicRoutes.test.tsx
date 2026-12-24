@@ -19,9 +19,9 @@ describe('public information pages', () => {
       'Engineering is how I turn complex ideas into useful systems.',
     );
     expect(screen.getByRole('heading', { name: 'Academic background' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Professional experience' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Engineering toolkit' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Selected impact' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Experience across product and operations.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Technologies and practices.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Engineering with measurable impact.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Featured certifications' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Professional memberships' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
