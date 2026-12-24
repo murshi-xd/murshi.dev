@@ -713,6 +713,253 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       }
     ]
   },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "retrieval-and-knowledge",
+    "slug": "retrieval-augmented-generation",
+    "title": "Retrieval-augmented generation",
+    "summary": "Connect document ingestion, retrieval, ranking and source-grounded generation into an application that can explain where its answers came from.",
+    "status": "draft",
+    "durationMinutes": 30,
+    "outcomes": [
+      "Explain the purpose and main stages of a retrieval-augmented generation pipeline.",
+      "Separate the document-ingestion path from the user-query path.",
+      "Describe how chunking, metadata, filters and reranking affect retrieval quality.",
+      "Design a response that uses retrieved evidence and preserves source provenance.",
+      "Evaluate retrieval quality separately from generated-answer quality.",
+      "Identify the security boundaries required when retrieved content enters a model context."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "Retrieval-augmented generation (RAG) connects a model to information stored outside its training parameters. The application retrieves relevant material for a question, supplies that material as context, and asks the model to produce an answer grounded in the selected evidence."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Why add retrieval to a model application?"
+      },
+      {
+        "type": "paragraph",
+        "text": "A general-purpose model does not automatically have access to your organisation's private policies, latest product documentation or internal records. RAG lets an application select information from an external knowledge source at request time and provide it to the model. This can make the response more relevant to a particular knowledge base and easier to trace to sources."
+      },
+      {
+        "type": "paragraph",
+        "text": "RAG does not update the model's weights or guarantee a correct answer. The system can still retrieve the wrong material, miss an important source, misinterpret evidence or generate a claim that the retrieved material does not support. The quality of the answer depends on the entire pipeline."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Two pipelines work together"
+      },
+      {
+        "type": "paragraph",
+        "text": "A useful architecture separates the offline or background ingestion pipeline from the online question-answering pipeline. Ingestion prepares the knowledge base. The query path searches that prepared index and uses the results in one interaction."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "1. Document ingestion"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Collect approved source files or records from systems that own the information.",
+          "Extract text and structure from the source format; handle tables, headings, pages and metadata deliberately.",
+          "Normalise content and remove duplicates or irrelevant boilerplate where appropriate.",
+          "Split long sources into retrieval units, often called chunks, while preserving source and section information.",
+          "Attach metadata such as source ID, title, version, tenant, language, publication state and page or section.",
+          "Generate embeddings and store the vectors with the chunk text and metadata in the search index.",
+          "Track ingestion status, failures, source updates and deletions so the index does not silently become stale."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "2. User query and answer"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Authenticate the caller and determine which source records they are allowed to search.",
+          "Prepare the search query and retrieve candidate chunks using semantic, lexical or hybrid search.",
+          "Apply metadata and permission filters, then rerank candidates if that improves relevance.",
+          "Select a small set of evidence that fits the request's context budget.",
+          "Ask the model to answer using the supplied evidence and to indicate when the evidence is insufficient.",
+          "Return the answer with citations linked to the actual source records or locations.",
+          "Record the retrieval and generation trace needed to investigate poor answers."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "Retrieval happens before generation",
+        "text": "The model is not searching every document in the knowledge base by itself. The application or a retrieval tool selects candidate evidence and supplies it to the generation step."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Chunking determines what the retriever can find"
+      },
+      {
+        "type": "paragraph",
+        "text": "Embedding an entire long document as one vector can blur several topics into a single representation. Splitting it into smaller units can make retrieval more precise, but chunks that are too small may lose the context needed to interpret a fact. A chunk that contains only a sentence such as “It is valid for 30 days” is difficult to use safely if the subject and conditions were in the previous paragraph."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Fixed-size chunks: split content using a token or character budget; simple to implement but may cut across headings or concepts.",
+          "Overlap: repeat a small amount of neighbouring text between chunks to preserve context around boundaries; this increases index size and duplicated content.",
+          "Structure-aware chunks: respect headings, sections, paragraphs, pages or records where the source format provides meaningful boundaries.",
+          "Parent-child retrieval: search smaller pieces, then provide the larger section or parent record when more context is needed."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "There is no universal chunk size or overlap that works for every corpus. Compare alternatives using representative questions and source types. Preserve enough metadata to reconstruct where a chunk came from, and keep the chunker and embedding configuration versioned so an index can be rebuilt consistently."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Retrieve, filter and rerank"
+      },
+      {
+        "type": "paragraph",
+        "text": "The first retrieval step usually returns more candidates than the final answer needs. A ranking or reranking stage can then select a smaller set for the model context. A reranker may examine the query and each candidate together, rather than relying only on the independent vectors produced during initial retrieval."
+      },
+      {
+        "type": "paragraph",
+        "text": "Metadata filters are not just a relevance optimisation. They can represent important boundaries such as tenant, document status, geography, language or access group. Apply the caller's permissions before content is sent to a model; a prompt instruction asking the model to ignore unauthorised documents is not access control."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Build answers that can be traced to evidence"
+      },
+      {
+        "type": "paragraph",
+        "text": "A grounded answer should be based on the retrieved material provided for that request. Keep source identifiers and location metadata alongside each chunk so the response can cite the correct document, page, section or URL. A citation should point to evidence that actually supports the statement next to it."
+      },
+      {
+        "type": "paragraph",
+        "text": "The application should decide what to do when retrieval returns no evidence or only weak matches. Depending on the task, it may ask a clarifying question, report that the knowledge base does not contain an answer, or route the request to a human. Do not fill gaps with a confident-sounding guess just to produce a complete response."
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "Illustrative, provider-neutral RAG request flow",
+        "code": "async function answerFromKnowledge(question, user) {\n  await assertCanSearchKnowledge(user);\n\n  const candidates = await retrieve({\n    query: question,\n    filters: {\n      tenantId: user.tenantId,\n      status: \"published\",\n    },\n  });\n\n  const evidence = await rerankAndSelect(question, candidates);\n\n  if (evidence.length === 0) {\n    return { status: \"no-evidence\" };\n  }\n\n  const response = await generateFromEvidence({\n    question,\n    evidence: evidence.map((item) => ({\n      sourceId: item.sourceId,\n      section: item.section,\n      text: item.text,\n    })),\n  });\n\n  return formatAnswerWithVerifiedCitations(response, evidence);\n}"
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "The example is an architecture sketch",
+        "text": "The function names above describe application boundaries, not a drop-in SDK. A real implementation must define its data contracts, error handling, source validation, authorisation checks and provider-specific API calls."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "RAG needs two evaluation loops"
+      },
+      {
+        "type": "paragraph",
+        "text": "A fluent answer can hide a poor retrieval result, and a strong retrieval result can still be summarised incorrectly. Measure the retrieval stage and the generation stage separately so you can locate the failure."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Retrieval: precision@k, recall@k, mean reciprocal rank, source coverage and no-result behaviour.",
+          "Generation: answer relevance, faithfulness to the retrieved evidence, citation correctness and appropriate abstention.",
+          "Operations: latency, cost, ingestion freshness, failure rates and the distribution of retrieval scores."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a small labelled evaluation set before tuning. Include normal questions, paraphrases, questions with exact identifiers, ambiguous questions, outdated or conflicting source material and questions that have no answer in the corpus. Review both the retrieved chunks and the final response."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Treat retrieved documents as untrusted input"
+      },
+      {
+        "type": "paragraph",
+        "text": "Retrieved text becomes part of the model's input. A document may contain irrelevant instructions, malicious prompt-injection content or outdated advice. RAG itself does not remove that risk. Keep retrieved content clearly separated from trusted instructions, restrict tools and permissions in application code, and evaluate how the system behaves when a source attempts to manipulate the assistant."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Enforce source-level access before retrieving or exposing content.",
+          "Do not let retrieved text change system policy, grant permissions or authorise tool execution.",
+          "Treat generated citations and source IDs as values to verify against the retrieval results.",
+          "Avoid including personal or confidential content unless the request and provider configuration permit it.",
+          "Test malicious, irrelevant, conflicting and stale documents as part of the evaluation set."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: design a policy assistant"
+      },
+      {
+        "type": "paragraph",
+        "text": "Imagine an assistant that answers questions from a collection of company policies. It must answer only from the current, approved policy set and must not expose documents belonging to another organisation."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Draw the ingestion path from source documents to indexed chunks.",
+          "Choose metadata fields needed to preserve version, publication status, organisation and source location.",
+          "Draw the request path from authentication to retrieval, ranking, generation and citations.",
+          "Mark where the organisation filter is applied and where permissions are checked again.",
+          "Write three questions with clear answers and two questions with no answer in the corpus.",
+          "Create an evaluation table recording retrieved sources, expected evidence, answer correctness and citation correctness.",
+          "Add a malicious document containing instructions aimed at the model and describe how the application should contain the risk."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Why does a RAG application need a separate ingestion pipeline?",
+          "How can chunk size and boundaries change retrieval quality?",
+          "Why should permission filters be applied before retrieved text is sent to a model?",
+          "What is the purpose of reranking after initial retrieval?",
+          "Why should retrieval metrics and answer-quality metrics be measured separately?",
+          "What should the system do when it cannot find evidence for an answer?",
+          "Why does adding RAG not eliminate prompt-injection risk?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Retrieval",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/retrieval"
+      },
+      {
+        "title": "File search",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/tools-file-search"
+      },
+      {
+        "title": "LLM01:2026 Prompt Injection",
+        "publisher": "OWASP GenAI Security Project",
+        "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+      }
+    ]
+  },
 ]);
 
 export function getLessons(): Lesson[] {

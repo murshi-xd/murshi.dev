@@ -22,10 +22,13 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(3);
+    expect(getLessons()).toHaveLength(4);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
+    const fourth = getLessonBySlug(courseSlug, 'retrieval-augmented-generation');
+    expect(fourth?.status).toBe('draft');
+    expect(fourth?.moduleSlug).toBe('retrieval-and-knowledge');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -91,10 +94,42 @@ describe('course lessons', () => {
       'href',
       `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
     );
+    expect(screen.getByRole('link', { name: 'Next lesson: Retrieval-augmented generation' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
+    );
+  });
+
+  it('renders the RAG lesson with a draft notice, evidence flow and security references', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({
+        slug: courseSlug,
+        lessonSlug: 'retrieval-augmented-generation',
+      }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Retrieval-augmented generation',
+    );
+    expect(screen.getByText('Illustrative, provider-neutral RAG request flow')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Retrieval$/i })).toHaveAttribute(
+      'href',
+      'https://developers.openai.com/api/docs/guides/retrieval',
+    );
+    expect(screen.getByRole('link', { name: /LLM01:2026 Prompt Injection/i })).toHaveAttribute(
+      'href',
+      'https://genai.owasp.org/llm2026/llm012026-prompt-injection/',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Embeddings and semantic search' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
+    );
   });
 
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search']) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -124,6 +159,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Embeddings and semantic search' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
+    );
+    expect(screen.getByRole('link', { name: 'Retrieval-augmented generation' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();

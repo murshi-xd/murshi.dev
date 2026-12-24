@@ -95,7 +95,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'retrieval-augmented-generation',
             title: 'Retrieval-augmented generation',
             summary: 'Connect chunking, metadata, retrieval and answer generation.',
-            status: 'planned',
+            status: 'draft',
           },
         ],
       },
