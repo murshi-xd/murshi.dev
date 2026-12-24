@@ -34,7 +34,7 @@ Node.js 20.9+ and npm 10+.
 
 ## Commands
 ```bash
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm run lint
