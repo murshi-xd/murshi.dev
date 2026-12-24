@@ -9,7 +9,7 @@ Murshi.dev is a technology education platform built incrementally on Next.js App
 - `/courses`: course catalogue.
 - `/courses/[slug]`: course outline and curriculum preview.
 - `/notes`: engineering-notes landing page.
-- `/projects`: project portfolio migration entry point.
+- `/projects`: native, Zod-validated project catalogue migrated from the original portfolio.
 - `/resources`: curated official documentation links.
 - `/about`: author background and engineering principles.
 - `/contact`: direct contact channels.
@@ -20,7 +20,7 @@ Course records are validated with Zod in `src/content/courses.ts`. Catalogue and
 Keep the content contract independent of the storage mechanism. When persistence is approved, introduce a server-side repository/service adapter that maps Supabase records to the same validated domain shape. Do not add database access or authoring permissions to client components.
 
 ## Migration bridge
-The original portfolio is preserved under `public/portfolio/` with its relative image assets and remains available at `/portfolio/index.html`. Native routes now serve the public site. The old portfolio remains intact while its project and professional content is migrated; do not remove it until native pages pass content, visual, responsive, accessibility and SEO parity checks.
+The original portfolio is preserved under `public/portfolio/` with its relative image assets and remains available at `/portfolio/index.html`. Seven project summaries and their existing repository links are now rendered natively from `src/content/projects.ts`. The original portfolio remains intact for experience, education, credentials and other background details while those sections are reviewed for migration parity.
 
 ## Boundaries
 - `app/`: route composition, page metadata, sitemap and robots metadata.

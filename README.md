@@ -19,7 +19,7 @@ Technology education and learning platform.
 - `/courses/[slug]` — structured course outline preview.
 - `/courses/[slug]/lessons/[lessonSlug]` — lesson reader; draft lessons are labelled and excluded from indexing.
 - `/notes` — engineering-notes landing page; no notes are published yet.
-- `/projects` — link to the preserved project portfolio.
+- `/projects` — seven selected project summaries with verified repository links; the original portfolio remains available for background details.
 - `/resources` — curated links to official engineering documentation and primary references.
 - `/about` — background, focus areas and engineering principles.
 - `/contact` — direct email and professional links.
@@ -41,7 +41,7 @@ npm run build
 ```
 
 ## Structure
-`src/app/` routes and styles; `src/components/ui/` primitives; `src/components/layout/` site chrome; `src/components/shared/` shared composition; `src/content/` validated editorial, course and lesson data; `public/portfolio/` migration bridge; `docs/` standards and decisions; `tests/` automated tests.
+`src/app/` routes and styles; `src/components/ui/` primitives; `src/components/layout/` site chrome; `src/components/shared/` shared composition; `src/content/` validated editorial, project, course and lesson data; `public/portfolio/` migration bridge; `docs/` standards and decisions; `tests/` automated tests.
 
 ## Delivery
 Use feature branches and PRs to `main`. `main` is connected to production. Never merge or deploy without explicit approval. Read `AGENTS.md`, `CLAUDE.md` and `docs/` before substantial changes.
