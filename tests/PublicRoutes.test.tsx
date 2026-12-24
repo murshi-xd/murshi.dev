@@ -92,7 +92,7 @@ describe('public information pages', () => {
       'AI Engineering Foundations',
     );
     expect(
-      screen.getByText(/Lessons are not published and enrolment is not available yet/),
+      screen.getByText(/Draft lesson previews are available for review; no lessons are published and enrolment is not available yet/i),
     ).toBeInTheDocument();
     expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
   });

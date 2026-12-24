@@ -198,6 +198,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             {previousLesson ? (
               <Link
                 href={`/courses/${slug}/lessons/${previousLesson.slug}`}
+                aria-label={`Previous lesson: ${previousLesson.title}`}
                 className="rounded-xl border border-white/10 p-5 transition-colors hover:border-blue-300/30"
               >
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Previous lesson:</span>
@@ -207,6 +208,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             {nextLesson ? (
               <Link
                 href={`/courses/${slug}/lessons/${nextLesson.slug}`}
+                aria-label={`Next lesson: ${nextLesson.title}`}
                 className="rounded-xl border border-white/10 p-5 text-left transition-colors hover:border-blue-300/30 sm:text-right"
               >
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Next lesson:</span>
