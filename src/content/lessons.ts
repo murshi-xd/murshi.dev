@@ -960,6 +960,258 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       }
     ]
   },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "tools-and-agent-workflows",
+    "slug": "tool-contracts",
+    "title": "Tool contracts and validation",
+    "summary": "Define narrow tool interfaces, validate model-proposed arguments, enforce permissions, and protect side-effecting operations.",
+    "status": "draft",
+    "durationMinutes": 30,
+    "outcomes": [
+      "Explain the tool-calling loop and distinguish a tool request from tool execution.",
+      "Design clear, narrow tool names, descriptions, input schemas and result contracts.",
+      "Validate arguments and domain rules at the application boundary.",
+      "Apply identity, permission and confirmation checks before executing an operation.",
+      "Handle retries, idempotency, timeouts and tool errors safely.",
+      "Test tool behaviour independently from model behaviour."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "A tool call is a structured request from a model to use an operation that your application has exposed. It is not permission to run arbitrary code. Your application owns the implementation, validation, authorisation and result."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "The model proposes; the application executes"
+      },
+      {
+        "type": "paragraph",
+        "text": "In a client-side tool integration, the application sends the model a set of available tools and their schemas. The model may return a structured request naming one of those tools and supplying arguments. Your application receives that request, validates it, runs the corresponding code if it is allowed, and sends an appropriate result back into the conversation. The model can then produce a user-facing response or request another tool."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Send the model the user request and the tools available for this task.",
+          "Receive a tool request or a normal model response.",
+          "If a tool is requested, identify it from a fixed application-side registry.",
+          "Validate its arguments, authenticate the caller and enforce permissions and domain rules.",
+          "Execute the approved operation and capture a structured result.",
+          "Return a safe tool result to the model, or stop with an appropriate application outcome."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "Keep ownership explicit",
+        "text": "The model chooses when to request an exposed operation. The application decides whether the operation exists, whether the caller may use it, and whether it can be executed in the current state."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Design the tool contract"
+      },
+      {
+        "type": "paragraph",
+        "text": "A useful tool contract gives the model enough information to choose and request an operation correctly, while leaving business-critical decisions in application code. Treat the tool definition like a public API: humans should be able to understand what it does, what it requires and what it returns."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Name: use a stable, specific verb and object, such as lookup_order or request_order_cancellation.",
+          "Description: explain the purpose, when to use it, when not to use it and any important limitations.",
+          "Input schema: define the required fields, types, formats and allowed values.",
+          "Result contract: describe success, expected absence, validation failure and operational errors.",
+          "Permission: associate the operation with an application-side permission or capability.",
+          "Execution policy: record whether it is read-only, side-effecting, destructive or requires confirmation."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Prefer small and predictable operations over one generic tool that accepts arbitrary commands or unbounded parameters. A narrow interface is easier to describe, validate, authorise, test and audit."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Schema validity is only the first gate"
+      },
+      {
+        "type": "paragraph",
+        "text": "A strict tool schema can constrain the shape of arguments returned by a supported model and API. It cannot establish that an order belongs to the caller, that an account is active, that a payment is allowed or that a requested state transition is valid. Those checks depend on trusted application data and must happen during execution."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Allowlist: resolve the requested tool name from your own registry; never execute a model-supplied function name as code.",
+          "Schema validation: parse and validate the untrusted arguments against the tool's input contract.",
+          "Authentication: establish the principal from the application session, not from a model argument.",
+          "Authorisation: check that principal's permission for this operation and resource.",
+          "Domain validation: check the current record state, business rules, limits and invariants.",
+          "Confirmation: obtain explicit user or human approval when the operation requires it.",
+          "Execution: perform the operation with bounded timeouts and safe retry behaviour.",
+          "Result handling: return only the information the model needs and log a sanitised audit event."
+        ]
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "Illustrative TypeScript boundary checks",
+        "code": "const CancelOrderInput = z.object({\n  orderId: z.string().uuid(),\n  reason: z.enum([\"duplicate\", \"changed_mind\", \"other\"]),\n});\n\nasync function requestCancellation(\n  untrustedArguments: unknown,\n  principal: Principal,\n) {\n  const parsed = CancelOrderInput.safeParse(untrustedArguments);\n\n  if (!parsed.success) {\n    return { ok: false, code: \"INVALID_ARGUMENTS\" };\n  }\n\n  const order = await orders.findById(parsed.data.orderId);\n\n  if (!order || order.customerId !== principal.id) {\n    return { ok: false, code: \"NOT_FOUND\" };\n  }\n\n  if (order.status !== \"pending\") {\n    return { ok: false, code: \"CONFLICT\" };\n  }\n\n  // This proposes the next step; it does not cancel the order.\n  return {\n    ok: true,\n    requiresConfirmation: true,\n    orderId: order.id,\n  };\n}"
+      },
+      {
+        "type": "paragraph",
+        "text": "This example deliberately stops before changing order state. A separate confirmation endpoint should verify an application-generated confirmation token, re-check the caller's permission and the order's current state, and only then carry out the cancellation."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Protect operations with side effects"
+      },
+      {
+        "type": "paragraph",
+        "text": "Reading a public status page is different from cancelling an order, issuing a refund or changing an account. A tool that changes data can affect a user even when the model has misunderstood the request or retries an earlier call. Classify tools by impact and require stronger controls as the potential consequence increases."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Use least privilege: give a tool only the access and capability required for its job.",
+          "Keep resource identity tied to the authenticated principal, not solely to model-provided IDs.",
+          "Require clear user confirmation for irreversible, financial or otherwise high-impact actions.",
+          "Re-check the current resource state immediately before execution.",
+          "Use idempotency keys or operation IDs so safe retries do not repeat a side effect.",
+          "Record who requested, approved and executed an operation, along with its outcome."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Retries, parallel calls and limits"
+      },
+      {
+        "type": "paragraph",
+        "text": "A tool loop needs operational limits. A model may request several tools in one response, request another tool after receiving results, or repeat a request after an unclear outcome. Set a maximum number of tool calls and a total deadline for the task, use bounded per-tool timeouts, and stop when the response is incomplete or the request has exceeded its budget."
+      },
+      {
+        "type": "paragraph",
+        "text": "Independent read-only lookups may be safe to run in parallel. Operations that depend on each other's results, change the same resource or create external side effects should be sequenced and protected against duplicate execution. Parallelism is an application decision, not something to enable blindly."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Return useful errors without leaking internals"
+      },
+      {
+        "type": "paragraph",
+        "text": "A tool result should distinguish expected outcomes from unexpected failures. For example, not found, invalid arguments, conflict, unauthorised and temporarily unavailable are different conditions. Give the model enough information to recover or explain the result, but do not return stack traces, credentials, internal prompts or unnecessary personal data."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Use stable error codes and short, safe descriptions.",
+          "Retry only errors that are genuinely transient and safe to retry.",
+          "Do not let a model retry an irreversible operation without checking its operation ID and current state.",
+          "Keep internal diagnostic details in protected logs, linked by a correlation or trace ID.",
+          "Treat tool output as untrusted when it is passed back into a model or another system."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Test the contract without relying on the model"
+      },
+      {
+        "type": "paragraph",
+        "text": "The tool implementation should be testable as ordinary application code. Use direct tests for schema validation, permission checks and domain rules. Then test the model integration separately to measure whether the model chooses the right tool and supplies appropriate arguments."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Valid arguments for an authorised caller.",
+          "Missing, extra, malformed and out-of-range arguments.",
+          "A caller who is authenticated but lacks the required permission.",
+          "A resource that belongs to another user or organisation.",
+          "A resource in a state that does not allow the requested change.",
+          "A timeout followed by a retry with the same idempotency key.",
+          "A model request for an unknown tool or a tool unavailable in the current workflow.",
+          "A user who declines the required confirmation."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Never treat a tool call as proof of consent",
+        "text": "The model's decision to request an operation is not user confirmation. For sensitive actions, capture the user's explicit intent in the application and re-check it at execution time."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: design a safe order toolset"
+      },
+      {
+        "type": "paragraph",
+        "text": "Design three tools for a customer-support assistant: lookup_order, request_order_cancellation and confirm_order_cancellation. Do not implement a generic manage_order tool."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Define each tool's name, description, required arguments and result contract.",
+          "Mark which tools are read-only and which can change external state.",
+          "Specify which permission each tool requires and how order ownership is checked.",
+          "Define the confirmation step for cancellation and the idempotency strategy for execution.",
+          "List the safe error codes the model may receive.",
+          "Write direct tests for unauthorised access, invalid state, duplicate retry and declined confirmation."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "What is the difference between a tool request and tool execution?",
+          "Why is a strict argument schema not an authorisation mechanism?",
+          "Where should the application obtain the caller's identity?",
+          "Why might a cancellation request need a separate confirmation operation?",
+          "What problem does an idempotency key help prevent?",
+          "When is it safe to execute multiple tool calls in parallel?",
+          "Which errors should be returned to the model, and which details should remain in protected logs?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Function calling",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/function-calling"
+      },
+      {
+        "title": "Tool use with Claude",
+        "publisher": "Anthropic API documentation",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+      },
+      {
+        "title": "How tool use works",
+        "publisher": "Anthropic API documentation",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works"
+      },
+      {
+        "title": "Define tools",
+        "publisher": "Anthropic API documentation",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+      }
+    ]
+  },
 ]);
 
 export function getLessons(): Lesson[] {

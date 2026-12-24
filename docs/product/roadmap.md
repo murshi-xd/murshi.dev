@@ -22,6 +22,6 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Phase 0 audit and Phase 1 platform foundation are complete in the open feature-branch PR.
 - Phase 2 public route structure is implemented: Home, Learn, Courses, Engineering Notes, Projects, Resources, About and Contact.
 - The original portfolio remains available at `/portfolio/index.html` during content migration.
-- Four lesson routes now cover LLM application architecture, context and structured outputs, embeddings and semantic search, and retrieval-augmented generation. All remain draft previews for review.
+- Five lesson routes now cover LLM application architecture, context and structured outputs, embeddings and semantic search, retrieval-augmented generation, and tool contracts and validation. All remain draft previews for review.
 - AI Engineering Foundations remains in development; no lesson is published and enrolment is unavailable.
 - There is no learner progress, backend, identity, payment or AI integration.

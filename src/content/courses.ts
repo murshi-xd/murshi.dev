@@ -108,7 +108,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'tool-contracts',
             title: 'Tool contracts and validation',
             summary: 'Define inputs, outputs, permissions and failure behaviour for tools.',
-            status: 'planned',
+            status: 'draft',
           },
           {
             slug: 'agent-orchestration',

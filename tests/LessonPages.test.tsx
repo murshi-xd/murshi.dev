@@ -22,13 +22,16 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(4);
+    expect(getLessons()).toHaveLength(5);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
     const fourth = getLessonBySlug(courseSlug, 'retrieval-augmented-generation');
     expect(fourth?.status).toBe('draft');
     expect(fourth?.moduleSlug).toBe('retrieval-and-knowledge');
+    const fifth = getLessonBySlug(courseSlug, 'tool-contracts');
+    expect(fifth?.status).toBe('draft');
+    expect(fifth?.moduleSlug).toBe('tools-and-agent-workflows');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -128,8 +131,29 @@ describe('course lessons', () => {
     );
   });
 
+  it('renders the tool-contract lesson with validation and provider references', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: 'tool-contracts' }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Tool contracts and validation',
+    );
+    expect(screen.getByText('Illustrative TypeScript boundary checks')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Function calling/i })).toHaveAttribute(
+      'href',
+      'https://developers.openai.com/api/docs/guides/function-calling',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Retrieval-augmented generation' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
+    );
+  });
+
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation']) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -163,6 +187,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Retrieval-augmented generation' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
+    );
+    expect(screen.getByRole('link', { name: 'Tool contracts and validation' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/tool-contracts`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
