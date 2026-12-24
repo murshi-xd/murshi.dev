@@ -10,70 +10,87 @@ import sitemap from '@/app/sitemap';
 
 afterEach(cleanup);
 
-describe('course lessons', () => {
-  it('keeps the first lesson in draft until reviewed', () => {
-    const lesson = getLessonBySlug(
-      'ai-engineering-foundations',
-      'llm-application-landscape',
-    );
+const courseSlug = 'ai-engineering-foundations';
+const firstLessonSlug = 'llm-application-landscape';
+const secondLessonSlug = 'context-and-structured-outputs';
 
-    expect(lesson).toBeDefined();
-    expect(lesson?.status).toBe('draft');
-    expect(lesson?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(1);
-    expect(getCourseBySlug('ai-engineering-foundations')?.status).toBe('in-development');
+describe('course lessons', () => {
+  it('keeps both first-module lessons in draft until reviewed', () => {
+    const first = getLessonBySlug(courseSlug, firstLessonSlug);
+    const second = getLessonBySlug(courseSlug, secondLessonSlug);
+
+    expect(first?.status).toBe('draft');
+    expect(second?.status).toBe('draft');
+    expect(second?.sources.length).toBeGreaterThanOrEqual(3);
+    expect(getLessons()).toHaveLength(2);
+    expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
-  it('renders a labelled draft lesson with learning outcomes and references', async () => {
+  it('renders structured-output examples and references in the second lesson', async () => {
     const page = await LessonPage({
-      params: Promise.resolve({
-        slug: 'ai-engineering-foundations',
-        lessonSlug: 'llm-application-landscape',
-      }),
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: secondLessonSlug }),
     });
 
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'The LLM application landscape',
+      'Context and structured outputs',
     );
     expect(screen.getByText('Draft lesson')).toBeInTheDocument();
-    expect(screen.getByText(/not part of a published course/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'References and further reading' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Function calling/i })).toHaveAttribute(
+    expect(screen.getByText('A small JSON Schema')).toBeInTheDocument();
+    expect(screen.getByText('Validate shape and a domain constraint with Zod')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Structured model outputs/i })).toHaveAttribute(
       'href',
-      'https://developers.openai.com/api/docs/guides/function-calling',
+      'https://developers.openai.com/api/docs/guides/structured-outputs',
     );
-    expect(screen.getByRole('heading', { name: 'In this lesson' })).toBeInTheDocument();
-  });
-
-  it('excludes draft lessons from search indexing', async () => {
-    const metadata = await generateLessonMetadata({
-      params: Promise.resolve({
-        slug: 'ai-engineering-foundations',
-        lessonSlug: 'llm-application-landscape',
-      }),
-    });
-
-    expect(metadata.robots).toEqual({ index: false, follow: false });
-    expect(sitemap().map((entry) => entry.url)).not.toContain(
-      'https://murshi.dev/courses/ai-engineering-foundations/lessons/llm-application-landscape',
+    expect(screen.getByRole('link', { name: /Previous lesson: The LLM application landscape/i })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/${firstLessonSlug}`,
     );
   });
 
-  it('links to the draft lesson from the course outline without publishing the course', async () => {
-    const page = await CourseDetailPage({
-      params: Promise.resolve({ slug: 'ai-engineering-foundations' }),
+  it('keeps the first lesson linked to the next lesson', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: firstLessonSlug }),
     });
 
     render(page);
 
-    expect(screen.getByRole('link', {
-      name: 'The LLM application landscape',
-    })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Next lesson: Context and structured outputs/i })).toHaveAttribute(
       'href',
-      '/courses/ai-engineering-foundations/lessons/llm-application-landscape',
+      `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
     );
+  });
+
+  it('excludes every draft lesson from search indexing and the sitemap', async () => {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug]) {
+      const metadata = await generateLessonMetadata({
+        params: Promise.resolve({ slug: courseSlug, lessonSlug }),
+      });
+
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+      expect(sitemap().map((entry) => entry.url)).not.toContain(
+        `https://murshi.dev/courses/${courseSlug}/lessons/${lessonSlug}`,
+      );
+    }
+  });
+
+  it('shows draft previews in the course outline without publishing the course', async () => {
+    const page = await CourseDetailPage({
+      params: Promise.resolve({ slug: courseSlug }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('link', { name: 'The LLM application landscape' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/${firstLessonSlug}`,
+    );
+    expect(screen.getByRole('link', { name: 'Context and structured outputs' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
+    );
+    expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
   });
 });

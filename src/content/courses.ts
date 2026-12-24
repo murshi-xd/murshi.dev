@@ -76,7 +76,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'context-and-structured-outputs',
             title: 'Context and structured outputs',
             summary: 'Shape inputs and validate model outputs at application boundaries.',
-            status: 'planned',
+            status: 'draft',
           },
         ],
       },

@@ -7,7 +7,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { getCourseBySlug } from '@/content/courses';
-import { getLessonBySlug, getLessons, type LessonBlock } from '@/content/lessons';
+import { getLessonBySlug, getLessons, getLessonsForCourse, type LessonBlock } from '@/content/lessons';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
@@ -58,6 +58,19 @@ function LessonBlock({ block }: { block: LessonBlock }) {
         : <h3 className="font-heading text-xl font-semibold text-white">{block.text}</h3>;
     case 'paragraph':
       return <p className="text-sm leading-8 text-slate-300 sm:text-base">{block.text}</p>;
+    case 'code':
+      return (
+        <figure className="overflow-hidden rounded-xl border border-white/10 bg-[#0b111a]">
+          <figcaption className="border-b border-white/10 px-4 py-3 text-xs font-medium text-slate-400">
+            {block.label}
+          </figcaption>
+          <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm">
+            <code className={block.language === 'json' ? 'language-json' : 'language-typescript'}>
+              {block.code}
+            </code>
+          </pre>
+        </figure>
+      );
     case 'list': {
       const items = block.items.map((item) => (
         <li key={item} className="pl-1 text-sm leading-7 text-slate-300 sm:text-base">{item}</li>
@@ -87,6 +100,10 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!course || !lesson) notFound();
 
   const isDraft = lesson.status === 'draft';
+  const courseLessons = getLessonsForCourse(slug);
+  const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
+  const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
+  const nextLesson = courseLessons[lessonIndex + 1];
 
   return (
     <PageLayout>
@@ -175,6 +192,28 @@ export default async function LessonPage({ params }: LessonPageProps) {
               </Link>
             </Card>
           </aside>
+        </Container>
+        <Container className="mt-12">
+          <nav aria-label="Lesson navigation" className="grid gap-3 border-t border-white/10 pt-7 sm:grid-cols-2">
+            {previousLesson ? (
+              <Link
+                href={`/courses/${slug}/lessons/${previousLesson.slug}`}
+                className="rounded-xl border border-white/10 p-5 transition-colors hover:border-blue-300/30"
+              >
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Previous lesson:</span>
+                <span className="mt-2 block text-sm font-semibold text-blue-300">{previousLesson.title}</span>
+              </Link>
+            ) : <span />}
+            {nextLesson ? (
+              <Link
+                href={`/courses/${slug}/lessons/${nextLesson.slug}`}
+                className="rounded-xl border border-white/10 p-5 text-left transition-colors hover:border-blue-300/30 sm:text-right"
+              >
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Next lesson:</span>
+                <span className="mt-2 block text-sm font-semibold text-blue-300">{nextLesson.title}</span>
+              </Link>
+            ) : <span />}
+          </nav>
         </Container>
       </section>
     </PageLayout>

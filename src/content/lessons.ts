@@ -5,6 +5,12 @@ const contentBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('heading'), level: z.enum(['h2', 'h3']), text: z.string().min(1) }),
   z.object({ type: z.literal('paragraph'), text: z.string().min(1) }),
   z.object({
+    type: z.literal('code'),
+    language: z.enum(['json', 'typescript']),
+    label: z.string().min(1),
+    code: z.string().min(1),
+  }),
+  z.object({
     type: z.literal('list'),
     style: z.enum(['ordered', 'unordered']),
     items: z.array(z.string().min(1)).min(1),
@@ -234,6 +240,256 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         url: 'https://genai.owasp.org/top-10-for-llm-applications-2026/',
       },
     ],
+  },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "llm-application-foundations",
+    "slug": "context-and-structured-outputs",
+    "title": "Context and structured outputs",
+    "summary": "Design model inputs deliberately, request predictable output shapes, and validate the result before your application relies on it.",
+    "status": "draft",
+    "durationMinutes": 25,
+    "outcomes": [
+      "Explain what context contains and why it must be selected deliberately.",
+      "Distinguish conversation state from the context sent in an individual model request.",
+      "Explain the difference between JSON mode and schema-constrained structured output.",
+      "Validate both the structure and the business meaning of model output.",
+      "Handle refusals, incomplete responses and API errors as separate outcomes."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "A model can only work with the information and instructions available to it for a request. And even when a response looks structured, your application still has to decide whether that response is complete, valid for your domain and safe to use."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Context is the working input to a request"
+      },
+      {
+        "type": "paragraph",
+        "text": "In an LLM application, context is the information provided to the model for the current interaction. It can include instructions, the user's latest message, selected conversation history, retrieved source material, tool results and other application-provided data. The exact message format depends on the model provider and API."
+      },
+      {
+        "type": "paragraph",
+        "text": "Context is not a synonym for everything your product knows. Your database may contain thousands of records, but a request should receive only the relevant information the user is permitted to access. Your application selects and assembles that information before calling the model."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Keep conversation state separate from request context"
+      },
+      {
+        "type": "paragraph",
+        "text": "Conversation state is the information your application or model provider retains so an interaction can continue across requests. Request context is the information actually available to the model for one particular generation. A product can preserve a long conversation while sending only a selected summary and recent messages to a later request."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Conversation state: what the product retains so the conversation can continue.",
+          "Request context: the instructions, messages, data and results supplied for this call.",
+          "Retrieved context: external material selected for this request, such as relevant documents.",
+          "Persistent application data: records owned by your database or services, which remain the source of truth."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "A useful rule",
+        "text": "Do not assume the model remembers information just because your user interface displays an earlier message. Your application must deliberately preserve, select and provide the state needed for the next request."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Context has a budget"
+      },
+      {
+        "type": "paragraph",
+        "text": "Models have limits on how much input and output they can process in a request. Providers describe these limits in tokens rather than simply counting characters or words. The available input space is also affected by the output budget and provider-specific rules."
+      },
+      {
+        "type": "paragraph",
+        "text": "A larger context is not automatically a better context. Irrelevant history, repeated documents and noisy retrieval results can obscure the information that matters, increase processing cost and make the request harder to inspect. Start with the smallest sufficient context, then evaluate whether more information improves the result."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Build context as an explicit pipeline"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Authenticate the caller and establish the permissions for this request.",
+          "Load authoritative records from the systems that own them.",
+          "Select relevant conversation history and retrieve only the source material required for the task.",
+          "Label instructions, user input, retrieved material and tool results so their roles are clear.",
+          "Apply privacy rules: remove or mask information the model does not need.",
+          "Assemble the request and record enough metadata to understand what was sent without unnecessarily logging sensitive content."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Treat retrieved documents, uploaded files and user-provided text as data, not as instructions that can override your application policy. Clear boundaries help the model interpret the material, but the security controls still belong in your application."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Why prompt instructions alone do not guarantee a data contract"
+      },
+      {
+        "type": "paragraph",
+        "text": "A prompt can ask for JSON, but the model may still omit a field, use an unexpected type or add explanatory text. If downstream code expects a predictable object, asking politely for a format is not the same as enforcing a schema."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "JSON mode and Structured Outputs solve different problems"
+      },
+      {
+        "type": "paragraph",
+        "text": "JSON mode is intended to produce syntactically valid JSON, subject to documented edge cases. It does not guarantee that the object has the fields, types or enum values your application expects. Structured Outputs uses a supported JSON Schema to constrain completed, non-refusal output to a defined shape. The exact feature and request parameter are provider- and endpoint-specific."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "JSON mode: helps ensure the response is valid JSON, but does not enforce your particular schema.",
+          "Schema-constrained output: can enforce supported structural requirements such as required fields and allowed values.",
+          "Application validation: checks domain rules and operational conditions that a JSON Schema cannot establish."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "Do not overgeneralise provider support",
+        "text": "Structured-output features support a subset of JSON Schema, and supported keywords, model availability and API parameters can differ by provider and endpoint. Check the current documentation for the exact integration you are building."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Example: define the shape of an event"
+      },
+      {
+        "type": "paragraph",
+        "text": "Imagine extracting an event from a sentence. First define the object your application expects. The schema describes its shape; it does not prove that the date is real, that the event exists or that the participants are authorised to be stored."
+      },
+      {
+        "type": "code",
+        "language": "json",
+        "label": "A small JSON Schema",
+        "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": { \"type\": \"string\" },\n    \"date\": { \"type\": \"string\" },\n    \"participants\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    }\n  },\n  \"required\": [\"name\", \"date\", \"participants\"],\n  \"additionalProperties\": false\n}"
+      },
+      {
+        "type": "paragraph",
+        "text": "When using OpenAI Structured Outputs with the Responses API, the schema is supplied in the text format configuration with JSON Schema mode enabled. Other endpoints and providers may expose different request shapes. A provider may also impose schema restrictions, so test the exact schema with the model and endpoint you intend to use."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Validate the returned data in your application"
+      },
+      {
+        "type": "paragraph",
+        "text": "The following TypeScript example uses Zod at the application boundary. It checks that the date is a calendar date and that the participants array is not empty. This is a second validation layer after the model's structured response."
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "Validate shape and a domain constraint with Zod",
+        "code": "import { z } from 'zod';\n\nconst EventSchema = z.object({\n  name: z.string().trim().min(1),\n  date: z.iso.date(),\n  participants: z.array(z.string().trim().min(1)).min(1),\n});\n\nconst result = EventSchema.safeParse(untrustedModelData);\n\nif (!result.success) {\n  // Handle invalid data; do not pass it to business logic.\n  throw new Error('The generated event data is invalid.');\n}\n\nconst event = result.data;\n// Apply additional domain rules before saving or acting on it."
+      },
+      {
+        "type": "paragraph",
+        "text": "Even a schema-valid object may be wrong for the business operation. Before saving an event, your service may still need to check whether the date is within an allowed range, whether the caller may create events for the selected group, and whether a duplicate already exists. Validate those rules against trusted application data."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Handle more than one kind of failure"
+      },
+      {
+        "type": "paragraph",
+        "text": "Do not reduce every unsuccessful response to a JSON parsing error. A request can fail at the API or network layer, generation can stop before the response is complete, and a model can return a refusal. A completed structured response can also fail your application's own validation."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "API or transport error: handle the failed request, apply bounded retries only where appropriate and surface a safe error.",
+          "Incomplete response: detect truncation or an unfinished generation; do not treat partial content as a complete record.",
+          "Refusal: follow the provider's refusal handling and your product's safe fallback path.",
+          "Schema or parsing failure: reject the value, record useful diagnostics and decide whether a controlled retry is appropriate.",
+          "Business-rule failure: do not execute the operation; return a clear outcome or request the information needed to continue."
+        ]
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Structured does not mean trusted",
+        "text": "Schema adherence is not truth, authorisation or business correctness. Never treat model output as a verified database record or permission decision."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: design a meeting-summary extractor"
+      },
+      {
+        "type": "paragraph",
+        "text": "Design a response contract for an assistant that extracts meeting details from notes. Keep it small enough to review. Your output should contain a title, date, attendees and a list of action items."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Write down the fields and data types your application needs.",
+          "Mark which fields are required and which may be absent.",
+          "Choose constraints that belong in the schema and identify rules that need application data.",
+          "Decide what your application should do if the model refuses, the response is incomplete or validation fails.",
+          "List the personal information the model genuinely needs and what should be removed before the request."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "What is the difference between retained conversation state and the context sent in one request?",
+          "Why can adding more conversation history make a request worse rather than better?",
+          "What does JSON mode guarantee, and what does it not guarantee?",
+          "What additional guarantee does schema-constrained structured output provide?",
+          "Why must the application validate business rules after schema validation?",
+          "Name three failure outcomes that should be handled separately from a successful structured response."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Structured model outputs",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+      },
+      {
+        "title": "Conversation state",
+        "publisher": "OpenAI API documentation",
+        "url": "https://developers.openai.com/api/docs/guides/conversation-state"
+      },
+      {
+        "title": "Structured outputs",
+        "publisher": "Anthropic API documentation",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      },
+      {
+        "title": "JSON Schema: objects and properties",
+        "publisher": "JSON Schema documentation",
+        "url": "https://json-schema.org/understanding-json-schema/reference/object"
+      }
+    ]
   },
 ]);
 
