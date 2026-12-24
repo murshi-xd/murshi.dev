@@ -5,7 +5,7 @@ import HomePage from '@/app/page';
 afterEach(cleanup);
 
 describe('HomePage', () => {
-  it('introduces Muhammed and his engineering work before the platform', () => {
+  it('introduces Muhammed and his engineering work before the learning platform', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -17,19 +17,23 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
   });
 
-  it('previews all four learning paths on the homepage', () => {
+  it('combines the platform explanation and four learning paths in one section', () => {
     render(<HomePage />);
 
-    expect(screen.getByRole('heading', { name: 'Build understanding. Then build systems.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Build understanding. Then build systems.' })).not.toBeInTheDocument();
+    const learningSection = screen.getByRole('heading', { name: 'Engineering is more than writing code.' }).closest('section');
+    expect(learningSection).not.toBeNull();
+    const learningSectionQueries = within(learningSection as HTMLElement);
     for (const title of [
       'AI engineering',
       'System design & architecture',
       'AI-assisted development',
       'Cloud & production engineering',
     ]) {
-      expect(screen.getAllByText(title).length).toBeGreaterThan(0);
+      expect(learningSectionQueries.getByRole('heading', { name: title })).toBeInTheDocument();
     }
-    expect(screen.getByRole('link', { name: 'View all learning paths' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByRole('link', { name: 'Explore all learning paths' })).toHaveAttribute('href', '/learn');
   });
 
   it('keeps the primary navigation focused on the intended destinations', () => {
@@ -40,7 +44,7 @@ describe('HomePage', () => {
     expect(navigation.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
     expect(navigation.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
     expect(navigation.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/#about');
-    expect(navigation.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/#contact');
+    expect(navigation.getByRole('link', { name: /Get in touch/i })).toHaveAttribute('href', '/#contact');
 
     expect(navigation.queryByRole('link', { name: 'Courses' })).not.toBeInTheDocument();
     expect(navigation.queryByRole('link', { name: 'Engineering notes' })).not.toBeInTheDocument();

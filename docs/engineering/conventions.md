@@ -25,3 +25,14 @@
 - Run typecheck, lint, tests and production build before proposing completion.
 - Check accessibility, responsive behaviour and regressions for user-facing changes.
 - Update docs and `.env.example` when configuration or architecture changes.
+
+
+## Visual language and interaction
+
+Murshi.dev reuses the visual language of the original portfolio: deep navy surfaces, bright blue/cyan accents, the original `murshi-mark.png` symbol, pill-shaped primary actions, a full-width blurred sticky navigation, animated link underlines, editorial section bands and restrained card hover treatments.
+
+Keep shared styling in `src/app/globals.css` and reusable primitives in `src/components/ui/` and `src/components/layout/`. Use the original symbol asset rather than recreating the mark with text or a generic icon. Keep card and section treatments consistent across Home, Learn, Blog and Projects.
+
+Motion is progressive enhancement. Scroll-reveal elements must render visible by default, activate only when IntersectionObserver is available, and respect `prefers-reduced-motion`. Avoid parallax, continuous motion on large surfaces, and animations that delay access to content.
+
+The homepage should present one platform-introduction/learning-path section. Do not split the platform explanation and the four learning paths into two sections that repeat the same message. The hero architecture visual should remain distinct from the five-stage engineering-process section.
