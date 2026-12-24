@@ -22,7 +22,7 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(5);
+    expect(getLessons()).toHaveLength(6);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
@@ -32,6 +32,9 @@ describe('course lessons', () => {
     const fifth = getLessonBySlug(courseSlug, 'tool-contracts');
     expect(fifth?.status).toBe('draft');
     expect(fifth?.moduleSlug).toBe('tools-and-agent-workflows');
+    const sixth = getLessonBySlug(courseSlug, 'agent-orchestration');
+    expect(sixth?.status).toBe('draft');
+    expect(sixth?.moduleSlug).toBe('tools-and-agent-workflows');
     expect(getCourseBySlug(courseSlug)?.status).toBe('in-development');
   });
 
@@ -152,8 +155,33 @@ describe('course lessons', () => {
     );
   });
 
+  it('renders the orchestration lesson with persistence and tracing references', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: 'agent-orchestration' }),
+    });
+
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Agent orchestration and state',
+    );
+    expect(screen.getByText('Provider-neutral orchestration sketch')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Persistence/i })).toHaveAttribute(
+      'href',
+      'https://docs.langchain.com/oss/python/langgraph/persistence',
+    );
+    expect(screen.getByRole('link', { name: /Tracing/i })).toHaveAttribute(
+      'href',
+      'https://openai.github.io/openai-agents-python/tracing/',
+    );
+    expect(screen.getByRole('link', { name: 'Previous lesson: Tool contracts and validation' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/tool-contracts`,
+    );
+  });
+
   it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts']) {
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration']) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
@@ -191,6 +219,10 @@ describe('course lessons', () => {
     expect(screen.getByRole('link', { name: 'Tool contracts and validation' })).toHaveAttribute(
       'href',
       `/courses/${courseSlug}/lessons/tool-contracts`,
+    );
+    expect(screen.getByRole('link', { name: 'Agent orchestration and state' })).toHaveAttribute(
+      'href',
+      `/courses/${courseSlug}/lessons/agent-orchestration`,
     );
     expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();

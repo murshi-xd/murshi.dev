@@ -114,7 +114,7 @@ export const courses: Course[] = z.array(courseSchema).parse([
             slug: 'agent-orchestration',
             title: 'Agent orchestration and state',
             summary: 'Understand workflow state, routing, retries and human approval.',
-            status: 'planned',
+            status: 'draft',
           },
         ],
       },

@@ -25,7 +25,7 @@ Technology education and learning platform.
 - `/contact` — direct email and professional links.
 
 ## Course content
-Course outlines and lesson bodies are validated local content. AI Engineering Foundations remains in development. Its first five lessons are draft previews for review, not published course material. There is no enrolment, learner progress or authoring UI yet. See `docs/content/course-authoring.md`.
+Course outlines and lesson bodies are validated local content. AI Engineering Foundations remains in development. Its first six lessons are draft previews for review, not published course material. There is no enrolment, learner progress or authoring UI yet. See `docs/content/course-authoring.md`.
 
 ## Requirements
 Node.js 20.9+ and npm 10+.

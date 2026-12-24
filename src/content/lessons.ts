@@ -1212,6 +1212,290 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       }
     ]
   },
+  {
+    "courseSlug": "ai-engineering-foundations",
+    "moduleSlug": "tools-and-agent-workflows",
+    "slug": "agent-orchestration",
+    "title": "Agent orchestration and state",
+    "summary": "Design workflows that combine deterministic steps and model decisions, preserve state across pauses, and stay within clear operational limits.",
+    "status": "draft",
+    "durationMinutes": 30,
+    "outcomes": [
+      "Distinguish a deterministic workflow from an agentic workflow.",
+      "Describe graph orchestration using state, nodes, edges and conditional routing.",
+      "Choose between a manager-with-tools pattern and a handoff between specialist agents.",
+      "Separate thread-scoped working state from longer-term application memory.",
+      "Explain checkpointing, durable execution and human approval interrupts.",
+      "Set stop conditions, retry limits, timeouts and idempotency boundaries.",
+      "Use traces to diagnose and evaluate multi-step agent behaviour."
+    ],
+    "blocks": [
+      {
+        "type": "lead",
+        "text": "An agent workflow is a software process with decisions, state and actions. The model may decide what to do next, but the application still defines the workflow boundary, controls which actions are available, persists the state and determines when the run must stop."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Start with a workflow, not a collection of agents"
+      },
+      {
+        "type": "paragraph",
+        "text": "A workflow is a sequence or graph of steps that moves a task towards an outcome. Some steps are deterministic application code: validate an input, fetch a record, check a permission or save a result. Other steps use a model to interpret a request, classify information or propose the next action. Agentic behaviour appears when model decisions influence the path through the workflow."
+      },
+      {
+        "type": "paragraph",
+        "text": "Do not introduce multiple agents simply because the task is complex. A straightforward sequence of API calls is often easier to reason about, test and operate as ordinary application code. Add model-driven routing or specialist agents when they solve a real problem that a simpler workflow cannot handle well."
+      },
+      {
+        "type": "callout",
+        "tone": "info",
+        "title": "Keep deterministic work deterministic",
+        "text": "If a step is a business rule, permission check, calculation or required state transition, implement it in normal application code. Do not ask a model to make a decision that must be exact and repeatable."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "A graph is a useful orchestration model"
+      },
+      {
+        "type": "paragraph",
+        "text": "One way to model orchestration is as a directed graph. State is the information carried through the run. Nodes perform work and may update that state. Edges describe which node runs next. Conditional edges select a path based on the current state or a decision made by a model."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "State: the typed working data for this run, such as the request, selected evidence, tool results and approval status.",
+          "Node: a bounded step that reads state and returns an update or outcome.",
+          "Edge: a connection that determines the next step.",
+          "Conditional routing: logic that selects the next edge based on a validated outcome.",
+          "Checkpoint: a durable snapshot that lets the workflow resume after a pause or failure."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "A graph can mix fixed edges for predictable transitions with conditional edges for decisions. The graph structure makes the control flow visible instead of hiding the entire process inside one large prompt or one unbounded agent loop."
+      },
+      {
+        "type": "code",
+        "language": "typescript",
+        "label": "Provider-neutral orchestration sketch",
+        "code": "type WorkflowState = {\n  request: string;\n  route?: \"billing\" | \"technical\" | \"general\";\n  evidence?: string[];\n  answer?: string;\n  approved?: boolean;\n};\n\nasync function runWorkflow(state: WorkflowState) {\n  const route = await classifyRequest(state.request);\n\n  if (route === \"billing\") {\n    const evidence = await loadBillingEvidence(state.request);\n    return draftAnswer({ ...state, route, evidence });\n  }\n\n  if (route === \"technical\") {\n    const evidence = await loadTechnicalEvidence(state.request);\n    return draftAnswer({ ...state, route, evidence });\n  }\n\n  return draftGeneralAnswer({ ...state, route: \"general\" });\n}"
+      },
+      {
+        "type": "paragraph",
+        "text": "This example illustrates explicit routing, not a complete agent runtime. A production implementation would define typed node contracts, error outcomes, access checks, durable state and limits for each step. Classification output should be validated against the allowed route values before routing."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Choose the right delegation pattern"
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Manager with specialist tools"
+      },
+      {
+        "type": "paragraph",
+        "text": "A manager agent can keep responsibility for the user-facing conversation while calling specialist agents as tools. Each specialist performs a bounded task and returns a result to the manager. This is useful when one component needs to coordinate multiple sources of expertise and combine their outputs before responding."
+      },
+      {
+        "type": "heading",
+        "level": "h3",
+        "text": "Handoff to a specialist"
+      },
+      {
+        "type": "paragraph",
+        "text": "A handoff transfers control of the interaction to another agent. This is useful when a specialist should take over the next part of the conversation, for example when a request needs a dedicated support or booking workflow. The application should still define which handoffs are allowed and what context the receiving agent may access."
+      },
+      {
+        "type": "paragraph",
+        "text": "These patterns have different control-flow semantics. An agent used as a tool returns a result to the caller; a handoff changes which agent is responsible for continuing. Choose based on who should own the next interaction, not on the number of agents available."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "State has more than one lifetime"
+      },
+      {
+        "type": "paragraph",
+        "text": "A workflow may need to remember messages and intermediate results while one conversation is active. It may also need to retain selected user preferences or durable facts across separate conversations. Those are different data lifetimes and should not be mixed into one unrestricted state object."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Run state: temporary values needed to complete one execution.",
+          "Thread state: conversation or workflow state retained so the same thread can continue.",
+          "Long-term memory: application-defined information retained across threads when there is a valid product purpose and permission.",
+          "Source-of-truth records: authoritative business data owned by the database or domain services, not by the model's memory."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "A checkpointer can persist a thread's graph state at checkpoints so a run can continue after a pause or failure. A separate store can hold application-defined data that should be available across threads. Decide what may be retained, for how long, who may read it and how users can correct or delete it."
+      },
+      {
+        "type": "callout",
+        "tone": "warning",
+        "title": "Do not turn all conversation history into permanent memory",
+        "text": "Persist only what the product needs. Apply access rules and retention policies to checkpoints and stores, and keep private or sensitive data out of model context and long-term memory unless it is genuinely required and authorised."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Checkpointing and human approval"
+      },
+      {
+        "type": "paragraph",
+        "text": "Checkpointing lets a stateful workflow save its place. A human-in-the-loop interrupt can pause execution at a deliberate boundary, surface the proposed action to an application or reviewer, and resume after an external decision. The pause should happen before the side effect, not after it."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Complete the preparation steps and validate the proposed action.",
+          "Persist the state required to resume the same workflow thread.",
+          "Pause and present a clear summary of the action, target resource and consequences.",
+          "Capture the authenticated human decision in the application.",
+          "Resume the workflow with the decision, then re-check permissions and current resource state.",
+          "Execute only if the approval is valid and still applies to the exact action being performed."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "A workflow interrupt is not itself an authorisation system. The application must verify who approved, what they approved, whether the approval is still valid and whether the underlying record has changed while the workflow was paused."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Re-execution changes how nodes must be designed"
+      },
+      {
+        "type": "paragraph",
+        "text": "After a pause, retry or recovery, a workflow engine may execute a node again. Any side effect before an interrupt or failure can therefore happen more than once unless the operation is protected. Keep nodes as pure as practical, isolate external side effects, and use idempotency keys or read-before-write checks around operations that must not repeat."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Do not send a payment, cancellation or external notification before a required approval point.",
+          "Use stable operation IDs to recognise retries of the same logical action.",
+          "Persist the result of completed side effects so a resumed run can inspect it rather than perform it again.",
+          "Re-check external state before resuming an operation that may have become stale.",
+          "Make duplicate events and out-of-order callbacks safe to handle."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Bound the agent loop"
+      },
+      {
+        "type": "paragraph",
+        "text": "A model-driven workflow needs a clear definition of done and explicit operational limits. Without them, an agent can keep calling tools, revisit the same state or spend resources without improving the result."
+      },
+      {
+        "type": "list",
+        "style": "unordered",
+        "items": [
+          "Maximum number of model turns, tool calls or graph steps.",
+          "Total wall-clock deadline and per-tool timeout.",
+          "Bounded retries with backoff for errors that are safe to retry.",
+          "A stop condition for success, no evidence, refusal, cancellation or unrecoverable error.",
+          "A maximum context and output budget.",
+          "A fallback or human escalation path when the workflow cannot safely continue."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Treat limits as application policy rather than asking the model to stop when it feels finished. The model can propose completion, but the application should verify that required steps and validations have actually happened."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Trace the whole workflow"
+      },
+      {
+        "type": "paragraph",
+        "text": "A useful trace connects the initial request to each model generation, routing decision, tool call, handoff, approval and final outcome. Record stable run and correlation IDs, durations, retries and error categories. Protect prompts, retrieved text and tool outputs because they may contain personal data, secrets or confidential information."
+      },
+      {
+        "type": "paragraph",
+        "text": "Evaluate the system with representative end-to-end tasks as well as unit tests for individual nodes and tools. Include cases where a specialist is not needed, a handoff fails, a tool times out, the user declines approval, the workflow resumes after a pause, or a stop condition must prevent another call."
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Exercise: design an approval-aware support workflow"
+      },
+      {
+        "type": "paragraph",
+        "text": "Design a support workflow that can look up an order, prepare a cancellation request and ask a human to approve it before execution. Use a graph diagram with named states and transitions."
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "Define the minimum workflow state and identify which fields are temporary, thread-scoped or authoritative records.",
+          "Draw nodes for authentication, order lookup, eligibility checks, cancellation proposal, approval, execution and response.",
+          "Mark which edges are deterministic and where model-driven routing is genuinely useful.",
+          "Define the interrupt payload shown to the approver and the exact approval record the application must verify.",
+          "Add a retry scenario where execution succeeds but the workflow loses its response; explain how idempotency prevents a duplicate cancellation.",
+          "Set maximum steps, tool calls, timeouts and terminal states.",
+          "List the trace events and evaluation cases needed to investigate a failed run."
+        ]
+      },
+      {
+        "type": "heading",
+        "level": "h2",
+        "text": "Check your understanding"
+      },
+      {
+        "type": "list",
+        "style": "ordered",
+        "items": [
+          "When is a deterministic workflow preferable to an agentic loop?",
+          "What do state, nodes and edges represent in graph orchestration?",
+          "What is the difference between an agent used as a tool and a handoff?",
+          "How does thread-scoped state differ from long-term memory?",
+          "Why does a resumable interrupt need persisted state and a stable thread identifier?",
+          "Why must side effects around a pause or retry be idempotent?",
+          "Which operational limits prevent a workflow from running indefinitely?",
+          "What information should a trace capture without logging unnecessary sensitive data?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "LangGraph overview",
+        "publisher": "LangChain documentation",
+        "url": "https://docs.langchain.com/oss/python/langgraph/overview"
+      },
+      {
+        "title": "Persistence",
+        "publisher": "LangChain documentation",
+        "url": "https://docs.langchain.com/oss/python/langgraph/persistence"
+      },
+      {
+        "title": "Interrupts and human-in-the-loop",
+        "publisher": "LangChain documentation",
+        "url": "https://docs.langchain.com/oss/javascript/langgraph/interrupts"
+      },
+      {
+        "title": "Agents SDK",
+        "publisher": "OpenAI documentation",
+        "url": "https://openai.github.io/openai-agents-python/"
+      },
+      {
+        "title": "Tracing",
+        "publisher": "OpenAI Agents SDK documentation",
+        "url": "https://openai.github.io/openai-agents-python/tracing/"
+      }
+    ]
+  },
 ]);
 
 export function getLessons(): Lesson[] {
