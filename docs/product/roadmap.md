@@ -15,7 +15,7 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Learn is the single learning hub. The four paths contain their relevant course outlines and lessons; there is no separate course catalogue landing page.
 - Blog is the home for Engineering Notes.
 - Resources are reached from the Learn page rather than primary navigation.
-- Projects and Contact remain distinct destinations.
+- Projects lists selected work and links to evidence-based case studies for projects with reviewed detail.
 - About is a section on Home, not a duplicate standalone page.
 
 ## Phases
@@ -30,8 +30,11 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Phase 0 audit and Phase 1 platform foundation are implemented in the open feature-branch PR.
 - The personal-brand-first homepage, shared learning section and original portfolio visual language are implemented on the feature branch.
 - Brand strategy, brand guidelines, messaging, design tokens, typography and motion standards are documented.
-- The hero leads with Muhammed Murshid’s name and role; a personally approved portrait remains a separate content-asset decision.
+- Homepage spacing, card alignment, tablet/mobile breakpoints, navigation touch targets and reduced-motion handling have received a responsive CSS refinement. Physical-device and keyboard/screen-reader audits remain outstanding.
 - Four shared learning paths are defined in validated structured content and reused on Home and Learn.
+- The Projects index now links to four statically generated case studies: AutoML Studio, FitTalk, NYC Taxi Trip Duration Prediction and Pizza Sales Analytics.
+- Case studies are written from public repository artefacts. They include architecture, approach, evidence and limitations; no unsupported performance or business-impact metrics are claimed.
+- The NYC Taxi case study explicitly records inconsistent model-winner statements in the source README rather than presenting an unverified winner.
 - The course outline and eight lessons remain draft/in-development; no enrolment or progress tracking is enabled.
 - The legacy portfolio remains available at `/portfolio/index.html`.
 - There is no database, learner identity, payment or AI integration.
