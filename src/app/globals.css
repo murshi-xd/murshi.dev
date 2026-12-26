@@ -352,7 +352,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .architecture-connector:nth-child(2) span { animation-delay: 0s; }
 .architecture-connector:nth-child(4) span { animation-delay: .45s; }
 .architecture-connector:nth-child(6) span { animation-delay: .9s; }
-.architecture-statline { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); color: var(--color-brand-slate); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.architecture-statline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); color: var(--color-brand-slate); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 
 .portfolio-section {
   position: relative;
@@ -1152,11 +1152,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .hero-lead { font-size: 14px; line-height: 1.75; }
   .hero-actions { gap: 9px; margin-top: 24px; }
   .hero-actions .brand-button { min-height: 44px; padding: 11px 14px; font-size: 11px; }
-  .hero-tags { margin-top: 22px; gap: 6px 8px; font-size: 9px; }
+  .hero-tags { margin-top: 22px; gap: 6px 8px; font-size: 10px; }
   .hero-architecture { padding: 18px; }
   .architecture-layer { padding: 12px 10px; gap: 9px; }
   .architecture-detail { font-size: 10px; }
-  .architecture-statline { font-size: 9px; letter-spacing: .05em; }
+  .architecture-statline { font-size: 10px; letter-spacing: .05em; }
   .portfolio-section { padding: 68px 0; }
   .page-hero { padding: 72px 0 65px; }
   .page-hero h1 { font-size: clamp(40px, 11vw, 58px); }
@@ -1185,12 +1185,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 420px) {
   .brand-wordmark { font-size: 16px; }
   .brand-mark { width: 34px; height: 25px; }
-  .hero-eyebrow { align-items: flex-start; font-size: 9px; letter-spacing: .13em; }
+  .hero-eyebrow { align-items: flex-start; font-size: 10px; letter-spacing: .11em; }
   .hero-architecture { padding: 15px; }
   .architecture-layer { padding: 11px 9px; }
   .architecture-title { font-size: 11px; }
-  .architecture-detail { font-size: 9px; }
-  .architecture-index { font-size: 9px; }
+  .architecture-detail { font-size: 10px; }
+  .architecture-index { font-size: 10px; }
   .architecture-statline { flex-direction: column; }
   .learning-path-card { padding: 20px; }
   .path-topics { gap: 8px; }
