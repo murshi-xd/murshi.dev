@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import BlogPage from '@/app/blog/page';
 import ContactPage from '@/app/contact/page';
 import CourseDetailPage from '@/app/courses/[slug]/page';
+import LessonPage from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 import HomePage from '@/app/page';
 import LearnPage from '@/app/learn/page';
 import ResourcesPage from '@/app/resources/page';
@@ -83,6 +84,21 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
     expect(screen.getByText(/There are no published articles yet/i)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Read article/i })).not.toBeInTheDocument();
+  });
+
+
+  it('keeps lesson sidebar cards at their natural content height', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({
+        slug: 'ai-engineering-foundations',
+        lessonSlug: 'llm-application-landscape',
+      }),
+    });
+    render(page);
+
+    const sidebar = screen.getByRole('heading', { name: 'Course progress' }).closest('aside');
+    expect(sidebar).toHaveClass('lesson-sidebar', 'self-start');
+    expect(screen.getByRole('heading', { name: 'Course progress' }).closest('.brand-card')).toBeInTheDocument();
   });
 
   it('provides working direct contact channels', () => {

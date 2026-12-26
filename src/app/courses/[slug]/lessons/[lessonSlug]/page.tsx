@@ -164,7 +164,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
             </div>
           </article>
 
-          <aside className="space-y-5">
+          <aside className="lesson-sidebar self-start space-y-5">
             <Card className="h-fit border-white/10 p-5">
               <h2 className="font-heading text-base font-semibold text-white">In this lesson</h2>
               <ul className="mt-4 space-y-3">

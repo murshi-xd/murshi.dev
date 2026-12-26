@@ -413,6 +413,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .brand-card--flat { min-height: auto; }
 
+/* Sidebar cards should size to their own content, not the full lesson grid row. */
+.lesson-sidebar .brand-card {
+  min-height: auto;
+  align-self: start;
+}
+
 /* Keep the course preview at its natural height inside the curriculum grid.
    The shared card default is intended for equal-height card grids. */
 .course-preview-card {
