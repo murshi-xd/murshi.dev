@@ -49,7 +49,7 @@ Borders use a restrained slate tint. Surface shades can be used for hierarchy, b
 ## Interaction
 - Hover states are subtle and do not convey essential information alone.
 - Focus indicators remain visible on keyboard navigation.
-- Primary controls have clear text labels and adequate target size.
+- Primary controls have clear text labels and a minimum 44px target where they are intended for touch.
 - Mobile menu remains keyboard-operable using native disclosure behaviour.
 - Avoid automatic carousels, scroll hijacking and decorative animation that competes with reading.
 
@@ -81,3 +81,9 @@ Keep design tokens in `src/app/globals.css`, reusable primitives in `src/compone
 - Resources remain a secondary action within Learn, not a primary navigation item.
 - Blog is an editorial landing page. It may show the themes and formats the author intends to cover, but must not show fake article cards, dates or publication links.
 - Add article routes only when reviewed article content exists.
+
+
+## Accessibility verification boundary
+Automated component tests currently verify the skip link, a single main landmark, named primary/footer navigation and native mobile disclosure structure. The implementation also provides global visible focus styling, semantic page landmarks, reduced-motion support and touch-sized menu links.
+
+These code-level checks do not constitute a complete accessibility audit. Before release, perform keyboard-only navigation on desktop and mobile, screen-reader walkthroughs (VoiceOver and at least one desktop screen reader), zoom/reflow checks, colour-contrast checks for actual rendered component states, and reduced-motion interaction testing.
