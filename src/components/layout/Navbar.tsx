@@ -45,7 +45,7 @@ export function Navbar() {
           </Link>
         </nav>
         <details className="mobile-menu">
-          <summary aria-label="Open navigation">
+          <summary aria-label="Toggle navigation menu">
             Menu <span aria-hidden="true">⌄</span>
           </summary>
           <nav aria-label="Mobile navigation" className="mobile-menu-panel">

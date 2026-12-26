@@ -16,6 +16,24 @@ import sitemap from '@/app/sitemap';
 afterEach(cleanup);
 
 describe('public information pages', () => {
+  it('provides accessible page landmarks, skip navigation and a native mobile menu', () => {
+    render(<HomePage />);
+
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Footer navigation' })).toBeInTheDocument();
+
+    const menuSummary = screen.getByLabelText('Toggle navigation menu');
+    expect(menuSummary.tagName).toBe('SUMMARY');
+    expect(menuSummary.parentElement?.tagName).toBe('DETAILS');
+  });
+
+
   it('uses the landing page as the About destination and preserves profile content', () => {
     render(<HomePage />);
 

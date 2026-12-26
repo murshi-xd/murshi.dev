@@ -1326,13 +1326,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .path-status {
   display: inline-flex;
   align-items: center;
-  min-height: 25px;
+  min-height: 28px;
   padding: 4px 9px;
   border: 1px solid rgb(148 163 184 / 24%);
   border-radius: 999px;
   color: #c0ccdc;
   background: rgb(148 163 184 / 5%);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .04em;
   white-space: nowrap;

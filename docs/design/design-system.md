@@ -21,7 +21,7 @@ The source of truth is `:root` in `src/app/globals.css`.
 | `--color-brand-slate` | `#94A3B8` | Secondary text |
 | `--color-surface` | `#182334` | Card and panel background |
 
-Borders use a restrained slate tint. Surface shades can be used for hierarchy, but they must remain derived from the navy family.
+Borders use a restrained slate tint. Surface shades can be used for hierarchy, but they must remain derived from the navy family. On the main navy background, the approved text colours have these approximate WCAG contrast ratios: off-white 17.5:1, slate 7.1:1, bright blue 7.2:1 and cyan 10.1:1. The primary blue `#2563EB` is reserved for fills and accents rather than small text on navy (approximately 3.5:1); use bright blue for text links.
 
 ## Layout and spacing
 - Main content maximum width: approximately 1160px.
