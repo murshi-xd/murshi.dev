@@ -5,6 +5,29 @@ import HomePage from '@/app/page';
 afterEach(cleanup);
 
 describe('HomePage', () => {
+  it('publishes accurate Person structured data matching the public profile', () => {
+    const { container } = render(<HomePage />);
+    const script = container.querySelector('script[type="application/ld+json"]');
+
+    expect(script).not.toBeNull();
+    const person = JSON.parse(script?.textContent ?? '{}') as {
+      '@type': string;
+      name: string;
+      jobTitle: string;
+      url: string;
+      sameAs: string[];
+      alumniOf: Array<{ name: string }>;
+    };
+
+    expect(person['@type']).toBe('Person');
+    expect(person.name).toBe('Muhammed Murshid');
+    expect(person.jobTitle).toBe('Software Engineer');
+    expect(person.url).toBe('https://murshi.dev');
+    expect(person.sameAs).toContain('https://github.com/murshi-xd');
+    expect(person.sameAs).toContain('https://linkedin.com/in/murshidpp');
+    expect(person.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+  });
+
   it('introduces Muhammed and his engineering work before the learning platform', () => {
     render(<HomePage />);
 

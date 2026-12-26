@@ -29,6 +29,34 @@ const principles = [
   { number: '05', title: 'Operate', detail: 'Deploy, observe, learn from usage and improve the system over time.' },
 ];
 
+const personStructuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  '@id': 'https://murshi.dev/#person',
+  name: 'Muhammed Murshid',
+  alternateName: 'Murshi',
+  url: 'https://murshi.dev',
+  jobTitle: 'Software Engineer',
+  description:
+    'Software engineer working across applied AI, full-stack software, data and cloud systems, with an interest in dependable technology for real-world workflows.',
+  sameAs: [
+    'https://linkedin.com/in/murshidpp',
+    'https://github.com/murshi-xd',
+    'https://leetcode.com/u/muhammedmurshidpp/',
+  ],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'University of Central Lancashire' },
+    { '@type': 'CollegeOrUniversity', name: 'Visvesvaraya Technological University' },
+  ],
+  knowsAbout: [
+    'Software engineering',
+    'Applied artificial intelligence',
+    'System design and software architecture',
+    'Data science and machine learning',
+    'Cloud and production engineering',
+  ],
+};
+
 const pathIcons = {
   brain: BrainCircuit,
   network: Network,
@@ -41,6 +69,12 @@ export default function HomePage() {
 
   return (
     <PageLayout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personStructuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <Container>
         <section className="home-hero">
           <div className="hero-copy">

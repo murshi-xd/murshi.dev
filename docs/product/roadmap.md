@@ -34,6 +34,7 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Four shared learning paths are defined in validated structured content and reused on Home and Learn.
 - Learn now shows the intended audience, outcomes and topics for each path, with course and draft-lesson counts derived from validated content rather than hard-coded claims.
 - The Blog has an editorial landing page and four writing themes; it explicitly shows that no articles are published yet.
+- Homepage `Person` structured data connects the visible professional identity to public profiles and education. No unverified qualifications or claims are included.
 - The Projects index now links to four statically generated case studies: AutoML Studio, FitTalk, NYC Taxi Trip Duration Prediction and Pizza Sales Analytics.
 - Case studies are written from public repository artefacts. They include architecture, approach, evidence and limitations; no unsupported performance or business-impact metrics are claimed.
 - The NYC Taxi case study explicitly records inconsistent model-winner statements in the source README rather than presenting an unverified winner.
