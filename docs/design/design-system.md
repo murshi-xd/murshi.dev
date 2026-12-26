@@ -53,6 +53,15 @@ Borders use a restrained slate tint. Surface shades can be used for hierarchy, b
 - Mobile menu remains keyboard-operable using native disclosure behaviour.
 - Avoid automatic carousels, scroll hijacking and decorative animation that competes with reading.
 
+## Homepage quality rules
+- The hero must lead with Muhammed's name, the primary brand statement and a clear description of his engineering practice.
+- Keep the architecture visual as a supporting explanation, not a replacement for personal identity.
+- The About/experience section should explain background and professional journey without repeating the hero.
+- The platform purpose and four learning paths remain in one homepage section.
+- Use one shared content width and consistent horizontal alignment across sections.
+- Grid cards containing related items should stretch consistently and align their calls to action.
+- Secondary body and metadata text must remain legible on mobile; avoid decorative text below 10px where it carries meaning.
+
 ## Responsive behaviour
 - One-column content on small screens.
 - Two-column grids where cards remain readable.

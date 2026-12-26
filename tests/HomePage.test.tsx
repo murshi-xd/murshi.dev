@@ -15,6 +15,7 @@ describe('HomePage', () => {
     expect(screen.getByText(/Software engineer building intelligent systems/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Software, data and applied AI.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Professional journey' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Four layers of a dependable AI system' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
   });
 
@@ -57,5 +58,7 @@ describe('HomePage', () => {
 
     expect(screen.getByRole('link', { name: 'Explore my work' })).toHaveAttribute('href', '/projects');
     expect(screen.getByRole('link', { name: 'Explore learning paths' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByText('Areas I’m interested in')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Always learning. Always building.' })).toBeInTheDocument();
   });
 });

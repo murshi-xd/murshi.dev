@@ -66,12 +66,16 @@ export default function HomePage() {
                 Explore learning paths <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
-            <p className="hero-tags">
-              AI engineering <span>/</span> Software architecture <span>/</span> Practical development
+            <p className="hero-tags" aria-label="Areas of engineering">
+              <span>AI engineering</span>
+              <span className="hero-tag-separator" aria-hidden="true">/</span>
+              <span>Software architecture</span>
+              <span className="hero-tag-separator" aria-hidden="true">/</span>
+              <span>Practical development</span>
             </p>
           </div>
 
-          <div className="hero-architecture">
+          <div className="hero-architecture" role="group" aria-label="Four layers of a dependable AI system">
             <div className="architecture-header">
               <span className="terminal-dot" />
               <span className="terminal-dot" />
@@ -134,16 +138,13 @@ export default function HomePage() {
               />
               <div className="about-copy">
                 <p>
-                  My background combines computer science and applied data science. I hold an MSc in Applied Data Science and a B.Eng in Computer Science. That foundation shapes how I approach software: understand the wider problem, then design systems that work in practice.
+                  My background combines computer science and applied data science. I hold an MSc in Applied Data Science and a B.Eng in Computer Science. I use that foundation to look beyond individual tools and understand the wider systems, people and constraints around a problem.
                 </p>
                 <p>
-                  At SAHA Care, I work across the product lifecycle — understanding clinical and operational needs, shaping requirements, designing agent behaviour and building the systems that support real workflows. My work spans multi-agent orchestration, retrieval-augmented generation, conversational and voice AI, backend services, analytics and cloud delivery.
+                  I work across applied AI, backend and full-stack engineering, data and cloud delivery. I’m particularly interested in how intelligent systems can support real healthcare workflows while keeping permissions, human oversight and reliability at the centre.
                 </p>
                 <p>
-                  I care about making AI dependable, not just capable. That means thoughtful escalation and human oversight, role-aware permissions, evaluation, observability, audit trails and clear boundaries around what an agent can do.
-                </p>
-                <p>
-                  I also enjoy the business-analysis side of engineering: mapping processes, defining acceptance criteria and turning ambiguous needs into useful software.
+                  My approach is end to end: understand the process, define what good looks like, design clear system boundaries, then build, evaluate and improve the result.
                 </p>
               </div>
               <div className="about-note">
@@ -176,7 +177,7 @@ export default function HomePage() {
           <SectionHeading
             eyebrow="What this platform is about · 02"
             title="Engineering is more than writing code."
-            description="Murshi.dev is where I share what I learn about AI, software architecture and production engineering through visual explanations, practical demonstrations and real projects. Understand systems, make sound decisions, and build technology that earns trust."
+            description="Murshi.dev is where I share practical explanations, learning paths and real engineering projects across AI, software architecture and production systems."
           />
           <div className="learning-path-grid">
             {learningPaths.map((path, index) => {
