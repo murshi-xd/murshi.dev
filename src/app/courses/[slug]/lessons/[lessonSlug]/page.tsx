@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { getCourseBySlug } from '@/content/courses';
 import { getLessonBySlug, getLessons, getLessonsForCourse, type LessonBlock } from '@/content/lessons';
+import { PageHero } from '@/components/shared/PageHero';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
@@ -107,36 +108,32 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.14),transparent_42%)] py-12 sm:py-16">
-        <Container>
-          <Link
-            href={`/courses/${course.slug}`}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white"
-          >
+      <PageHero
+        className="page-hero--compact"
+        beforeTitle={
+          <Link href={`/courses/${course.slug}`} className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> {course.title}
           </Link>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <span className={isDraft
-              ? 'inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200'
-              : 'inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200'}
-            >
+        }
+        eyebrow={
+          <>
+            <span className={isDraft ? 'page-status page-status--draft' : 'page-status page-status--published'}>
               <BookOpen size={12} aria-hidden="true" /> {isDraft ? 'Draft lesson' : 'Published lesson'}
             </span>
-            <span className="inline-flex items-center gap-2 text-xs text-slate-500">
+            <span className="page-hero-reading-time">
               <Clock3 size={14} aria-hidden="true" /> {lesson.durationMinutes} min read
             </span>
-          </div>
-          <h1 className="mt-5 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            {lesson.title}
-          </h1>
-          <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300">{lesson.summary}</p>
-          {isDraft ? (
-            <p className="mt-5 text-xs text-slate-500">
-              This lesson is a work in progress and is not part of a published course.
-            </p>
-          ) : null}
-        </Container>
-      </section>
+          </>
+        }
+        title={lesson.title}
+        description={lesson.summary}
+      >
+        {isDraft ? (
+          <p className="page-hero-note">
+            This lesson is a work in progress and is not part of a published course.
+          </p>
+        ) : null}
+      </PageHero>
 
       <section className="py-12 sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">

@@ -7,6 +7,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { createPageMetadata } from '@/lib/metadata';
+import { PageHero } from '@/components/shared/PageHero';
 import { getCaseStudyProjects, getProjectBySlug } from '@/content/projects';
 
 type ProjectDetailPageProps = {
@@ -46,32 +47,23 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.16),transparent_42%)] py-16 sm:py-20">
-        <Container>
-          <Link
-            href="/projects"
-            className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
-          >
+      <PageHero
+        className="page-hero--compact"
+        beforeTitle={
+          <Link href="/projects" className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> All projects
           </Link>
-          <p className="mt-8 text-[10px] font-semibold uppercase tracking-[0.16em] text-blue-300">
-            {project.context ?? 'Engineering case study'}
-          </p>
-          <h1 className="mt-4 max-w-4xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {project.title}
-          </h1>
-          <p className="mt-6 max-w-3xl text-base leading-8 text-slate-300">
-            {study.introduction}
-          </p>
-          <ul aria-label="Project technologies" className="mt-7 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-blue-300/15 bg-blue-300/[0.04] px-3 py-1.5 text-xs font-medium text-slate-300">
-                {tag}
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+        }
+        eyebrow={project.context ?? 'Engineering case study'}
+        title={project.title}
+        description={study.introduction}
+      >
+        <ul aria-label="Project technologies" className="flex flex-wrap gap-2">
+          {project.tags.map((tag) => (
+            <li key={tag} className="page-tag">{tag}</li>
+          ))}
+        </ul>
+      </PageHero>
 
       <section className="py-14 sm:py-18">
         <Container>

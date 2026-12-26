@@ -30,6 +30,8 @@ Borders use a restrained slate tint. Surface shades can be used for hierarchy, b
 - Desktop navigation height: approximately 78px.
 - Mobile navigation height: approximately 66px.
 - Use a consistent grid and align content to the shared Container.
+- Use the PageHero component rather than recreating hero spacing, heading sizes or background treatments with page-specific utility classes.
+- Use the shared portfolio section rhythm for primary content sections; use a deliberate compact variant only for focused reading layouts.
 - Avoid long line lengths for body text.
 
 ## Shape language
@@ -40,6 +42,8 @@ Borders use a restrained slate tint. Surface shades can be used for hierarchy, b
 
 ## Components
 - Navbar and Footer own the shared brand shell.
+- PageHero owns the shared hero hierarchy for every secondary route: optional back link, eyebrow/status, title, description and supporting content.
+- Section owns the shared content width and vertical rhythm for reusable page sections; alternate sections use the documented alternate surface.
 - Button variants: primary, secondary and ghost.
 - Card is a common surface primitive; use named page-level classes for meaningful variants.
 - SectionHeading owns eyebrow, title and description hierarchy.

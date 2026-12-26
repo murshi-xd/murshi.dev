@@ -3,6 +3,7 @@ import { ArrowUpRight, BriefcaseBusiness, GitBranch, Mail, MessageCircle } from 
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
+import { PageHero } from '@/components/shared/PageHero';
 
 export const metadata = createPageMetadata({
   title: 'Contact',
@@ -37,22 +38,15 @@ const channels = [
 export default function ContactPage() {
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.15),transparent_42%)] py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-blue-300">Contact</p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            Let’s talk about thoughtful engineering.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">
-            For conversations about AI engineering, software systems, healthcare technology,
-            learning content or potential collaborations, use one of the channels below.
-          </p>
-        </Container>
-      </section>
-      <section className="py-16 sm:py-20">
+      <PageHero
+        eyebrow="Contact"
+        title="Let’s talk about thoughtful engineering."
+        description="For conversations about AI engineering, software systems, healthcare technology, learning content or potential collaborations, use one of the channels below."
+      />
+      <section className="portfolio-section">
         <Container>
           <Card className="flex max-w-3xl flex-col gap-5 border-blue-300/20 bg-blue-400/[0.035] p-7 sm:flex-row sm:items-center sm:p-9">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-blue-300/20 bg-blue-400/10 text-blue-300">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-sm border border-blue-300/20 bg-blue-400/10 text-blue-300">
               <Mail size={23} aria-hidden="true" />
             </div>
             <div className="flex-1">

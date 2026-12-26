@@ -4,6 +4,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { PageHero } from '@/components/shared/PageHero';
 
 export const metadata = createPageMetadata({
   title: 'Resources',
@@ -68,21 +69,13 @@ const collections = [
 export default function ResourcesPage() {
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.15),transparent_42%)] py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-blue-300">Resources</p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            Start with the source.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">
-            A practical collection of official documentation and foundational references for
-            building across AI, software, data, infrastructure and security. These links are
-            starting points—not a substitute for understanding the underlying concepts.
-          </p>
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Resources"
+        title="Start with the source."
+        description="A practical collection of official documentation and foundational references for building across AI, software, data, infrastructure and security. These links are starting points—not a substitute for understanding the underlying concepts."
+      />
 
-      <section className="py-16 sm:py-20">
+      <section className="portfolio-section">
         <Container>
           <div className="mb-10 flex items-center gap-3 text-xs text-slate-500">
             <BookOpen size={16} aria-hidden="true" />

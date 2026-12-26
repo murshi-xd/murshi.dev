@@ -5,6 +5,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { getProjects } from '@/content/projects';
+import { PageHero } from '@/components/shared/PageHero';
 
 export const metadata = createPageMetadata({
   title: 'Projects',
@@ -17,23 +18,13 @@ export default function ProjectsPage() {
 
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.14),transparent_42%)] py-20 sm:py-24">
-        <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-blue-300">
-            Selected work · {projects.length} projects
-          </p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            Engineering ideas, made tangible.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">
-            A selection of independent and academic work across applied machine learning, AI
-            products, MLOps and data analysis. Detailed case studies explain the problem, design
-            choices and evidence behind selected projects.
-          </p>
-        </Container>
-      </section>
+      <PageHero
+        eyebrow={`Selected work · ${projects.length} projects`}
+        title="Engineering ideas, made tangible."
+        description="A selection of independent and academic work across applied machine learning, AI products, MLOps and data analysis. Detailed case studies explain the problem, design choices and evidence behind selected projects."
+      />
 
-      <section className="py-16 sm:py-20">
+      <section className="portfolio-section">
         <Container>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {projects.map((project) => (

@@ -13,6 +13,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { PageHero } from '@/components/shared/PageHero';
 import { Reveal } from '@/components/shared/Reveal';
 import { learningPaths } from '@/content/learning-paths';
 import { getCourses } from '@/content/courses';
@@ -40,35 +41,30 @@ export default function LearnPage() {
 
   return (
     <PageLayout>
-      <section className="page-hero learn-hero">
-        <Container>
-          <p className="hero-eyebrow">Learn · Four engineering paths</p>
-          <h1>Learn to understand the system, not just use the tools.</h1>
-          <p>
-            Build the mental models behind modern software. Each path connects core concepts
-            with engineering decisions and practical work, so you can understand why a system
-            works—not only how to follow a tutorial.
-          </p>
-          <div className="learn-overview" aria-label="Learning platform status">
-            <div className="learn-overview-item">
-              <strong>{learningPaths.length}</strong>
-              <span>Learning paths</span>
-            </div>
-            <div className="learn-overview-item">
-              <strong>{publishedCourses.length}</strong>
-              <span>Published courses</span>
-            </div>
-            <div className="learn-overview-item">
-              <strong>{inDevelopmentCourses.length}</strong>
-              <span>Courses in development</span>
-            </div>
-            <div className="learn-overview-item">
-              <strong>{draftLessons.length}</strong>
-              <span>Draft lesson previews</span>
-            </div>
+      <PageHero
+        eyebrow="Learn · Four engineering paths"
+        title="Learn to understand the system, not just use the tools."
+        description="Build the mental models behind modern software. Each path connects core concepts with engineering decisions and practical work, so you can understand why a system works—not only how to follow a tutorial."
+      >
+        <div className="learn-overview" aria-label="Learning platform status">
+          <div className="learn-overview-item">
+            <strong>{learningPaths.length}</strong>
+            <span>Learning paths</span>
           </div>
-        </Container>
-      </section>
+          <div className="learn-overview-item">
+            <strong>{publishedCourses.length}</strong>
+            <span>Published courses</span>
+          </div>
+          <div className="learn-overview-item">
+            <strong>{inDevelopmentCourses.length}</strong>
+            <span>Courses in development</span>
+          </div>
+          <div className="learn-overview-item">
+            <strong>{draftLessons.length}</strong>
+            <span>Draft lesson previews</span>
+          </div>
+        </div>
+      </PageHero>
 
       <section className="portfolio-section">
         <Container>

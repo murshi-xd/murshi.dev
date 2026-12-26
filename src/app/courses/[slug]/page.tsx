@@ -6,6 +6,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
+import { PageHero } from '@/components/shared/PageHero';
 import { getCourseBySlug, getCourses } from '@/content/courses';
 
 type CoursePageProps = {
@@ -50,28 +51,24 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
 
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.14),transparent_42%)] py-16 sm:py-20">
-        <Container>
-          <Link
-            href="/courses"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white"
-          >
+      <PageHero
+        className="page-hero--compact"
+        beforeTitle={
+          <Link href="/courses" className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> All courses
           </Link>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <span className="rounded-full border border-blue-300/20 bg-blue-300/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-200">
-              {course.level}
-            </span>
-            <span className="rounded-full border border-amber-300/20 bg-amber-300/[0.06] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200">
+        }
+        eyebrow={
+          <>
+            <span className="page-status page-status--blue">{course.level}</span>
+            <span className={isPublished ? 'page-status page-status--published' : 'page-status page-status--draft'}>
               {isPublished ? 'Published' : 'In development'}
             </span>
-          </div>
-          <h1 className="mt-5 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            {course.title}
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">{course.description}</p>
-        </Container>
-      </section>
+          </>
+        }
+        title={course.title}
+        description={course.description}
+      />
 
       <section className="py-14 sm:py-18">
         <Container className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">

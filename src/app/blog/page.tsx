@@ -12,6 +12,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { PageHero } from '@/components/shared/PageHero';
 
 export const metadata = createPageMetadata({
   title: 'Blog',
@@ -45,16 +46,11 @@ const editorialThemes = [
 export default function BlogPage() {
   return (
     <PageLayout>
-      <section className="page-hero blog-hero">
-        <Container>
-          <p className="hero-eyebrow">Blog · Engineering notes</p>
-          <h1>Notes from designing, building and improving real systems.</h1>
-          <p>
-            A place for the reasoning behind the code: architecture choices, practical experiments,
-            implementation lessons and the trade-offs that shape dependable software.
-          </p>
-        </Container>
-      </section>
+      <PageHero
+        eyebrow="Blog · Engineering notes"
+        title="Notes from designing, building and improving real systems."
+        description="A place for the reasoning behind the code: architecture choices, practical experiments, implementation lessons and the trade-offs that shape dependable software."
+      />
 
       <section className="portfolio-section">
         <Container>
