@@ -6,7 +6,7 @@ Murshi.dev is a personal engineering brand and technology education platform. Th
 ## Public route structure
 - `/`: personal landing page with About, experience, engineering approach, platform mission, learning-path previews, selected projects and credentials.
 - `/learn`: the four learning paths, with relevant course outlines integrated into each path and a curated resources call to action.
-- `/blog`: technical articles and engineering notes.
+- `/blog`: editorial landing page for technical articles and engineering notes. Article detail routes will be introduced when reviewed content exists.
 - `/projects`: native, Zod-validated project catalogue migrated from the original portfolio.
 - `/projects/[slug]`: statically generated engineering case studies for projects with structured evidence. Projects without reviewed detail remain listing-only.
 - `/resources`: curated official documentation links, reached from Learn.
@@ -17,7 +17,7 @@ Murshi.dev is a personal engineering brand and technology education platform. Th
 Legacy routes redirect: `/about` to the homepage About section, `/notes` to `/blog`, and `/courses` to `/learn`.
 
 ## Content boundary
-Learning paths are shared structured content in `src/content/learning-paths.ts`, reused by the homepage and Learn page. Professional background and skills are validated in `src/content/profile.ts`. Course and lesson records remain validated with Zod in `src/content/`. Draft courses and lessons are not presented as published learning material.
+Learning paths are shared structured content in `src/content/learning-paths.ts`, reused by the homepage and Learn page. Learn derives its course and lesson status counts from the validated course and lesson records. Professional background and skills are validated in `src/content/profile.ts`. Course and lesson records remain validated with Zod in `src/content/`. Draft courses and lessons are not presented as published learning material.
 
 Keep content contracts independent of storage. When persistence is approved, introduce a server-side repository/service adapter. Do not add database access or authoring permissions to client components.
 

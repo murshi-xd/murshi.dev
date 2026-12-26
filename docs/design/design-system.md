@@ -71,3 +71,13 @@ Borders use a restrained slate tint. Surface shades can be used for hierarchy, b
 
 ## Source of truth
 Keep design tokens in `src/app/globals.css`, reusable primitives in `src/components/ui/`, and shared page chrome in `src/components/layout/`. Update this document whenever a shared token or component contract changes.
+
+
+## Learn and Blog content presentation
+- Learn is the only primary learning destination and uses the shared `learningPaths` content model.
+- Every learning path presents its intended audience, outcomes, topics and current material status.
+- Course and lesson counts are derived from the validated course and lesson sources; never hard-code them in page copy.
+- Distinguish published courses, courses in development and draft lesson previews. Never imply draft content is a published course.
+- Resources remain a secondary action within Learn, not a primary navigation item.
+- Blog is an editorial landing page. It may show the themes and formats the author intends to cover, but must not show fake article cards, dates or publication links.
+- Add article routes only when reviewed article content exists.

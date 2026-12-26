@@ -1,50 +1,113 @@
 import Link from 'next/link';
-import { ArrowRight, BookOpenText, Code2 } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpenText,
+  Braces,
+  FlaskConical,
+  Network,
+  Workflow,
+} from 'lucide-react';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 
 export const metadata = createPageMetadata({
   title: 'Blog',
-  description: 'Technical articles, engineering notes and practical explanations by Muhammed Murshid.',
+  description: 'Engineering notes, architecture breakdowns, practical experiments and lessons from Muhammed Murshid.',
   path: '/blog',
 });
+
+const editorialThemes = [
+  {
+    icon: Network,
+    title: 'Architecture breakdowns',
+    detail: 'Explore system boundaries, data flows, API design and the trade-offs behind technical decisions.',
+  },
+  {
+    icon: Workflow,
+    title: 'Build notes',
+    detail: 'Follow implementation choices, debugging, integration work and lessons learned while building software.',
+  },
+  {
+    icon: FlaskConical,
+    title: 'Experiments and evaluation',
+    detail: 'Understand how models, retrieval approaches and engineering ideas are tested rather than judged by intuition.',
+  },
+  {
+    icon: Braces,
+    title: 'Production engineering',
+    detail: 'Practical thinking about deployment, reliability, security, observability and maintaining real systems.',
+  },
+];
 
 export default function BlogPage() {
   return (
     <PageLayout>
-      <section className="border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_80%_0%,rgba(37,99,235,0.13),transparent_42%)] py-20 sm:py-24">
+      <section className="page-hero blog-hero">
         <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.17em] text-blue-300">Blog · Engineering notes</p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            Ideas, explanations and lessons from building real systems.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">
-            Technical writing on applied AI, software architecture, production engineering and the decisions that turn ideas into dependable products.
+          <p className="hero-eyebrow">Blog · Engineering notes</p>
+          <h1>Notes from designing, building and improving real systems.</h1>
+          <p>
+            A place for the reasoning behind the code: architecture choices, practical experiments,
+            implementation lessons and the trade-offs that shape dependable software.
           </p>
         </Container>
       </section>
-      <section className="py-16 sm:py-20">
+
+      <section className="portfolio-section">
         <Container>
-          <Card className="max-w-3xl border-white/10 p-7 sm:p-9">
-            <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-blue-300">
-              <BookOpenText size={23} aria-hidden="true" />
+          <SectionHeading
+            eyebrow="Editorial focus"
+            title="What I write about."
+            description="The writing will stay close to real engineering practice: explain the problem, show the reasoning, and be clear about what the evidence does and does not prove."
+          />
+          <div className="blog-theme-grid">
+            {editorialThemes.map(({ icon: Icon, title, detail }, index) => (
+              <Card key={title} className="blog-theme-card">
+                <div className="blog-theme-top">
+                  <Icon size={22} className="text-blue-300" aria-hidden="true" />
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{detail}</p>
+              </Card>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      <section className="portfolio-section portfolio-section--alternate">
+        <Container>
+          <div className="blog-publishing-grid">
+            <div>
+              <p className="section-heading-eyebrow">Publishing status</p>
+              <h2>First articles are being prepared.</h2>
+              <p>
+                There are no published articles yet. I’m preparing pieces that can be supported
+                by working code, project artefacts, primary documentation and honest discussion
+                of limitations. New posts will appear here after review.
+              </p>
+              <div className="blog-actions">
+                <Link href="/learn" className="brand-button brand-button--secondary">
+                  Explore learning paths <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link href="/projects" className="text-link">
+                  Explore project case studies <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
-            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.15em] text-slate-500">Publishing</p>
-            <h2 className="mt-2 font-heading text-xl font-semibold text-white">Articles are being prepared.</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-400">
-              The blog will bring together practical walkthroughs, architecture breakdowns, experiments and lessons from engineering work. Articles will be published here after they have been written and reviewed.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/learn" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white">
-                Explore learning paths <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href="/projects" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white">
-                Explore projects <Code2 size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </Card>
+            <Card className="blog-editorial-note">
+              <BookOpenText size={24} className="text-blue-300" aria-hidden="true" />
+              <p className="blog-editorial-kicker">The editorial principle</p>
+              <h3>Show the reasoning, not just the result.</h3>
+              <p>
+                Explain what was tried, why a decision was made, what failed, how it was evaluated
+                and what another engineer can take away from the work.
+              </p>
+            </Card>
+          </div>
         </Container>
       </section>
     </PageLayout>

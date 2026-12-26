@@ -32,9 +32,12 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Brand strategy, brand guidelines, messaging, design tokens, typography and motion standards are documented.
 - Homepage spacing, card alignment, tablet/mobile breakpoints, navigation touch targets and reduced-motion handling have received a responsive CSS refinement. Physical-device and keyboard/screen-reader audits remain outstanding.
 - Four shared learning paths are defined in validated structured content and reused on Home and Learn.
+- Learn now shows the intended audience, outcomes and topics for each path, with course and draft-lesson counts derived from validated content rather than hard-coded claims.
+- The Blog has an editorial landing page and four writing themes; it explicitly shows that no articles are published yet.
 - The Projects index now links to four statically generated case studies: AutoML Studio, FitTalk, NYC Taxi Trip Duration Prediction and Pizza Sales Analytics.
 - Case studies are written from public repository artefacts. They include architecture, approach, evidence and limitations; no unsupported performance or business-impact metrics are claimed.
 - The NYC Taxi case study explicitly records inconsistent model-winner statements in the source README rather than presenting an unverified winner.
-- The course outline and eight lessons remain draft/in-development; no enrolment or progress tracking is enabled.
+- The AI Engineering Foundations course outline is in development and its eight lesson previews remain draft; Learn reports this state, lesson pages show a draft notice and no-index metadata, and no enrolment or progress tracking is enabled.
+- Blog article detail routes and publication data should be introduced when the first reviewed article is ready, not as empty placeholder routes.
 - The legacy portfolio remains available at `/portfolio/index.html`.
 - There is no database, learner identity, payment or AI integration.

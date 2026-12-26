@@ -34,13 +34,19 @@ describe('public information pages', () => {
 
     expect(learningPaths).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Build the mental models behind the technology.',
+      'Learn to understand the system, not just use the tools.',
     );
     expect(screen.getByRole('heading', { name: 'AI engineering' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /AI Engineering Foundations/i })).toHaveAttribute(
+    expect(screen.getByText(/Developers building LLM-powered features/i)).toBeInTheDocument();
+    expect(screen.getByText(/Explain the components and boundaries of an LLM application/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View AI Engineering Foundations outline/i })).toHaveAttribute(
       'href',
       '/courses/ai-engineering-foundations',
     );
+    expect(screen.getByText(/4 modules · 0 published lessons · 8 draft previews/i)).toBeInTheDocument();
+    expect(screen.getByText('Published courses')).toBeInTheDocument();
+    expect(screen.getByText('Courses in development')).toBeInTheDocument();
+    expect(screen.getByText('Draft lesson previews')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
       'href',
       '/resources',
@@ -51,9 +57,14 @@ describe('public information pages', () => {
     render(<BlogPage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Ideas, explanations and lessons from building real systems.',
+      'Notes from designing, building and improving real systems.',
     );
-    expect(screen.getByText(/Articles are being prepared/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Architecture breakdowns' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
+    expect(screen.getByText(/There are no published articles yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Read article/i })).not.toBeInTheDocument();
   });
 
   it('provides working direct contact channels', () => {
