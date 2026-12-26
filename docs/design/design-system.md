@@ -1,0 +1,64 @@
+# Murshi.dev design system
+
+## Principles
+1. Personal identity before platform promotion.
+2. Clear hierarchy and deliberate whitespace.
+3. Consistent brand tokens and component variants.
+4. Functional motion only; content remains available without animation.
+5. Accessible contrast, focus, semantics and touch targets.
+6. Responsive layouts designed from narrow screens upward.
+
+## Colour tokens
+The source of truth is `:root` in `src/app/globals.css`.
+
+| Token | Value | Usage |
+|---|---|---|
+| `--color-brand-navy` | `#10151F` | Page background |
+| `--color-brand-blue` | `#2563EB` | Primary actions and brand accent |
+| `--color-brand-blue-bright` | `#60A5FA` | Heading/link highlight and secondary blue |
+| `--color-brand-cyan` | `#22D3EE` | Focus and limited technical accents |
+| `--color-brand-off-white` | `#F8FAFC` | Primary text |
+| `--color-brand-slate` | `#94A3B8` | Secondary text |
+| `--color-surface` | `#182334` | Card and panel background |
+
+Borders use a restrained slate tint. Surface shades can be used for hierarchy, but they must remain derived from the navy family.
+
+## Layout and spacing
+- Main content maximum width: approximately 1160px.
+- Desktop section spacing: approximately 100px vertical.
+- Mobile section spacing: approximately 72px vertical.
+- Desktop navigation height: approximately 78px.
+- Mobile navigation height: approximately 66px.
+- Use a consistent grid and align content to the shared Container.
+- Avoid long line lengths for body text.
+
+## Shape language
+- Primary CTA and compact action pills: fully rounded.
+- Cards and editorial panels: restrained, near-square corners consistent with the original portfolio.
+- Mobile navigation panel: softly rounded, with clear separation from the page.
+- Do not apply a single radius to every element.
+
+## Components
+- Navbar and Footer own the shared brand shell.
+- Button variants: primary, secondary and ghost.
+- Card is a common surface primitive; use named page-level classes for meaningful variants.
+- SectionHeading owns eyebrow, title and description hierarchy.
+- Reveal is progressive enhancement and must respect reduced motion.
+- Prefer semantic links for navigation and buttons for actions.
+
+## Interaction
+- Hover states are subtle and do not convey essential information alone.
+- Focus indicators remain visible on keyboard navigation.
+- Primary controls have clear text labels and adequate target size.
+- Mobile menu remains keyboard-operable using native disclosure behaviour.
+- Avoid automatic carousels, scroll hijacking and decorative animation that competes with reading.
+
+## Responsive behaviour
+- One-column content on small screens.
+- Two-column grids where cards remain readable.
+- Three-column project cards only when sufficient width exists.
+- Long navigation must not overflow; mobile disclosure replaces desktop links at the existing breakpoint.
+- Test at 320px, 375px, 768px, 1024px and 1440px widths.
+
+## Source of truth
+Keep design tokens in `src/app/globals.css`, reusable primitives in `src/components/ui/`, and shared page chrome in `src/components/layout/`. Update this document whenever a shared token or component contract changes.

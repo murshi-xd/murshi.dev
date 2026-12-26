@@ -9,9 +9,10 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Building intelligent systems for the real world.',
+      'Muhammed Murshid.',
     );
-    expect(screen.getByText(/I’m Muhammed Murshid/)).toBeInTheDocument();
+    expect(screen.getByText('Think like an engineer. Build with AI.')).toBeInTheDocument();
+    expect(screen.getByText(/Software engineer building intelligent systems/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Software, data and applied AI.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Professional journey' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();

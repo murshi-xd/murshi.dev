@@ -28,7 +28,9 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 
 ## Current status
 - Phase 0 audit and Phase 1 platform foundation are implemented in the open feature-branch PR.
-- The public landing page is being aligned around the personal brand, with the original portfolio and current About content combined.
+- The personal-brand-first homepage, shared learning section and original portfolio visual language are implemented on the feature branch.
+- Brand strategy, brand guidelines, messaging, design tokens, typography and motion standards are documented.
+- The hero leads with Muhammed Murshid’s name and role; a personally approved portrait remains a separate content-asset decision.
 - Four shared learning paths are defined in validated structured content and reused on Home and Learn.
 - The course outline and eight lessons remain draft/in-development; no enrolment or progress tracking is enabled.
 - The legacy portfolio remains available at `/portfolio/index.html`.

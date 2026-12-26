@@ -6,6 +6,11 @@ Personal engineering brand and technology education platform.
 
 Understand systems. Make decisions. Build intelligent technology.
 
+## Brand and design
+- Brand strategy and messaging: `docs/brand/`.
+- Design system, typography and motion: `docs/design/`.
+- Official palette: navy `#10151F`, electric blue `#2563EB`, off-white `#F8FAFC`, slate `#94A3B8`; cyan is a supporting accent.
+
 ## Current architecture
 - Next.js App Router, React and strict TypeScript.
 - Tailwind CSS v4; brand tokens in `src/app/globals.css`.
@@ -43,4 +48,4 @@ npm run build
 ```
 
 ## Delivery
-Use feature branches and PRs to `main`. `main` is connected to production. Never merge or deploy without explicit approval. Read `AGENTS.md`, `CLAUDE.md` and `docs/` before substantial changes.
+Use feature branches and PRs to `main`. `main` is connected to production. Never merge or deploy without explicit approval. Read `AGENTS.md`, `CLAUDE.md`, `docs/brand/`, `docs/design/` and `docs/engineering/` before substantial changes.

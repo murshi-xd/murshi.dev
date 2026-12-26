@@ -49,10 +49,14 @@ export default function HomePage() {
               Software Engineer · Applied AI · Cloud & Data
             </p>
             <h1 className="hero-title">
-              Building intelligent systems for the <span>real world.</span>
+              Muhammed <span>Murshid.</span>
             </h1>
+            <p className="hero-brand-line">Think like an engineer. Build with AI.</p>
+            <p className="hero-positioning">
+              Software engineer building intelligent systems for real-world workflows.
+            </p>
             <p className="hero-lead">
-              I’m Muhammed Murshid. I build production AI systems, full-stack applications and cloud-native software, with a particular interest in healthcare technology and intelligent products.
+              I work across applied AI, full-stack software and cloud systems, with a particular interest in healthcare technology. My focus is building dependable products that solve practical problems.
             </p>
             <div className="hero-actions">
               <Link href="/projects" className="brand-button brand-button--primary">
@@ -126,11 +130,11 @@ export default function HomePage() {
               <SectionHeading
                 eyebrow="About · 01"
                 title="Software, data and applied AI."
-                description="A practical engineering approach grounded in experimentation, delivery and continuous improvement."
+                description="My work sits at the intersection of software engineering, applied data science and product delivery."
               />
               <div className="about-copy">
                 <p>
-                  I’m a Software Engineer with an MSc in Applied Data Science and a B.Eng in Computer Science. I build production AI systems, full-stack applications and cloud-native software, with a particular interest in healthcare technology and intelligent products.
+                  My background combines computer science and applied data science. I hold an MSc in Applied Data Science and a B.Eng in Computer Science. That foundation shapes how I approach software: understand the wider problem, then design systems that work in practice.
                 </p>
                 <p>
                   At SAHA Care, I work across the product lifecycle — understanding clinical and operational needs, shaping requirements, designing agent behaviour and building the systems that support real workflows. My work spans multi-agent orchestration, retrieval-augmented generation, conversational and voice AI, backend services, analytics and cloud delivery.

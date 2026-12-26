@@ -8,7 +8,7 @@
 - Avoid duplicated business logic and speculative abstractions.
 
 ## UI and accessibility
-- Preserve the dark-tech identity: navy `#10151F`, electric blue `#2563EB`, off-white `#F8FAFC`, slate `#94A3B8`.
+- Follow `docs/brand/brand-guidelines.md` and `docs/design/design-system.md`. Core colours are navy `#10151F`, electric blue `#2563EB`, off-white `#F8FAFC` and slate `#94A3B8`; cyan is a supporting accent.
 - Use semantic landmarks, meaningful heading order, labels, keyboard support and visible focus.
 - Respect reduced-motion preferences and test narrow screens and desktop.
 - Avoid unnecessary gradients, decorative motion and generic AI-product styling.
@@ -29,7 +29,7 @@
 
 ## Visual language and interaction
 
-Murshi.dev reuses the visual language of the original portfolio: deep navy surfaces, bright blue/cyan accents, the original `murshi-mark.png` symbol, pill-shaped primary actions, a full-width blurred sticky navigation, animated link underlines, editorial section bands and restrained card hover treatments.
+Murshi.dev follows the documented personal-brand system: official navy and electric-blue palette, the original `murshi-mark.png` symbol, pill-shaped primary actions, a full-width blurred sticky navigation, animated link underlines, editorial section bands and restrained card hover treatments. Use the exact tokens and component variants rather than inventing new colours or treatments.
 
 Keep shared styling in `src/app/globals.css` and reusable primitives in `src/components/ui/` and `src/components/layout/`. Use the original symbol asset rather than recreating the mark with text or a generic icon. Keep card and section treatments consistent across Home, Learn, Blog and Projects.
 

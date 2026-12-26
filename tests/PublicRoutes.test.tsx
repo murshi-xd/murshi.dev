@@ -19,7 +19,7 @@ describe('public information pages', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Building intelligent systems for the real world.',
+      'Muhammed Murshid.',
     );
     expect(screen.getByRole('heading', { name: 'Professional journey' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'An engineering toolkit across the stack.' })).toBeInTheDocument();
