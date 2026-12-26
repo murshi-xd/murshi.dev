@@ -229,10 +229,19 @@ export default function HomePage() {
                   <div className="project-tags">
                     {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
                   </div>
-                  {project.repositoryUrl ? (
-                    <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer" className="project-link">
-                      View repository <ExternalLink size={13} aria-hidden="true" />
-                    </a>
+                  {(project.caseStudy || project.repositoryUrl) ? (
+                    <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-4">
+                      {project.caseStudy ? (
+                        <Link href={'/projects/' + project.slug} className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-blue-300 hover:text-white">
+                          Read case study <ArrowRight size={13} aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                      {project.repositoryUrl ? (
+                        <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white">
+                          Repository <ExternalLink size={13} aria-hidden="true" />
+                        </a>
+                      ) : null}
+                    </div>
                   ) : null}
                 </Card>
               </Reveal>

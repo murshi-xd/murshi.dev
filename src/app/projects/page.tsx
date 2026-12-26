@@ -1,5 +1,5 @@
 import { createPageMetadata } from '@/lib/metadata';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, BookOpenText, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
@@ -27,7 +27,8 @@ export default function ProjectsPage() {
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300">
             A selection of independent and academic work across applied machine learning, AI
-            products, MLOps and data analysis.
+            products, MLOps and data analysis. Detailed case studies explain the problem, design
+            choices and evidence behind selected projects.
           </p>
         </Container>
       </section>
@@ -37,15 +38,16 @@ export default function ProjectsPage() {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {projects.map((project) => (
               <Card key={project.slug} className="flex h-full flex-col border-white/10 p-6">
-                {project.context ? (
+                <div className="flex items-start justify-between gap-3">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-300">
-                    {project.context}
+                    {project.context ?? (project.caseStudy ? 'Engineering case study' : 'Selected project')}
                   </p>
-                ) : (
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Selected project
-                  </p>
-                )}
+                  {project.caseStudy ? (
+                    <span className="shrink-0 rounded-full border border-blue-300/20 bg-blue-300/[0.06] px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-blue-200">
+                      Case study
+                    </span>
+                  ) : null}
+                </div>
                 <h2 className="mt-4 font-heading text-xl font-semibold leading-snug text-white">
                   {project.title}
                 </h2>
@@ -62,20 +64,29 @@ export default function ProjectsPage() {
                     </li>
                   ))}
                 </ul>
-                {project.repositoryUrl ? (
-                  <a
-                    href={project.repositoryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center gap-2 border-t border-white/10 pt-4 text-xs font-semibold text-blue-300 transition-colors hover:text-white"
-                  >
-                    View repository <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <p className="mt-6 border-t border-white/10 pt-4 text-xs text-slate-500">
-                    Research and academic work
-                  </p>
-                )}
+                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-4">
+                  {project.caseStudy ? (
+                    <Link
+                      href={`/projects/${project.slug}`}
+                      className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-blue-300 transition-colors hover:text-white"
+                    >
+                      <BookOpenText size={14} aria-hidden="true" /> Read case study
+                    </Link>
+                  ) : null}
+                  {project.repositoryUrl ? (
+                    <a
+                      href={project.repositoryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
+                    >
+                      View repository <ExternalLink size={14} aria-hidden="true" />
+                    </a>
+                  ) : null}
+                  {!project.caseStudy && !project.repositoryUrl ? (
+                    <p className="text-xs text-slate-500">Research and academic work</p>
+                  ) : null}
+                </div>
               </Card>
             ))}
           </div>
@@ -91,7 +102,7 @@ export default function ProjectsPage() {
             </div>
             <Link
               href="/portfolio/index.html"
-              className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white"
             >
               View original portfolio <ArrowUpRight size={16} aria-hidden="true" />
             </Link>

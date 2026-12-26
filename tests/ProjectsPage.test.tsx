@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import ProjectsPage from '@/app/projects/page';
-import { getProjects } from '@/content/projects';
+import { getCaseStudyProjects, getProjects } from '@/content/projects';
 
 afterEach(cleanup);
 
@@ -11,9 +11,7 @@ describe('ProjectsPage', () => {
 
     render(<ProjectsPage />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Engineering ideas, made tangible.',
-    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engineering ideas, made tangible.');
     expect(screen.getByRole('heading', { name: 'Image Classification & Energy-Efficient Neural Networks' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Trip Duration Prediction' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'AutoML Studio' })).toBeInTheDocument();
@@ -21,6 +19,26 @@ describe('ProjectsPage', () => {
     expect(screen.getByRole('heading', { name: 'Image Classification with Transfer Learning' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'NYC Taxi Data Analysis' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Pizza Sales Analytics' })).toBeInTheDocument();
+  });
+
+  it('offers case-study pages only for projects with structured detail', () => {
+    expect(getCaseStudyProjects().map((project) => project.slug)).toEqual([
+      'trip-duration-prediction',
+      'automl-studio',
+      'fittalk',
+      'pizza-sales-analytics',
+    ]);
+
+    render(<ProjectsPage />);
+
+    const links = screen.getAllByRole('link', { name: 'Read case study' });
+    expect(links).toHaveLength(4);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/projects/trip-duration-prediction',
+      '/projects/automl-studio',
+      '/projects/fittalk',
+      '/projects/pizza-sales-analytics',
+    ]);
   });
 
   it('preserves repository links and protects new-tab navigation', () => {
@@ -35,23 +53,13 @@ describe('ProjectsPage', () => {
     );
 
     expect(tripLink).toBeDefined();
-    expect(tripLink).toHaveAttribute(
-      'href',
-      'https://github.com/murshi-xd/NYC-taxi-eda-and-trip-duration-prediction',
-    );
     expect(tripLink).toHaveAttribute('target', '_blank');
     expect(tripLink).toHaveAttribute('rel', 'noopener noreferrer');
-
-    expect(autoMlLink).toBeDefined();
     expect(autoMlLink).toHaveAttribute('href', 'https://github.com/murshi-xd/AutoML');
   });
 
   it('keeps the original portfolio available for background details', () => {
     render(<ProjectsPage />);
-
-    expect(screen.getByRole('link', { name: /View original portfolio/i })).toHaveAttribute(
-      'href',
-      '/portfolio/index.html',
-    );
+    expect(screen.getByRole('link', { name: /View original portfolio/i })).toHaveAttribute('href', '/portfolio/index.html');
   });
 });

@@ -8,6 +8,7 @@ import LearnPage from '@/app/learn/page';
 import ResourcesPage from '@/app/resources/page';
 import { getCourseBySlug, getCourses } from '@/content/courses';
 import { learningPaths } from '@/content/learning-paths';
+import { getCaseStudyProjects } from '@/content/projects';
 import NotFound from '@/app/not-found';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
@@ -86,6 +87,10 @@ describe('public information pages', () => {
     expect(urls).toContain('https://murshi.dev/learn');
     expect(urls).toContain('https://murshi.dev/blog');
     expect(urls).toContain('https://murshi.dev/projects');
+    for (const project of getCaseStudyProjects()) {
+      expect(urls).toContain('https://murshi.dev/projects/' + project.slug);
+    }
+    expect(urls).not.toContain('https://murshi.dev/projects/energy-efficient-neural-networks');
     expect(urls).not.toContain('https://murshi.dev/courses');
     expect(urls).not.toContain('https://murshi.dev/notes');
     expect(urls).not.toContain('https://murshi.dev/about');

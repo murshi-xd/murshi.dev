@@ -23,7 +23,8 @@ Understand systems. Make decisions. Build intelligent technology.
 - `/` — personal landing page with professional background, engineering approach, platform mission, learning paths, projects and credentials.
 - `/learn` — four learning paths, related course outlines and a resources call to action.
 - `/blog` — technical articles and engineering notes.
-- `/projects` — selected project summaries with repository links.
+- `/projects` — selected project summaries and links to verified engineering case studies.
+- `/projects/[slug]` — detailed case studies for selected projects, with approach, architecture, evidence and limitations.
 - `/resources` — curated official engineering documentation, linked from Learn.
 - `/contact` — direct email and professional links.
 - `/courses/[slug]` — course outline detail linked from Learn.

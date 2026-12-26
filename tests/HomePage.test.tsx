@@ -57,6 +57,7 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('link', { name: 'Explore my work' })).toHaveAttribute('href', '/projects');
+    expect(screen.getAllByRole('link', { name: 'Read case study' }).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Explore learning paths' })).toHaveAttribute('href', '/learn');
     expect(screen.getByText('Areas I’m interested in')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Always learning. Always building.' })).toBeInTheDocument();
