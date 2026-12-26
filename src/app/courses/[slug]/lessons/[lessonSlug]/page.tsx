@@ -61,7 +61,7 @@ function LessonBlock({ block }: { block: LessonBlock }) {
       return <p className="text-sm leading-8 text-slate-300 sm:text-base">{block.text}</p>;
     case 'code':
       return (
-        <figure className="overflow-hidden rounded-xl border border-white/10 bg-[#0b111a]">
+        <figure className="overflow-hidden rounded-sm border border-white/10 bg-[#0b111a]">
           <figcaption className="border-b border-white/10 px-4 py-3 text-xs font-medium text-slate-400">
             {block.label}
           </figcaption>
@@ -83,8 +83,8 @@ function LessonBlock({ block }: { block: LessonBlock }) {
     case 'callout':
       return (
         <aside className={block.tone === 'warning'
-          ? 'rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-5'
-          : 'rounded-xl border border-blue-300/20 bg-blue-300/[0.05] p-5'}
+          ? 'rounded-sm border border-amber-300/20 bg-amber-300/[0.05] p-5'
+          : 'rounded-sm border border-blue-300/20 bg-blue-300/[0.05] p-5'}
         >
           <h3 className="font-semibold text-white">{block.title}</h3>
           <p className="mt-2 text-sm leading-7 text-slate-300">{block.text}</p>
@@ -196,7 +196,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               <Link
                 href={`/courses/${slug}/lessons/${previousLesson.slug}`}
                 aria-label={`Previous lesson: ${previousLesson.title}`}
-                className="rounded-xl border border-white/10 p-5 transition-colors hover:border-blue-300/30"
+                className="rounded-sm border border-white/10 p-5 transition-colors hover:border-blue-300/30"
               >
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Previous lesson:</span>
                 <span className="mt-2 block text-sm font-semibold text-blue-300">{previousLesson.title}</span>
@@ -206,7 +206,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
               <Link
                 href={`/courses/${slug}/lessons/${nextLesson.slug}`}
                 aria-label={`Next lesson: ${nextLesson.title}`}
-                className="rounded-xl border border-white/10 p-5 text-left transition-colors hover:border-blue-300/30 sm:text-right"
+                className="rounded-sm border border-white/10 p-5 text-left transition-colors hover:border-blue-300/30 sm:text-right"
               >
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Next lesson:</span>
                 <span className="mt-2 block text-sm font-semibold text-blue-300">{nextLesson.title}</span>

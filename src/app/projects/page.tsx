@@ -34,7 +34,7 @@ export default function ProjectsPage() {
                     {project.context ?? (project.caseStudy ? 'Engineering case study' : 'Selected project')}
                   </p>
                   {project.caseStudy ? (
-                    <span className="shrink-0 rounded-full border border-blue-300/20 bg-blue-300/[0.06] px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-blue-200">
+                    <span className="shrink-0 rounded-full border border-blue-300/20 bg-blue-300/[0.06] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-200">
                       Case study
                     </span>
                   ) : null}
@@ -82,7 +82,7 @@ export default function ProjectsPage() {
             ))}
           </div>
 
-          <div className="mt-12 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="mt-12 flex flex-col gap-3 rounded-sm border border-white/10 bg-white/[0.025] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
               <h2 className="font-heading text-lg font-semibold text-white">
                 More of my engineering background
