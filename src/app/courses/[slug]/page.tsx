@@ -73,7 +73,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
       <section className="py-14 sm:py-18">
         <Container className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
           <div>
-            <Card className="border-amber-300/20 bg-amber-300/[0.035] p-6">
+            <Card className="course-preview-card border-amber-300/20 bg-amber-300/[0.035] p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-amber-200">
                 Course preview
               </p>

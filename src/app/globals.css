@@ -412,6 +412,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 14px 38px rgb(0 0 0 / 18%);
 }
 .brand-card--flat { min-height: auto; }
+
+/* Keep the course preview at its natural height inside the curriculum grid.
+   The shared card default is intended for equal-height card grids. */
+.course-preview-card {
+  min-height: auto;
+  align-self: start;
+}
 .learning-path-card { border-top: 2px solid rgb(37 99 235 / 80%); }
 .learning-path-card:nth-child(2) { border-top-color: rgb(34 211 238 / 75%); }
 .learning-path-card:nth-child(3) { border-top-color: rgb(96 165 250 / 75%); }
