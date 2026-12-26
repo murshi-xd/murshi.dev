@@ -1,0 +1,186 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import BlogPage from '@/app/blog/page';
+import ContactPage from '@/app/contact/page';
+import CourseDetailPage from '@/app/courses/[slug]/page';
+import LessonPage from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
+import HomePage from '@/app/page';
+import LearnPage from '@/app/learn/page';
+import ResourcesPage from '@/app/resources/page';
+import { getCourseBySlug, getCourses } from '@/content/courses';
+import { learningPaths } from '@/content/learning-paths';
+import { getCaseStudyProjects } from '@/content/projects';
+import NotFound from '@/app/not-found';
+import robots from '@/app/robots';
+import sitemap from '@/app/sitemap';
+
+afterEach(cleanup);
+
+describe('public information pages', () => {
+  it('provides accessible page landmarks, skip navigation and a native mobile menu', () => {
+    render(<HomePage />);
+
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Footer navigation' })).toBeInTheDocument();
+
+    const menuSummary = screen.getByLabelText('Toggle navigation menu');
+    expect(menuSummary.tagName).toBe('SUMMARY');
+    expect(menuSummary.parentElement?.tagName).toBe('DETAILS');
+  });
+
+
+  it('uses the landing page as the About destination and preserves profile content', () => {
+    render(<HomePage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Muhammed Murshid.',
+    );
+    expect(screen.getByRole('heading', { name: 'Professional journey' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'An engineering toolkit across the stack.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Education and professional development.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Selected credentials' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
+  });
+
+  it('renders the unified learning page with four paths and inline course material', () => {
+    render(<LearnPage />);
+
+    expect(learningPaths).toHaveLength(4);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Learn to understand the system, not just use the tools.',
+    );
+    expect(screen.getByRole('heading', { name: 'AI engineering' })).toBeInTheDocument();
+    expect(screen.getByText(/Developers building LLM-powered features/i)).toBeInTheDocument();
+    expect(screen.getByText(/Explain the components and boundaries of an LLM application/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View AI Engineering Foundations outline/i })).toHaveAttribute(
+      'href',
+      '/courses/ai-engineering-foundations',
+    );
+    expect(screen.getByText(/4 modules · 0 published lessons · 8 draft previews/i)).toBeInTheDocument();
+    expect(screen.getByText('Published courses')).toBeInTheDocument();
+    expect(screen.getByText('Courses in development')).toBeInTheDocument();
+    expect(screen.getByText('Draft lesson previews')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
+      'href',
+      '/resources',
+    );
+  });
+
+  it('presents the blog as the home for engineering notes', () => {
+    render(<BlogPage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Notes from designing, building and improving real systems.',
+    );
+    expect(screen.getByRole('heading', { name: 'Architecture breakdowns' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
+    expect(screen.getByText(/There are no published articles yet/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Read article/i })).not.toBeInTheDocument();
+  });
+
+
+  it('keeps lesson sidebar cards at their natural content height', async () => {
+    const page = await LessonPage({
+      params: Promise.resolve({
+        slug: 'ai-engineering-foundations',
+        lessonSlug: 'llm-application-landscape',
+      }),
+    });
+    render(page);
+
+    const sidebar = screen.getByRole('heading', { name: 'Course progress' }).closest('aside');
+    expect(sidebar).toHaveClass('lesson-sidebar', 'self-start');
+    expect(screen.getByRole('heading', { name: 'Course progress' }).closest('.brand-card')).toBeInTheDocument();
+  });
+
+  it('provides working direct contact channels', () => {
+    render(<ContactPage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Let’s talk about thoughtful engineering.',
+    );
+    expect(screen.getByRole('link', { name: /muhammedmurshidpp0@gmail.com/i })).toHaveAttribute(
+      'href',
+      'mailto:muhammedmurshidpp0@gmail.com',
+    );
+    expect(screen.getByRole('link', { name: 'Explore GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/murshi-xd',
+    );
+  });
+
+  it('renders a useful branded not-found page', () => {
+    render(<NotFound />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'This page isn’t part of the system.',
+    );
+    expect(screen.getByRole('link', { name: /Go home/i })).toHaveAttribute('href', '/');
+  });
+
+  it('exposes only canonical routes and published content in the sitemap', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls).toContain('https://murshi.dev/');
+    expect(urls).toContain('https://murshi.dev/learn');
+    expect(urls).toContain('https://murshi.dev/blog');
+    expect(urls).toContain('https://murshi.dev/projects');
+    for (const project of getCaseStudyProjects()) {
+      expect(urls).toContain('https://murshi.dev/projects/' + project.slug);
+    }
+    expect(urls).not.toContain('https://murshi.dev/projects/energy-efficient-neural-networks');
+    expect(urls).not.toContain('https://murshi.dev/courses');
+    expect(urls).not.toContain('https://murshi.dev/notes');
+    expect(urls).not.toContain('https://murshi.dev/about');
+    expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations');
+
+    expect(robots()).toEqual({
+      rules: { userAgent: '*', allow: '/' },
+      sitemap: 'https://murshi.dev/sitemap.xml',
+    });
+  });
+
+  it('lists curated resources with safe external-link attributes', () => {
+    render(<ResourcesPage />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Start with the source.');
+    expect(screen.getByRole('link', { name: /React documentation/i })).toHaveAttribute(
+      'href',
+      'https://react.dev/learn',
+    );
+    expect(screen.getByRole('link', { name: /React documentation/i })).toHaveAttribute(
+      'rel',
+      'noopener noreferrer',
+    );
+  });
+
+  it('validates the in-development course outline and its eight draft lessons', async () => {
+    const course = getCourseBySlug('ai-engineering-foundations');
+
+    expect(getCourses()).toHaveLength(1);
+    expect(course?.status).toBe('in-development');
+    expect(course?.modules).toHaveLength(4);
+    expect(course?.modules.flatMap((module) => module.lessons)).toHaveLength(8);
+
+    const page = await CourseDetailPage({
+      params: Promise.resolve({ slug: 'ai-engineering-foundations' }),
+    });
+    render(page);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'AI Engineering Foundations',
+    );
+    expect(
+      screen.getByText(/Draft lesson previews are available for review/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
+    expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
+  });
+});
