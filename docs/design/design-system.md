@@ -19,9 +19,11 @@ The source of truth is `:root` in `src/app/globals.css`.
 | `--color-brand-cyan` | `#22D3EE` | Focus and limited technical accents |
 | `--color-brand-off-white` | `#F8FAFC` | Primary text |
 | `--color-brand-slate` | `#94A3B8` | Secondary text |
-| `--color-surface` | `#182334` | Card and panel background |
+| `--color-section-alt` | `#151E2B` | Alternate section background |
+| `--color-surface` | `#151E2B` | Standard cards and grouped panels |
+| `--color-surface-raised` | `#1B2636` | Elevated cards, project panels and callouts |
 
-Borders use a restrained slate tint. Surface shades can be used for hierarchy, but they must remain derived from the navy family. On the main navy background, the approved text colours have these approximate WCAG contrast ratios: off-white 17.5:1, slate 7.1:1, bright blue 7.2:1 and cyan 10.1:1. The primary blue `#2563EB` is reserved for fills and accents rather than small text on navy (approximately 3.5:1); use bright blue for text links.
+Use a three-level navy hierarchy: page background `#10151F`, alternate section/standard surface `#151E2B`, and raised surface `#1B2636`. Alternate sections should use a flat token surface rather than a multi-stop gradient. Reserve blue gradients for a small number of hero or illustration accents, with low opacity. Avoid one-off near-black panel colours that are darker than the primary page background. On the main navy background, the approved text colours have these approximate WCAG contrast ratios: off-white 17.5:1, slate 7.1:1, bright blue 7.2:1 and cyan 10.1:1. The primary blue `#2563EB` is reserved for fills and accents rather than small text on navy (approximately 3.5:1); use bright blue for text links.
 
 ## Layout and spacing
 - Main content maximum width: approximately 1160px.

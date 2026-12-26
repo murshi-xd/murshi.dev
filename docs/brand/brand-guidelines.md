@@ -23,7 +23,8 @@ Do not change the spelling, punctuation or core tagline without an explicit bran
 | Off-white | `#F8FAFC` | Main text on dark surfaces |
 | Slate | `#94A3B8` | Secondary text and metadata |
 | Supporting cyan | `#22D3EE` | Small technical highlights, focus and signal accents |
-| Raised surface | `#182334` | Cards and navigation panels |
+| Secondary navy | `#151E2B` | Alternate sections and standard surfaces |
+| Raised navy | `#1B2636` | Cards, panels and elevated surfaces |
 
 Use semantic CSS tokens from `src/app/globals.css`. Cyan supports the electric-blue identity; it must not compete as a second primary brand colour. Do not introduce one-off colours in components.
 

@@ -8,8 +8,9 @@
   --color-brand-off-white: #F8FAFC;
   --color-brand-slate: #94A3B8;
   --color-brand-blue-bright: #60A5FA;
-  --color-surface: #182334;
-  --color-surface-raised: #1D2A3D;
+  --color-section-alt: #151E2B;
+  --color-surface: #151E2B;
+  --color-surface-raised: #1B2636;
   --color-border: rgb(148 163 184 / 18%);
   --font-brand-heading: var(--font-space-grotesk), 'Segoe UI', sans-serif;
   --font-body: var(--font-inter), 'Segoe UI', sans-serif;
@@ -42,7 +43,7 @@ body {
   margin: 0;
   color: var(--color-brand-off-white);
   background:
-    radial-gradient(ellipse at 85% 0%, rgb(37 99 235 / 13%), transparent 40%),
+    radial-gradient(ellipse at 85% 0%, rgb(37 99 235 / 8%), transparent 42%),
     var(--color-brand-navy);
   font-family: var(--font-body);
   text-rendering: optimizeLegibility;
@@ -360,7 +361,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border-top: 1px solid var(--color-border);
 }
 .portfolio-section--alternate {
-  background: linear-gradient(110deg, rgb(29 42 61 / 92%), rgb(24 35 52 / 92%));
+  background: var(--color-section-alt);
 }
 .section-heading {
   display: grid;
@@ -415,7 +416,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .learning-path-card:nth-child(2) { border-top-color: rgb(34 211 238 / 75%); }
 .learning-path-card:nth-child(3) { border-top-color: rgb(96 165 250 / 75%); }
 .learning-path-card:nth-child(4) { border-top-color: rgb(37 99 235 / 55%); }
-.project-card { padding: 0 25px 23px; background: #0c1727; }
+.project-card {
+  padding: 0 25px 23px;
+  background: var(--color-surface-raised);
+}
 .project-card::before {
   display: block;
   height: 128px;
@@ -473,9 +477,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between;
   gap: 25px;
   padding: 42px;
-  border: 1px solid #2d5275;
+  border: 1px solid var(--color-border);
   border-radius: 4px;
-  background: radial-gradient(circle at 90% 0%, rgb(18 81 138 / 40%), transparent 40%), #0e1d31;
+  background:
+    radial-gradient(circle at 90% 0%, rgb(37 99 235 / 16%), transparent 42%),
+    var(--color-surface-raised);
 }
 .contact-panel h2 { max-width: 650px; margin: 0 0 6px; color: white; font-family: var(--font-brand-heading); font-size: clamp(36px, 5vw, 62px); letter-spacing: -.06em; line-height: 1.02; }
 .contact-panel p { max-width: 650px; margin: 0; color: var(--color-brand-slate); font-size: 13px; line-height: 1.8; }
@@ -952,7 +958,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   margin-top: 28px;
   padding: 18px 20px;
   border: 1px solid var(--color-border);
-  background: rgb(27 43 66 / 45%);
+  background: var(--color-surface);
 }
 .additional-profile summary {
   min-height: 44px;
@@ -1016,8 +1022,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding: clamp(72px, 8vw, 100px) 0 clamp(64px, 7vw, 88px);
   border-bottom: 1px solid var(--color-border);
   background:
-    radial-gradient(ellipse at 82% 0%, rgb(37 99 235 / 13%), transparent 42%),
-    linear-gradient(180deg, rgb(24 35 52 / 30%), transparent 75%);
+    radial-gradient(ellipse at 82% 0%, rgb(37 99 235 / 9%), transparent 42%),
+    linear-gradient(180deg, rgb(21 30 43 / 32%), transparent 76%);
 }
 .page-hero--compact {
   padding-top: clamp(48px, 6vw, 72px);

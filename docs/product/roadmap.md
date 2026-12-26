@@ -30,7 +30,8 @@ Think like an engineer. Build with AI. Help developers understand systems, make 
 - Phase 0 audit and Phase 1 platform foundation are implemented in the open feature-branch PR.
 - The personal-brand-first homepage, shared learning section and original portfolio visual language are implemented on the feature branch.
 - Brand strategy, brand guidelines, messaging, design tokens, typography and motion standards are documented.
-- Homepage spacing, card alignment, tablet/mobile breakpoints, navigation touch targets and reduced-motion handling have received a responsive CSS refinement. Automated tests cover the skip link, main landmark, named primary/footer navigation and native mobile disclosure semantics. A real keyboard-only, screen-reader and physical-device walkthrough is still outstanding.
+- Homepage spacing, card alignment, tablet/mobile breakpoints, navigation touch targets and reduced-motion handling have received a responsive CSS refinement.
+- Background hierarchy is standardised to primary navy `#10151F`, alternate section/standard surface `#151E2B`, and raised surface `#1B2636`; large blue washes and one-off near-black panels are reduced. Automated tests cover the skip link, main landmark, named primary/footer navigation and native mobile disclosure semantics. A real keyboard-only, screen-reader and physical-device walkthrough is still outstanding.
 - Four shared learning paths are defined in validated structured content and reused on Home and Learn.
 - Learn now shows the intended audience, outcomes and topics for each path, with course and draft-lesson counts derived from validated content rather than hard-coded claims.
 - The Blog has an editorial landing page and four writing themes; it explicitly shows that no articles are published yet.
