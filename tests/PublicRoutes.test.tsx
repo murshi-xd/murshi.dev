@@ -45,7 +45,7 @@ describe('public information pages', () => {
 
 
   it('uses the landing page as the About destination and preserves profile content', async () => {
-    render(<HomePage />);
+    render(await HomePage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Muhammed Murshid.',
@@ -91,7 +91,7 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
-    expect(screen.getAllByText(/Technical article drafts prepared for editorial review/i)).toHaveLength(2);
+    expect(screen.getAllByText(/article drafts prepared for editorial review/i)).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: /Read article/i })).toHaveLength(3);
     expect(screen.getAllByText(/Draft for review/i).length).toBeGreaterThanOrEqual(3);
   });
