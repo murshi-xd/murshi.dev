@@ -252,6 +252,46 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
 
   blocks = insertAfter(
     blocks,
+    (block) => block.type === 'list'
+      && block.style === 'ordered'
+      && block.items[0]?.startsWith('Authenticate the caller'),
+    [{
+      type: 'diagram',
+      title: 'Assemble only the context this request needs',
+      description: 'The backend starts with an authenticated caller, selects permitted records, trims conversation history, retrieves relevant evidence, applies privacy and token-budget rules, and only then constructs the model request.',
+      source: [
+        'flowchart TD',
+        '  A[Authenticated caller] --> B[Load permitted records]',
+        '  B --> C[Select relevant conversation state]',
+        '  C --> D[Retrieve relevant evidence]',
+        '  D --> E[Apply privacy and token budget]',
+        '  E --> F[Label untrusted content and tool results]',
+        '  F --> G[Assemble model request]',
+        '  G --> H[Call model]',
+        '  B -. access denied .-> X[Reject request]',
+        '  E -. sensitive or excessive .-> Y[Filter or summarise]',
+      ].join('\\n'),
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'diagram' && block.title === 'Assemble only the context this request needs',
+    [{
+      type: 'knowledge_check',
+      question: 'Why is sending the entire conversation history on every request often a poor default?',
+      hint: 'Think about relevance, token budgets, privacy and how much context a model can usefully attend to.',
+      options: [
+        { id: 'all-history', text: 'Because a model cannot accept previous messages.', correct: false, feedback: 'Previous messages can be included. The issue is selecting which history is useful and appropriate for the current task.' },
+        { id: 'focused', text: 'It can add irrelevant or sensitive material, consume the context budget and obscure the information that matters.', correct: true, feedback: 'Correct. Select a sufficient summary and relevant recent messages rather than blindly replaying everything.' },
+        { id: 'stateless', text: 'Because every model request automatically remembers all earlier requests.', correct: false, feedback: 'Do not assume provider-side or model-side memory. Your application must deliberately provide the state required for each request.' },
+      ],
+      explanation: 'Context should be deliberately assembled from relevant, permitted information. More tokens do not automatically produce a better answer.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
     (block) => block.type === 'diagram' && block.title === 'Three layers between model output and a business operation',
     [{
       type: 'worked_example',
