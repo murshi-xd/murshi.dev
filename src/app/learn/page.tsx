@@ -78,9 +78,6 @@ export default async function LearnPage() {
             {learningPaths.map((path, index) => {
               const Icon = pathIcons[path.icon];
               const relatedCourses = courses.filter((course) => path.courseSlugs.includes(course.slug));
-              const relatedLessons = lessons.filter((lesson) =>
-                relatedCourses.some((course) => course.slug === lesson.courseSlug),
-              );
               const publishedRelatedCourses = relatedCourses.filter((course) => course.status === 'published');
               const developmentRelatedCourses = relatedCourses.filter((course) => course.status === 'in-development');
 
@@ -134,7 +131,7 @@ export default async function LearnPage() {
                       {relatedCourses.length > 0 ? (
                         <div className="path-course-list">
                           {relatedCourses.map((course) => {
-                            const courseLessons = relatedLessons.filter((lesson) => lesson.courseSlug === course.slug);
+                            const courseLessons = course.modules.flatMap((module) => module.lessons);
                             const draftCount = courseLessons.filter((lesson) => lesson.status === 'draft').length;
                             const publishedCount = courseLessons.filter((lesson) => lesson.status === 'published').length;
 
