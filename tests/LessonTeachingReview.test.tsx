@@ -137,9 +137,13 @@ describe('interactive lesson learning blocks', () => {
 
     render(<LessonPractice block={practice} />);
     expect(screen.getByRole('textbox', { name: 'Work through your answer' })).toBeInTheDocument();
-    expect(screen.queryByText(/Use a strict object with a non-empty title/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText('Compare with a model approach'));
+    const solutionSummary = screen.getByText('Compare with a model approach');
+    const solutionDetails = solutionSummary.closest('details');
+    expect(solutionDetails).not.toHaveAttribute('open');
+
+    fireEvent.click(solutionSummary);
+    expect(solutionDetails).toHaveAttribute('open');
     expect(screen.getByText(/Use a strict object with a non-empty title/i)).toBeInTheDocument();
   });
 });
