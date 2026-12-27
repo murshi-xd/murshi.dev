@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { getArticleBySlug } from '@/content/articles';
+import { loadPublicArticleBySlug } from '@/content/cms-readers';
 
 type ImageProps = { params: Promise<{ slug: string }> };
 export const size = { width: 1200, height: 630 };
@@ -9,7 +9,7 @@ export const alt = 'Technical engineering article preview — Murshi.dev';
 
 export default async function Image({ params }: ImageProps) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await loadPublicArticleBySlug(slug);
   const title = article?.title ?? 'Engineering notes';
   const category = article?.category ?? 'Murshi.dev';
   return new ImageResponse(
