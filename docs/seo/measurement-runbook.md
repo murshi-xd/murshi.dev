@@ -17,35 +17,25 @@
 3. Review crawl, index and search performance reports.
 4. Check canonical URLs and robots directives for consistency.
 
-## Google Analytics 4
+## Google Analytics 4 through Google Tag Manager
 
-Do not hard-code a measurement ID. First select a consent-management approach appropriate for the site's visitors and configure consent before analytics storage or non-essential tracking runs. Then provide the GA4 Measurement ID through a Vercel environment variable and implement a consent-aware integration.
+The website uses Google Tag Manager as its single tag-loading mechanism. The GTM container identifier is public runtime configuration required by the browser; it is maintained once in application configuration and is not an authentication secret. Do not repeat it in public pages or documentation.
 
-Suggested events: contact_link_click, project_repository_click, project_case_study_view, article_view, learning_path_click and course_outline_view.
+Configure the GA4 Measurement ID only inside the owner-managed GTM workspace. Do not hard-code it into the application, place it in an environment variable exposed to the browser, or publish it in repository documentation. Do not add a separate `gtag.js` snippet or analytics plugin.
 
-Do not send personal information, email addresses, free-text form content or other sensitive data in analytics event parameters.
+Before activating analytics for public visitors:
+1. Review the GTM workspace, container ownership, user access and version history.
+2. Restrict the container to reviewed analytics tags only. Do not publish arbitrary Custom HTML, advertising, remarketing, heatmap, session-recording or unrelated third-party tags without a separate review.
+3. Ensure tags require the appropriate consent and do not run while consent is denied.
+4. Test the banner, accepted and rejected preferences, route page views, withdrawal and later reload with GTM Preview / Tag Assistant.
+5. Use GA4 DebugView to confirm a single initial page view and one page view per client-side route change.
+6. Review data retention, data-sharing settings and applicable Google contractual terms.
+7. Update the public cookie notice to match the actual tags and information processed.
+
+Suggested events: contact_link_click, project_repository_click, project_case_study_view, article_view, learning_path_click and course_outline_view. Do not send personal information, email addresses, sensitive information or free-text form content in analytics event parameters or URLs.
 
 ## Monthly reporting
 
 Record organic clicks and impressions, branded versus non-branded query performance, landing pages gaining or losing visibility, indexed versus excluded canonical URLs, organic contact engagement, article and course performance, AI search visibility where reported, and Core Web Vitals field data.
 
 Use a consistent date range and annotate major publishing or technical releases. Search visibility and AI citations cannot be guaranteed.
-
-
-## Murshi.dev Google Tag Manager configuration
-
-Website-side identifiers:
-- GTM container: `GTM-WZH4DKDL`
-- GA4 Measurement ID: `G-ES8BYPYVET`
-
-The application uses Google Tag Manager as the single tag loader. Do not add a second hard-coded `gtag.js` installation or a separate GA4 plugin.
-
-In the Google Tag Manager workspace:
-1. Confirm that the container `GTM-WZH4DKDL` has one Google tag configured with destination `G-ES8BYPYVET`.
-2. Set the Google tag to fire on All Pages.
-3. Keep its consent requirement for `analytics_storage` enabled. The website sets analytics and advertising consent to denied by default, and only grants `analytics_storage` after the visitor selects “Accept analytics”.
-4. Do not add advertising, remarketing or unrelated third-party tags to this container without reviewing their consent requirements and updating the cookie notice.
-5. The site sends a manual `page_view` event for App Router pathname changes. Disable GA4 enhanced-measurement page views based on browser history to avoid duplicate virtual page views. Keep the Google tag's initial page view enabled.
-6. Use GTM Preview / Tag Assistant and GA4 DebugView to verify that no tag fires before consent, the initial page is counted once, client-side route changes are counted once, and rejecting or revoking consent stops further analytics collection.
-
-The repository cannot inspect or publish the remote GTM workspace. The GTM Google tag configuration above must be checked in the owner's Tag Manager account before analytics can be considered live.
