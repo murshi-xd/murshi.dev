@@ -12,8 +12,7 @@ module.exports = {
         'http://127.0.0.1:3000/projects',
         'http://127.0.0.1:3000/resources',
         'http://127.0.0.1:3000/author/muhammed-murshid',
-        'http://127.0.0.1:3000/blog/reliable-llm-application-architecture',
-        'http://127.0.0.1:3000/courses/production-ready-llm-systems'
+        'http://127.0.0.1:3000/cookies'
       ]
     },
     assert: {
