@@ -71,10 +71,10 @@ describe('public information pages', () => {
       'href',
       '/courses/ai-engineering-foundations',
     );
-    expect(screen.getByText(/4 modules · 0 published lessons · 8 draft previews/i)).toBeInTheDocument();
-    expect(screen.getByText('Published courses')).toBeInTheDocument();
+    expect(screen.getByText(/4 modules · 2 available lessons · 6 coming soon/i)).toBeInTheDocument();
+    expect(screen.getByText('Available courses')).toBeInTheDocument();
     expect(screen.getByText('Courses in development')).toBeInTheDocument();
-    expect(screen.getByText('Draft lesson previews')).toBeInTheDocument();
+    expect(screen.getByText('Coming soon lessons')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
       'href',
       '/resources',
@@ -171,7 +171,7 @@ describe('public information pages', () => {
     );
   });
 
-  it('validates the in-development course outline and its eight draft lessons', async () => {
+  it('validates the in-development course outline and published lesson availability', async () => {
     const course = getCourseBySlug('ai-engineering-foundations');
 
     expect(getCourses()).toHaveLength(2);
@@ -179,6 +179,8 @@ describe('public information pages', () => {
     expect(course?.status).toBe('in-development');
     expect(course?.modules).toHaveLength(4);
     expect(course?.modules.flatMap((module) => module.lessons)).toHaveLength(8);
+    expect(course?.modules[0].lessons.map((lesson) => lesson.status)).toEqual(['published', 'published']);
+    expect(course?.modules.flatMap((module) => module.lessons).filter((lesson) => lesson.status === 'draft')).toHaveLength(6);
 
     const page = await CourseDetailPage({
       params: Promise.resolve({ slug: 'ai-engineering-foundations' }),
@@ -188,9 +190,9 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'AI Engineering Foundations',
     );
-    expect(
-      screen.getByText(/Draft lesson outlines are available for review/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Lessons marked Available can be opened now/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Available')).toHaveLength(2);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(6);
     expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
     expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
   });
