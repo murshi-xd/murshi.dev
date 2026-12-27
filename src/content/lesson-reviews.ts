@@ -238,7 +238,7 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
         'const message = response.output.find((item) => item.type === "message");',
         'const refusal = message?.content.find((item) => item.type === "refusal");',
         'if (refusal?.type === "refusal") {',
-        '  return { kind: "refusal", reason: refusal.refusal };',
+        '  throw new Error(`The model refused the request: ${refusal.refusal}`);',
         '}',
         'const parsed = response.output_parsed;',
         'if (!parsed) throw new Error("No parsed event was returned.");',
@@ -246,7 +246,7 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
         '// Apply calendar, permission and duplicate checks before saving.',
         'const dateCheck = z.iso.date().safeParse(parsed.date);',
         'if (!dateCheck.success) throw new Error("Invalid calendar date.");',
-      ].join('\\n'),
+      ].join('\n'),
     }],
   );
 
