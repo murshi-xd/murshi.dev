@@ -82,8 +82,9 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
-    expect(screen.getByText(/There are no published articles yet/i)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Read article/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Technical article drafts prepared for editorial review/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Read article/i })).toHaveLength(3);
+    expect(screen.getAllByText(/Draft for review/i).length).toBeGreaterThanOrEqual(3);
   });
 
 
@@ -164,7 +165,8 @@ describe('public information pages', () => {
   it('validates the in-development course outline and its eight draft lessons', async () => {
     const course = getCourseBySlug('ai-engineering-foundations');
 
-    expect(getCourses()).toHaveLength(1);
+    expect(getCourses()).toHaveLength(2);
+    expect(getCourses().find((item) => item.slug === 'production-ready-llm-systems')?.status).toBe('in-development');
     expect(course?.status).toBe('in-development');
     expect(course?.modules).toHaveLength(4);
     expect(course?.modules.flatMap((module) => module.lessons)).toHaveLength(8);

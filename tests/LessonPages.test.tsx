@@ -22,7 +22,8 @@ describe('course lessons', () => {
     expect(first?.status).toBe('draft');
     expect(second?.status).toBe('draft');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(8);
+    expect(getLessons()).toHaveLength(10);
+    expect(getLessons().filter((item) => item.courseSlug === courseSlug)).toHaveLength(8);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');

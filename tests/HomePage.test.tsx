@@ -1,31 +1,24 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
+import { personStructuredData, siteStructuredData } from '@/lib/site';
 
 afterEach(cleanup);
 
 describe('HomePage', () => {
-  it('publishes accurate Person structured data matching the public profile', () => {
-    const { container } = render(<HomePage />);
-    const script = container.querySelector('script[type="application/ld+json"]');
+  it('publishes an accurate site-wide Person and WebSite structured data graph', () => {
+    const graph = siteStructuredData['@graph'];
+    const person = graph.find((item) => item['@type'] === 'Person');
+    const website = graph.find((item) => item['@type'] === 'WebSite');
 
-    expect(script).not.toBeNull();
-    const person = JSON.parse(script?.textContent ?? '{}') as {
-      '@type': string;
-      name: string;
-      jobTitle: string;
-      url: string;
-      sameAs: string[];
-      alumniOf: Array<{ name: string }>;
-    };
-
-    expect(person['@type']).toBe('Person');
-    expect(person.name).toBe('Muhammed Murshid');
-    expect(person.jobTitle).toBe('Software Engineer');
-    expect(person.url).toBe('https://murshi.dev');
-    expect(person.sameAs).toContain('https://github.com/murshi-xd');
-    expect(person.sameAs).toContain('https://linkedin.com/in/murshidpp');
-    expect(person.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+    expect(person).toEqual(personStructuredData);
+    expect(person?.name).toBe('Muhammed Murshid');
+    expect(person?.jobTitle).toBe('Software Engineer');
+    expect(person?.url).toBe('https://murshi.dev');
+    expect(person?.sameAs).toContain('https://github.com/murshi-xd');
+    expect(person?.sameAs).toContain('https://linkedin.com/in/murshidpp');
+    expect(person?.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+    expect(website?.publisher).toEqual({ '@id': 'https://murshi.dev/#person' });
   });
 
   it('introduces Muhammed and his engineering work before the learning platform', () => {
