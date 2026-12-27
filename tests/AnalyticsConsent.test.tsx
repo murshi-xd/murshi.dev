@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AnalyticsConsentProvider } from '@/components/analytics/AnalyticsConsentProvider';
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
-import { ANALYTICS_CONSENT_STORAGE_KEY } from '@/lib/analytics';
+import { ANALYTICS_CONSENT_STORAGE_KEY, GOOGLE_TAG_MANAGER_ID } from '@/lib/analytics';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -41,7 +41,7 @@ describe('Analytics consent', () => {
       expect(window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('accepted');
       expect(document.getElementById('murshi-google-tag-manager')).toHaveAttribute(
         'src',
-        'https://www.googletagmanager.com/gtm.js?id=GTM-WZH4DKDL',
+        `https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_MANAGER_ID}`,
       );
     });
     expect(window.gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({
@@ -61,6 +61,33 @@ describe('Analytics consent', () => {
     await waitFor(() => expect(window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('rejected'));
     expect(document.getElementById('murshi-google-tag-manager')).toBeNull();
     expect(window.gtag).toHaveBeenCalledWith('consent', 'update', expect.objectContaining({ analytics_storage: 'denied' }));
+  });
+
+  it('updates consent to denied when a visitor withdraws after accepting', async () => {
+    render(
+      <AnalyticsConsentProvider>
+        <CookieSettingsButton />
+      </AnalyticsConsentProvider>,
+    );
+
+    await screen.findByRole('heading', { name: 'Choose optional analytics' });
+    fireEvent.click(screen.getByRole('button', { name: 'Accept analytics' }));
+
+    await waitFor(() => expect(document.getElementById('murshi-google-tag-manager')).not.toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Cookie settings' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject analytics' }));
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('rejected');
+      expect(window.gtag).toHaveBeenLastCalledWith('consent', 'update', expect.objectContaining({
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      }));
+    });
+    // Removing a loaded third-party script cannot unload code already executed in the page.
+    expect(document.getElementById('murshi-google-tag-manager')).not.toBeNull();
   });
 
   it('reopens preferences from the footer settings control', async () => {
