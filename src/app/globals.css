@@ -1941,3 +1941,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition-duration: .01ms !important;
   }
 }
+
+.lesson-recharts .recharts-wrapper:focus-visible {
+  outline: 2px solid var(--color-brand-cyan);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
