@@ -26,7 +26,7 @@ describe('public information pages', () => {
     expect(document.body.textContent).not.toMatch(/G-[A-Z0-9]{6,}/);
   });
 
-  it('provides accessible page landmarks, skip navigation and a native mobile menu', () => {
+  it('provides accessible page landmarks, skip navigation and a native mobile menu', async () => {
     render(await HomePage());
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
