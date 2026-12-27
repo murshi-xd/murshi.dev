@@ -25,8 +25,8 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     alt: z.string().min(1).max(300),
     caption: z.string().max(300).optional(),
     description: z.string().max(2000).optional(),
-    width: z.number().int().min(64).max(6000),
-    height: z.number().int().min(64).max(6000),
+    width: z.number().int().min(64).max(3840),
+    height: z.number().int().min(64).max(3840),
   }),
   z.object({
     type: z.literal('diagram'),
