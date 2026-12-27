@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: ProjectDetailPageProps): Prom
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await loadPublicProjectBySlug(slug);
 
   if (!project?.caseStudy) notFound();
 
