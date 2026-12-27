@@ -50,7 +50,7 @@ function reviewLandscape(lesson: Lesson): Lesson {
         '  C -. denied .-> M',
         '  G -. invalid .-> N[Reject tool request]',
         '  H -. denied .-> M',
-      ].join('\\n'),
+      ].join('\n'),
     };
   });
 
@@ -65,12 +65,12 @@ function reviewLandscape(lesson: Lesson): Lesson {
         {
           title: 'Identify the caller and resource',
           explanation: 'The backend obtains the customer identity from the authenticated session and loads ORD-1042 from the order service. It does not trust a customer ID supplied by the model.',
-          evidence: 'caller = authenticatedSession.userId\\norder = orders.get("ORD-1042")',
+          evidence: 'caller = authenticatedSession.userId\norder = orders.get("ORD-1042")',
         },
         {
           title: 'Check permission and business state',
           explanation: 'The domain service verifies that the order belongs to the caller and that its current state permits cancellation. A valid tool-call payload cannot bypass either check.',
-          evidence: 'order.customerId === caller.id\\norder.status === "processing"',
+          evidence: 'order.customerId === caller.id\norder.status === "processing"',
         },
         {
           title: 'Execute only the permitted operation',
@@ -173,7 +173,7 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
           '  E --> F{Operation allowed?}',
           '  F -- No --> Z[Safe business-rule denial]',
           '  F -- Yes --> G[Proceed with controlled operation]',
-        ].join('\\n'),
+        ].join('\n'),
       };
     }
     if (block.type === 'code' && block.label === 'Validate shape and a domain constraint with Zod') {
@@ -198,7 +198,7 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
           '',
           'const event = result.data;',
           '// Check trusted business rules before saving or acting.',
-        ].join('\\n'),
+        ].join('\n'),
       };
     }
     return block;
