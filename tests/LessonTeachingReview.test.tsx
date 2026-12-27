@@ -4,6 +4,7 @@ import { getLessonBySlug } from '@/content/lessons';
 import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
 import { LessonPractice } from '@/components/learning/LessonPractice';
+import { generateMetadata as generateLessonMetadata } from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 
 afterEach(cleanup);
 
@@ -66,6 +67,46 @@ describe('teaching revisions for published foundation lessons', () => {
   });
 });
 
+describe('review preview publishing guard', () => {
+  it('marks teaching-review query URLs noindex on Vercel Preview', async () => {
+    const previous = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = 'preview';
+    try {
+      const metadata = await generateLessonMetadata({
+        params: Promise.resolve({
+          slug: courseSlug,
+          lessonSlug: 'llm-application-landscape',
+        }),
+        searchParams: Promise.resolve({ review: 'teaching-v2' }),
+      });
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+      expect(metadata.title).toContain('Teaching review preview');
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = previous;
+    }
+  });
+
+  it('does not activate the review revision outside Vercel Preview', async () => {
+    const previous = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = 'production';
+    try {
+      const metadata = await generateLessonMetadata({
+        params: Promise.resolve({
+          slug: courseSlug,
+          lessonSlug: 'llm-application-landscape',
+        }),
+        searchParams: Promise.resolve({ review: 'teaching-v2' }),
+      });
+      expect(metadata.robots).toEqual({ index: true, follow: true });
+      expect(metadata.title).not.toContain('Teaching review preview');
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = previous;
+    }
+  });
+});
+
 describe('interactive lesson learning blocks', () => {
   it('gives immediate, answer-specific knowledge-check feedback and lets a learner retry', () => {
     const original = getLessonBySlug(courseSlug, 'llm-application-landscape');
@@ -95,7 +136,7 @@ describe('interactive lesson learning blocks', () => {
     if (practice?.type !== 'practice') return;
 
     render(<LessonPractice block={practice} />);
-    expect(screen.getByLabelText('Work through your answer')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Work through your answer' })).toBeInTheDocument();
     expect(screen.queryByText(/Use a strict object with a non-empty title/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Compare with a model approach'));
