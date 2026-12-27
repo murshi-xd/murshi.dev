@@ -5,10 +5,7 @@ type ImageProps = { params: Promise<{ slug: string }> };
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export async function alt({ params }: ImageProps) {
-  const { slug } = await params;
-  return (getArticleBySlug(slug)?.title ?? 'Engineering article') + ' — Murshi.dev';
-}
+export const alt = 'Technical engineering article preview — Murshi.dev';
 
 export default async function Image({ params }: ImageProps) {
   const { slug } = await params;
