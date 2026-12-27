@@ -9,7 +9,7 @@ const blockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('callout'), tone: z.enum(['info', 'warning']), title: z.string().min(1), text: z.string().min(1) }),
 ]);
 
-const articleSchema = z.object({
+export const articleSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().min(1),
   description: z.string().min(1),
