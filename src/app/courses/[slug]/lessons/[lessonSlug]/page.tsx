@@ -5,6 +5,10 @@ import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { LessonDiagram } from '@/components/learning/LessonDiagram';
 import { LessonChart } from '@/components/learning/LessonChart';
+import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
+import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
+import { LessonPractice } from '@/components/learning/LessonPractice';
+import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
@@ -16,6 +20,7 @@ import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
+  searchParams?: Promise<{ review?: string }>;
 };
 
 export const dynamicParams = true;
@@ -28,8 +33,10 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: LessonPageProps): Promise<Metadata> {
   const { slug, lessonSlug } = await params;
+  const search = searchParams ? await searchParams : {};
+  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
   const [lesson, course] = await Promise.all([
     loadPublicLessonBySlug(slug, lessonSlug),
     loadPublicCourseBySlug(slug),
@@ -52,7 +59,8 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
       description: lesson.summary,
       path: `/courses/${course.slug}/lessons/${lesson.slug}`,
     }),
-    robots: lesson.status !== 'published'
+    ...(reviewPreview ? { title: `${lesson.title} · Teaching review preview` } : {}),
+    robots: reviewPreview || lesson.status !== 'published'
       ? { index: false, follow: false }
       : { index: true, follow: true },
   };
@@ -122,6 +130,12 @@ function LessonBlock({ block }: { block: LessonBlock }) {
       return <LessonDiagram title={block.title} description={block.description} source={block.source} />;
     case 'chart':
       return <LessonChart block={block} />;
+    case 'worked_example':
+      return <LessonWorkedExample block={block} />;
+    case 'knowledge_check':
+      return <LessonKnowledgeCheck block={block} />;
+    case 'practice':
+      return <LessonPractice block={block} />;
     case 'callout':
       return (
         <aside className={block.tone === 'warning'
@@ -135,16 +149,19 @@ function LessonBlock({ block }: { block: LessonBlock }) {
   }
 }
 
-export default async function LessonPage({ params }: LessonPageProps) {
+export default async function LessonPage({ params, searchParams }: LessonPageProps) {
   const { slug, lessonSlug } = await params;
-  const [course, lesson, courseLessons] = await Promise.all([
+  const search = searchParams ? await searchParams : {};
+  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
+  const [course, sourceLesson, courseLessons] = await Promise.all([
     loadPublicCourseBySlug(slug),
     loadPublicLessonBySlug(slug, lessonSlug),
     loadPublicLessonsForCourse(slug),
   ]);
 
-  if (!course || !lesson) notFound();
+  if (!course || !sourceLesson) notFound();
 
+  const lesson = reviewPreview ? applyLessonTeachingReview(sourceLesson) : sourceLesson;
   const isAvailable = lesson.status === 'published';
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
@@ -177,6 +194,11 @@ export default async function LessonPage({ params }: LessonPageProps) {
         title={lesson.title}
         description={lesson.summary}
       >
+        {reviewPreview ? (
+          <p className="lesson-review-preview-notice">
+            Teaching revision preview · not yet applied to the published Supabase lesson
+          </p>
+        ) : null}
         {!isAvailable ? (
           <p className="page-hero-note">
             This lesson is being prepared and will be available soon.
