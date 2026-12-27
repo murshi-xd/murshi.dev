@@ -8,6 +8,8 @@ import { LessonChart } from '@/components/learning/LessonChart';
 import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
 import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
 import { LessonPractice } from '@/components/learning/LessonPractice';
+import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
+import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
 import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
@@ -130,6 +132,12 @@ function LessonBlock({ block }: { block: LessonBlock }) {
       return <LessonDiagram title={block.title} description={block.description} source={block.source} />;
     case 'chart':
       return <LessonChart block={block} />;
+    case 'worked_example':
+      return <LessonWorkedExample block={block} />;
+    case 'knowledge_check':
+      return <LessonKnowledgeCheck block={block} />;
+    case 'practice':
+      return <LessonPractice block={block} />;
     case 'worked_example':
       return <LessonWorkedExample block={block} />;
     case 'knowledge_check':
