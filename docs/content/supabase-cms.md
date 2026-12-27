@@ -72,7 +72,7 @@ Use `in_development` for a course that is not yet published. A course must not b
 
 ### Lesson
 
-Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Preserve the current lesson block types: `lead`, `heading`, `paragraph`, `code`, `list`, and `callout`.
+Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Lesson blocks support `lead`, `heading`, `paragraph`, `code`, `list`, `callout`, `image`, `diagram`, and `chart`. The visual blocks are validated by the Zod lesson schema before rendering. See [Lesson visuals](./lesson-visuals.md) for the block contracts and media workflow.
 
 ### Project
 
@@ -118,7 +118,7 @@ The initial data migration imported **43 records** from the existing validated c
 | Articles | 3 | Draft |
 | Learning paths | 4 | Published |
 | Courses | 2 | In development |
-| Lessons | 10 | Draft |
+| Lessons | 10 | Two published; eight draft |
 | Projects | 7 | Published |
 | Resources | 16 | Published |
 | Author profile | 1 | Published |
@@ -132,7 +132,8 @@ The CMS repository adapter is connected to the Next.js App Router on the feature
 - Home, learning, projects, case-study, author and resources pages read public content from Supabase.
 - The blog lists only published CMS articles. When no articles are published, it displays an editorial empty state.
 - Course routes display the in-development course outline. Draft lesson titles may appear as outline metadata, but the full draft lesson bodies remain private.
-- Lesson routes and sitemap entries include published lessons only, and only under published courses.
+- Lesson routes and sitemap entries include individually published lessons even when their parent course outline is still in development. Course pages themselves remain out of the sitemap until published.
+- Lesson visual blocks support optimised images, Mermaid diagrams and Recharts charts with a tabular data alternative.
 - Article, course, project and lesson routes support dynamic slugs that are not known at build time.
 - Content responses use a 60-second revalidation window. Dashboard edits and newly published records can appear without a code deployment after the application integration is deployed.
 - Content is validated against the existing Zod schemas before rendering.
