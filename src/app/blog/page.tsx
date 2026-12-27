@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
-import { getArticlesForReview } from '@/content/articles';
+import { loadPublicArticles } from '@/content/cms-readers';
 
 export const metadata = createPageMetadata({
   title: 'Engineering Blog',
@@ -21,25 +21,25 @@ const editorialThemes = [
   { icon: Braces, title: 'Production engineering', detail: 'Deployment, reliability, security, observability and operating real systems.' },
 ];
 
-export default function BlogPage() {
-  const articles = getArticlesForReview();
+export default async function BlogPage() {
+  const articles = await loadPublicArticles();
   return (
     <PageLayout>
-      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Three technical article drafts prepared for editorial review. They will remain out of search indexing until reviewed and approved for publication." />
+      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Practical articles by Muhammed Murshid on applied AI, software architecture, engineering workflows and production systems." />
       <section className="portfolio-section">
         <Container>
-          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Technical article drafts prepared for editorial review. They are kept out of search indexing until reviewed and approved for publication." />
+          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Published engineering notes, with sources and practical examples." />
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {articles.map((article) => <Card key={article.slug} className="flex h-full flex-col border-white/10 p-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Draft for review · {article.category}</p>
+            {articles.length > 0 ? articles.map((article) => <Card key={article.slug} className="flex h-full flex-col border-white/10 p-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-300">{article.category}</p>
               <h2 className="mt-4 font-heading text-xl font-semibold leading-snug text-white">{article.title}</h2>
               <p className="mt-3 flex-1 text-sm leading-7 text-slate-400">{article.description}</p>
               <ul className="mt-5 flex flex-wrap gap-2">{article.tags.slice(0, 3).map((tag) => <li key={tag} className="page-tag">{tag}</li>)}</ul>
               <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="text-xs text-slate-500">Prepared for editorial review · Proposed author: Muhammed Murshid</p>
+                <p className="text-xs text-slate-500">Published by Muhammed Murshid</p>
                 <Link href={'/blog/' + article.slug} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white">Read article <ArrowRight size={14} aria-hidden="true" /></Link>
               </div>
-            </Card>)}
+            </Card>) : <Card className="border-white/10 p-6 sm:p-8"><h2 className="font-heading text-xl font-semibold text-white">New engineering notes are in preparation.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">Articles will appear here when they have been reviewed and published. In the meantime, explore the learning paths and project case studies.</p><div className="mt-5 flex flex-wrap gap-4"><Link href="/learn" className="text-sm font-semibold text-blue-300 hover:text-white">Explore learning paths <ArrowRight size={14} className="inline" aria-hidden="true" /></Link><Link href="/projects" className="text-sm font-semibold text-blue-300 hover:text-white">View project case studies <ArrowRight size={14} className="inline" aria-hidden="true" /></Link></div></Card>}
           </div>
         </Container>
       </section>
