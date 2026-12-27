@@ -17,9 +17,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/shared/Reveal';
-import { getProjects } from '@/content/projects';
-import { profile } from '@/content/profile';
-import { learningPaths } from '@/content/learning-paths';
+import { loadPublicProjects, loadPublicProfile, loadPublicLearningPaths } from '@/content/cms-readers';
 
 const principles = [
   { number: '01', title: 'Understand', detail: 'Map the problem, users, workflows and constraints before choosing a solution.' },
@@ -36,8 +34,13 @@ const pathIcons = {
   cloud: Cloud,
 };
 
-export default function HomePage() {
-  const featuredProjects = getProjects().slice(0, 3);
+export default async function HomePage() {
+  const [projects, profile, learningPaths] = await Promise.all([
+    loadPublicProjects(),
+    loadPublicProfile(),
+    loadPublicLearningPaths(),
+  ]);
+  const featuredProjects = projects.slice(0, 3);
 
   return (
     <PageLayout>
