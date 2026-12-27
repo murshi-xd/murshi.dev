@@ -17,6 +17,55 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     items: z.array(z.string().min(1)).min(1),
   }),
   z.object({
+    type: z.literal('image'),
+    assetPath: z.string().min(1).max(500).regex(/^[A-Za-z0-9][A-Za-z0-9/_.-]*$/).refine(
+      (path) => path.split('/').every((segment) => segment.length > 0 && segment !== '.' && segment !== '..'),
+      'Image paths must be relative paths inside the lesson-media bucket.',
+    ),
+    alt: z.string().min(1).max(300),
+    caption: z.string().max(300).optional(),
+    description: z.string().max(2000).optional(),
+    width: z.number().int().min(64).max(6000),
+    height: z.number().int().min(64).max(6000),
+  }),
+  z.object({
+    type: z.literal('diagram'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    source: z.string().min(1).max(12000),
+  }),
+  z.object({
+    type: z.literal('chart'),
+    chartType: z.enum(['line', 'bar', 'area']),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    xKey: z.string().min(1).max(80),
+    xLabel: z.string().max(100).optional(),
+    yLabel: z.string().max(100).optional(),
+    series: z.array(z.object({
+      dataKey: z.string().min(1).max(80),
+      label: z.string().min(1).max(100),
+      unit: z.string().max(24).optional(),
+    })).min(1).max(4),
+    data: z.array(z.record(z.string(), z.union([z.string().max(100), z.number().finite()])))
+      .min(2).max(40),
+  }).superRefine((chart, context) => {
+    const keys = chart.series.map((series) => series.dataKey);
+    if (new Set(keys).size !== keys.length) {
+      context.addIssue({ code: 'custom', message: 'Chart series keys must be unique.', path: ['series'] });
+    }
+    chart.data.forEach((row, rowIndex) => {
+      if (!(chart.xKey in row)) {
+        context.addIssue({ code: 'custom', message: `Chart row is missing x-axis key "${chart.xKey}".`, path: ['data', rowIndex, chart.xKey] });
+      }
+      for (const key of keys) {
+        if (typeof row[key] !== 'number' || !Number.isFinite(row[key])) {
+          context.addIssue({ code: 'custom', message: `Chart value "${key}" must be a finite number.`, path: ['data', rowIndex, key] });
+        }
+      }
+    });
+  }),
+  z.object({
     type: z.literal('callout'),
     tone: z.enum(['info', 'warning']),
     title: z.string().min(1),
@@ -51,6 +100,7 @@ export type LessonBlock = z.infer<typeof contentBlockSchema>;
 /**
  * Local-first lesson content mirrors the CMS publication state. Published
  * lessons are indexable; draft lessons remain clearly labelled and no-index.
+ * Visual blocks use validated asset paths, Mermaid source and bounded chart data.
  */
 export const lessons: Lesson[] = z.array(lessonSchema).parse([
   {
