@@ -270,7 +270,7 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
         '  G --> H[Call model]',
         '  B -. access denied .-> X[Reject request]',
         '  E -. sensitive or excessive .-> Y[Filter or summarise]',
-      ].join('\\n'),
+      ].join('\n'),
     }],
   );
 
