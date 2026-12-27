@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
 
 export default async function CourseDetailPage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await loadPublicCourseBySlug(slug);
 
   if (!course) notFound();
 
