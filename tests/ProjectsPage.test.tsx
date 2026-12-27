@@ -29,7 +29,7 @@ describe('ProjectsPage', () => {
       'pizza-sales-analytics',
     ]);
 
-    render(<ProjectsPage />);
+    render(await ProjectsPage());
 
     const links = screen.getAllByRole('link', { name: 'Read case study' });
     expect(links).toHaveLength(4);
@@ -42,7 +42,7 @@ describe('ProjectsPage', () => {
   });
 
   it('preserves repository links and protects new-tab navigation', async () => {
-    render(<ProjectsPage />);
+    render(await ProjectsPage());
 
     const repositoryLinks = screen.getAllByRole('link', { name: /View repository/i });
     const tripLink = repositoryLinks.find((link) =>
@@ -59,7 +59,7 @@ describe('ProjectsPage', () => {
   });
 
   it('keeps the original portfolio available for background details', async () => {
-    render(<ProjectsPage />);
+    render(await ProjectsPage());
     expect(screen.getByRole('link', { name: /View original portfolio/i })).toHaveAttribute('href', '/portfolio/index.html');
   });
 });
