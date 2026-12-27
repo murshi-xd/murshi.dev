@@ -123,7 +123,7 @@ The initial data migration imported **43 records** from the existing validated c
 | Resources | 16 | Published |
 | Author profile | 1 | Published |
 
-No draft article or lesson was published as part of the import. Public-role verification shows 30 visible rows: four learning paths, two in-development course outlines, seven projects, sixteen resources and one author profile. Article drafts and lesson bodies remained invisible.
+No draft article or lesson was published as part of the initial import. After the owner reviewed and published two lessons in the LLM application foundations module, anonymous-role verification showed 32 visible rows: four learning paths, two in-development course outlines, two published lessons, seven projects, sixteen resources and one author profile. Article drafts and the other eight lesson bodies remain invisible.
 
 ## Application integration status
 
