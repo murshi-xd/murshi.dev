@@ -25,7 +25,7 @@ describe('Analytics consent', () => {
   it('defaults to no analytics and does not load Google Tag Manager before a choice', async () => {
     render(<AnalyticsConsentProvider><div>Page content</div></AnalyticsConsentProvider>);
 
-    expect(screen.getByRole('heading', { name: 'Choose optional analytics' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Choose optional analytics' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reject analytics' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accept analytics' })).toBeInTheDocument();
     expect(document.getElementById('murshi-google-tag-manager')).toBeNull();
@@ -34,6 +34,7 @@ describe('Analytics consent', () => {
   it('loads the GTM container only after analytics is accepted', async () => {
     render(<AnalyticsConsentProvider><div>Page content</div></AnalyticsConsentProvider>);
 
+    await screen.findByRole('heading', { name: 'Choose optional analytics' });
     fireEvent.click(screen.getByRole('button', { name: 'Accept analytics' }));
 
     await waitFor(() => {
@@ -54,6 +55,7 @@ describe('Analytics consent', () => {
   it('does not load GTM when analytics is rejected and saves the preference', async () => {
     render(<AnalyticsConsentProvider><div>Page content</div></AnalyticsConsentProvider>);
 
+    await screen.findByRole('heading', { name: 'Choose optional analytics' });
     fireEvent.click(screen.getByRole('button', { name: 'Reject analytics' }));
 
     await waitFor(() => expect(window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY)).toBe('rejected'));

@@ -42,7 +42,7 @@ export default function CookiesPage() {
               with Measurement ID <code>{GOOGLE_ANALYTICS_MEASUREMENT_ID}</code>. The intended
               purpose is to understand aggregate website usage, such as which pages are visited,
               how visitors arrive at the site and broad browser or device information, so that the
-              site's content and usability can be improved.
+              site&apos;s content and usability can be improved.
             </p>
             <p className="mt-4 text-sm leading-7 text-slate-300">
               The site does not intentionally configure Google advertising, remarketing or
@@ -61,7 +61,7 @@ export default function CookiesPage() {
               sensitive personal information through URLs or analytics event parameters.
             </p>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              Google's processing is also subject to Google's own service terms and privacy
+              Google&apos;s processing is also subject to Google&apos;s own service terms and privacy
               information. The analytics data-retention period and data-sharing options must be
               reviewed and configured in the Google Analytics property by the site owner.
             </p>
@@ -80,7 +80,7 @@ export default function CookiesPage() {
               <a className="ml-1 text-blue-300 hover:text-white" href="mailto:muhammedmurshidpp0@gmail.com">muhammedmurshidpp0@gmail.com</a>.
             </p>
             <p className="mt-4 text-xs leading-6 text-slate-500">
-              This page explains the site's optional analytics technology. It is not a complete
+              This page explains the site&apos;s optional analytics technology. It is not a complete
               privacy notice for every form of personal-data processing on the website.
             </p>
           </Card>

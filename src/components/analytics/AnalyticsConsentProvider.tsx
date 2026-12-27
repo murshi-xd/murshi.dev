@@ -58,20 +58,26 @@ export function AnalyticsConsentProvider({ children }: { children: ReactNode }) 
   const previousPathname = useRef<string | null>(null);
 
   useEffect(() => {
+    let storedPreference: AnalyticsPreference | null = null;
+
     try {
-      const storedPreference = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
-      if (isAnalyticsPreference(storedPreference)) {
-        setPreference(storedPreference);
-        updateGoogleConsent(storedPreference === 'accepted');
-        if (storedPreference === 'accepted') loadGoogleTagManager();
-      } else {
-        setIsPanelOpen(true);
+      const storedValue = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
+      if (isAnalyticsPreference(storedValue)) {
+        storedPreference = storedValue;
+        updateGoogleConsent(storedValue === 'accepted');
+        if (storedValue === 'accepted') loadGoogleTagManager();
       }
     } catch {
       // If browser storage is unavailable, keep analytics disabled and ask on this visit.
-      setIsPanelOpen(true);
     }
-    setIsReady(true);
+
+    const readyTimer = window.setTimeout(() => {
+      setPreference(storedPreference);
+      setIsPanelOpen(storedPreference === null);
+      setIsReady(true);
+    }, 0);
+
+    return () => window.clearTimeout(readyTimer);
   }, []);
 
   useEffect(() => {
