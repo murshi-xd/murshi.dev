@@ -92,7 +92,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               <p className="mt-3 text-sm leading-7 text-slate-400">
                 {isPublished
                   ? 'Published lesson content is listed below.'
-                  : 'This course is in development. Draft lesson previews are available for review; no lessons are published and enrolment is not available yet.'}
+                  : 'This course is in development. Draft lesson outlines are available for review; full lesson content is not public, and enrolment is not available yet.'}
               </p>
             </Card>
 
