@@ -189,7 +189,7 @@ describe('public information pages', () => {
       'AI Engineering Foundations',
     );
     expect(
-      screen.getByText(/Draft lesson previews are available for review/i),
+      screen.getByText(/Draft lesson outlines are available for review/i),
     ).toBeInTheDocument();
     expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
     expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
