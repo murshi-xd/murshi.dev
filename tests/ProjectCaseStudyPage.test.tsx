@@ -6,8 +6,8 @@ import { getCaseStudyProjects, getProjectBySlug } from '@/content/projects';
 afterEach(cleanup);
 
 describe('Project case studies', () => {
-  it('generates static routes only for projects with structured detail', () => {
-    expect(generateStaticParams()).toEqual([
+  it('generates static routes only for projects with structured detail', async () => {
+    expect(await generateStaticParams()).toEqual([
       { slug: 'trip-duration-prediction' },
       { slug: 'automl-studio' },
       { slug: 'fittalk' },
