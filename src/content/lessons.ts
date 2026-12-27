@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { additionalLessons } from './advanced-lessons';
 
 const contentBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lead'), text: z.string().min(1) }),
@@ -30,6 +31,8 @@ const lessonSchema = z.object({
   title: z.string().min(1),
   summary: z.string().min(1),
   status: z.enum(['draft', 'published']),
+  publishedAt: z.string().optional(),
+  updatedAt: z.string().optional(),
   durationMinutes: z.number().int().positive(),
   outcomes: z.array(z.string().min(1)).min(1),
   blocks: z.array(contentBlockSchema).min(1),
@@ -2047,15 +2050,15 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
 ]);
 
 export function getLessons(): Lesson[] {
-  return lessons;
+  return [...lessons, ...additionalLessons];
 }
 
 export function getLessonBySlug(courseSlug: string, lessonSlug: string): Lesson | undefined {
-  return lessons.find(
+  return getLessons().find(
     (lesson) => lesson.courseSlug === courseSlug && lesson.slug === lessonSlug,
   );
 }
 
 export function getLessonsForCourse(courseSlug: string): Lesson[] {
-  return lessons.filter((lesson) => lesson.courseSlug === courseSlug);
+  return getLessons().filter((lesson) => lesson.courseSlug === courseSlug);
 }

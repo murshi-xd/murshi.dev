@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { additionalCourses } from './advanced-courses';
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
@@ -22,6 +23,8 @@ const courseSchema = z.object({
   description: z.string().min(1),
   level: z.string().min(1),
   status: z.enum(['in-development', 'published']),
+  publishedAt: z.string().optional(),
+  updatedAt: z.string().optional(),
   outcomes: z.array(z.string().min(1)).min(1),
   modules: z.array(moduleSchema).min(1),
 }).superRefine((course, context) => {
@@ -142,9 +145,9 @@ export const courses: Course[] = z.array(courseSchema).parse([
 ]);
 
 export function getCourses(): Course[] {
-  return courses;
+  return [...courses, ...additionalCourses];
 }
 
 export function getCourseBySlug(slug: string): Course | undefined {
-  return courses.find((course) => course.slug === slug);
+  return getCourses().find((course) => course.slug === slug);
 }
