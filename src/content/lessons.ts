@@ -49,8 +49,8 @@ export type Lesson = z.infer<typeof lessonSchema>;
 export type LessonBlock = z.infer<typeof contentBlockSchema>;
 
 /**
- * Local-first lesson content. Draft lessons are visible only as clearly labelled,
- * no-index previews. They are not represented as published course material.
+ * Local-first lesson content mirrors the CMS publication state. Published
+ * lessons are indexable; draft lessons remain clearly labelled and no-index.
  */
 export const lessons: Lesson[] = z.array(lessonSchema).parse([
   {
@@ -59,7 +59,7 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
     slug: 'llm-application-landscape',
     title: 'The LLM application landscape',
     summary: 'Understand the components around a model and how a request moves through an LLM-powered application.',
-    status: 'draft',
+    status: 'published',
     durationMinutes: 20,
     outcomes: [
       'Distinguish a model from the application built around it.',
@@ -250,7 +250,7 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
     "slug": "context-and-structured-outputs",
     "title": "Context and structured outputs",
     "summary": "Design model inputs deliberately, request predictable output shapes, and validate the result before your application relies on it.",
-    "status": "draft",
+    "status": "published",
     "durationMinutes": 25,
     "outcomes": [
       "Explain what context contains and why it must be selected deliberately.",
