@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
 import { getCourseBySlug, getCourses } from '@/content/courses';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type CoursePageProps = {
   params: Promise<{ slug: string }>;
@@ -48,9 +49,14 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
   if (!course) notFound();
 
   const isPublished = course.status === 'published';
+  const structuredData = [
+    ...(isPublished ? [{ '@context': 'https://schema.org', '@type': 'Course', name: course.title, description: course.description, provider: { '@id': PERSON_ID }, url: 'https://murshi.dev/courses/' + course.slug, educationalLevel: course.level, inLanguage: 'en-GB' }] : []),
+    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }]),
+  ];
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
         className="page-hero--compact"
         beforeTitle={

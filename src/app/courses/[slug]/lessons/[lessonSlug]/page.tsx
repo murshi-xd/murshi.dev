@@ -9,6 +9,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { getCourseBySlug } from '@/content/courses';
 import { getLessonBySlug, getLessons, getLessonsForCourse, type LessonBlock } from '@/content/lessons';
 import { PageHero } from '@/components/shared/PageHero';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
@@ -105,9 +106,14 @@ export default async function LessonPage({ params }: LessonPageProps) {
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = courseLessons[lessonIndex + 1];
+  const structuredData = [
+    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),
+    ...(!isDraft ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
+  ];
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
         className="page-hero--compact"
         beforeTitle={

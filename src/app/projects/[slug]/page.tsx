@@ -9,6 +9,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
 import { getCaseStudyProjects, getProjectBySlug } from '@/content/projects';
+import { breadcrumbStructuredData, serializeJsonLd, techArticleStructuredData } from '@/lib/site';
 
 type ProjectDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -44,9 +45,14 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   if (!project?.caseStudy) notFound();
 
   const study = project.caseStudy;
+  const structuredData = [
+    techArticleStructuredData({ slug: project.slug, title: project.title, description: study.introduction, tags: project.tags }),
+    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: project.title, path: '/projects/' + project.slug }]),
+  ];
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
         className="page-hero--compact"
         beforeTitle={
