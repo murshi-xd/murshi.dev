@@ -47,7 +47,7 @@ export default function CookiesPage() {
               Murshi.dev is configured to use Google Analytics 4 through Google Tag Manager to
               understand broad website usage, such as pages visited, how visitors arrive at the
               site, and general browser or device information. The purpose is to understand which
-              content is useful and improve the site's content and usability. The measurement
+              content is useful and improve the site&apos;s content and usability. The measurement
               property is configured inside the owner-managed Tag Manager workspace; its identifier
               is not needed on this public notice.
             </p>
@@ -70,10 +70,10 @@ export default function CookiesPage() {
               email addresses or free-text form content through URLs or analytics event parameters.
             </p>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              Google's processing is also subject to its service terms and privacy information.
+              Google&apos;s processing is also subject to its service terms and privacy information.
               The analytics data-retention period, data-sharing settings and applicable contractual
               terms must be reviewed and configured by the site owner in the Google Analytics
-              account. The website does not claim to control Google's independent processing.
+              account. The website does not claim to control Google&apos;s independent processing.
             </p>
           </Card>
 
@@ -90,7 +90,7 @@ export default function CookiesPage() {
               <a className="ml-1 text-blue-300 hover:text-white" href="mailto:muhammedmurshidpp0@gmail.com">muhammedmurshidpp0@gmail.com</a>.
             </p>
             <p className="mt-4 text-xs leading-6 text-slate-500">
-              This page explains the site's optional analytics technology. It is not a complete
+              This page explains the site&apos;s optional analytics technology. It is not a complete
               privacy notice for every form of personal-data processing on the website. This notice
               should be reviewed against the actual deployed Tag Manager configuration before
               analytics is enabled for public visitors.
