@@ -123,6 +123,12 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         text: 'An LLM application is not just a prompt sent to a model. It is a software system that prepares context, controls access to data and tools, handles model responses, and remains responsible for what happens next.',
       },
       {
+        type: 'diagram',
+        title: 'One request, several trust boundaries',
+        description: 'The request is authenticated and authorised before the application assembles context. The model may request a tool, but the application validates and authorises that action before execution. The final response is validated before it returns to the client.',
+        source: 'flowchart LR\\n  A[Client] --> B[Backend API]\\n  B --> C[Identity and permissions]\\n  C --> D[Application orchestrator]\\n  D --> E[Context and retrieval]\\n  E --> F[LLM provider]\\n  F --> G[Output validation]\\n  G --> H[Client response]\\n  F -. tool request .-> I[Tool adapter]\\n  I --> D\\n  G -. invalid output .-> J[Safe fallback]',
+      },
+      {
         type: 'heading',
         level: 'h2',
         text: 'What makes an LLM application?',
@@ -433,6 +439,22 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         "language": "json",
         "label": "A small JSON Schema",
         "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": { \"type\": \"string\" },\n    \"date\": { \"type\": \"string\" },\n    \"participants\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    }\n  },\n  \"required\": [\"name\", \"date\", \"participants\"],\n  \"additionalProperties\": false\n}"
+      },
+      {
+        "type": "chart",
+        "chartType": "bar",
+        "title": "Illustrative schema-validation outcomes",
+        "description": "Four small teaching examples: a valid event is accepted, while three malformed inputs are rejected. These values illustrate the validation contract; they are not benchmark measurements.",
+        "xKey": "input",
+        "xLabel": "Example input",
+        "yLabel": "1 = accepted · 0 = rejected",
+        "series": [{ "dataKey": "accepted", "label": "Schema accepted" }],
+        "data": [
+          { "input": "Valid event", "accepted": 1 },
+          { "input": "Missing date", "accepted": 0 },
+          { "input": "Wrong field type", "accepted": 0 },
+          { "input": "Unexpected field", "accepted": 0 }
+        ]
       },
       {
         "type": "paragraph",
