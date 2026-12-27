@@ -8,20 +8,23 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
-import { getCaseStudyProjects, getProjectBySlug } from '@/content/projects';
+import { loadPublicCaseStudyProjects, loadPublicProjectBySlug } from '@/content/cms-readers';
 import { breadcrumbStructuredData, serializeJsonLd, techArticleStructuredData } from '@/lib/site';
 
 type ProjectDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getCaseStudyProjects().map((project) => ({ slug: project.slug }));
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicCaseStudyProjects()).map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: ProjectDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
+  const project = await loadPublicProjectBySlug(slug);
 
   if (!project?.caseStudy) {
     return createPageMetadata({
