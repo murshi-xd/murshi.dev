@@ -206,6 +206,52 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
 
   blocks = insertAfter(
     blocks,
+    (block) => block.type === 'code' && block.label === 'A small JSON Schema',
+    [{
+      type: 'code',
+      language: 'typescript',
+      label: 'Request structured output with the OpenAI Responses API',
+      code: [
+        "import OpenAI from 'openai';",
+        "import { zodTextFormat } from 'openai/helpers/zod';",
+        "import { z } from 'zod';",
+        '',
+        'const ModelEvent = z.strictObject({',
+        '  name: z.string(),',
+        '  date: z.string(),',
+        '  participants: z.array(z.string()),',
+        '});',
+        '',
+        'const client = new OpenAI();',
+        'const response = await client.responses.parse({',
+        "  model: process.env.OPENAI_MODEL!,",
+        '  input: [',
+        '    { role: "system", content: "Extract the meeting details. Do not invent missing values." },',
+        '    { role: "user", content: meetingNotes },',
+        '  ],',
+        '  text: { format: zodTextFormat(ModelEvent, "meeting_event") },',
+        '});',
+        '',
+        'if (response.status !== "completed") {',
+        '  throw new Error("The model response was not completed.");',
+        '}',
+        'const message = response.output.find((item) => item.type === "message");',
+        'const refusal = message?.content.find((item) => item.type === "refusal");',
+        'if (refusal?.type === "refusal") {',
+        '  return { kind: "refusal", reason: refusal.refusal };',
+        '}',
+        'const parsed = response.output_parsed;',
+        'if (!parsed) throw new Error("No parsed event was returned.");',
+        '',
+        '// Apply calendar, permission and duplicate checks before saving.',
+        'const dateCheck = z.iso.date().safeParse(parsed.date);',
+        'if (!dateCheck.success) throw new Error("Invalid calendar date.");',
+      ].join('\\n'),
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
     (block) => block.type === 'diagram' && block.title === 'Three layers between model output and a business operation',
     [{
       type: 'worked_example',
@@ -232,6 +278,36 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
         },
       ],
       takeaway: 'JSON parsing, schema validation and business validation answer different questions. Passing one layer never implies that the next layer will pass.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'code' && block.label === 'Strictly validate the event shape and calendar date',
+    [{
+      type: 'worked_example',
+      title: 'A schema-valid value can still violate policy',
+      scenario: 'Assume the model returns a complete event with a correctly formatted date. The date is three months in the past, and the caller is not allowed to create events for this team.',
+      steps: [
+        {
+          title: 'The response is complete',
+          explanation: 'The provider reports a completed response and no refusal. The application can now inspect the parsed object rather than treating a partial response as a record.',
+        },
+        {
+          title: 'The object passes structural validation',
+          explanation: 'The title, date and participants have the required types, and the strict object contains no unexpected properties.',
+          evidence: '{"name":"Planning meeting","date":"2026-03-10","participants":["Alex"]}',
+        },
+        {
+          title: 'Business validation rejects the request',
+          explanation: 'The date is outside the booking window and the caller lacks permission for the selected team. These checks use trusted policy and identity data, not model output.',
+        },
+        {
+          title: 'No side effect is performed',
+          explanation: 'The service returns a controlled explanation or asks the user to choose an allowed date and team. It does not create the meeting.',
+        },
+      ],
+      takeaway: 'Structured output makes data easier to consume; it does not make the data true, current, permitted or safe to execute.',
     }],
   );
 
