@@ -38,7 +38,7 @@ export default async function LearnPage() {
   ]);
   const publishedCourses = courses.filter((course) => course.status === 'published');
   const inDevelopmentCourses = courses.filter((course) => course.status === 'in-development');
-  const draftLessons = courses.flatMap((course) => course.modules).flatMap((module) => module.lessons).filter((lesson) => lesson.status === 'draft');
+  const comingSoonLessons = courses.flatMap((course) => course.modules).flatMap((module) => module.lessons).filter((lesson) => lesson.status !== 'published');
 
   return (
     <PageLayout>
@@ -54,15 +54,15 @@ export default async function LearnPage() {
           </div>
           <div className="learn-overview-item">
             <strong>{publishedCourses.length}</strong>
-            <span>Published courses</span>
+            <span>Available courses</span>
           </div>
           <div className="learn-overview-item">
             <strong>{inDevelopmentCourses.length}</strong>
             <span>Courses in development</span>
           </div>
           <div className="learn-overview-item">
-            <strong>{draftLessons.length}</strong>
-            <span>Draft lesson previews</span>
+            <strong>{comingSoonLessons.length}</strong>
+            <span>Coming soon lessons</span>
           </div>
         </div>
       </PageHero>
@@ -121,7 +121,7 @@ export default async function LearnPage() {
                         <p className="path-detail-label">Learning material</p>
                         <span className={publishedRelatedCourses.length > 0 ? 'path-status path-status--published' : 'path-status'}>
                           {publishedRelatedCourses.length > 0
-                            ? 'Published'
+                            ? 'Available'
                             : developmentRelatedCourses.length > 0
                               ? 'In development'
                               : 'Outline available'}
@@ -140,7 +140,7 @@ export default async function LearnPage() {
                                 <div>
                                   <h3>{course.title}</h3>
                                   <p>
-                                    {course.modules.length} modules · {publishedCount} published lessons · {draftCount} draft previews
+                                    {course.modules.length} modules · {publishedCount} available lessons · {draftCount} coming soon
                                   </p>
                                 </div>
                                 <Link href={'/courses/' + course.slug} aria-label={'View ' + course.title + ' outline'}>
