@@ -7,20 +7,23 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
-import { getCourseBySlug, getCourses } from '@/content/courses';
+import { loadPublicCourseBySlug, loadPublicCourses } from '@/content/cms-readers';
 import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type CoursePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getCourses().map((course) => ({ slug: course.slug }));
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicCourses()).map((course) => ({ slug: course.slug }));
 }
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await loadPublicCourseBySlug(slug);
 
   if (!course) {
     return createPageMetadata({
@@ -133,7 +136,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                               <CircleDashed size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
                             )}
                             <div className="min-w-0">
-                              {lesson.status === 'planned' ? (
+                              {lesson.status !== 'published' ? (
                                 <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
                               ) : (
                                 <Link
