@@ -126,7 +126,7 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         type: 'diagram',
         title: 'One request, several trust boundaries',
         description: 'The request is authenticated and authorised before the application assembles context. The model may request a tool, but the application validates and authorises that action before execution. The final response is validated before it returns to the client.',
-        source: 'flowchart LR\\n  A[Client] --> B[Backend API]\\n  B --> C[Identity and permissions]\\n  C --> D[Application orchestrator]\\n  D --> E[Context and retrieval]\\n  E --> F[LLM provider]\\n  F --> G[Output validation]\\n  G --> H[Client response]\\n  F -. tool request .-> I[Tool adapter]\\n  I --> D\\n  G -. invalid output .-> J[Safe fallback]',
+        source: 'flowchart LR\n  A[Client] --> B[Backend API]\n  B --> C[Identity and permissions]\n  C --> D[Application orchestrator]\n  D --> E[Context and retrieval]\n  E --> F[LLM provider]\n  F --> G[Output validation]\n  G --> H[Client response]\n  F -. tool request .-> I[Tool adapter]\n  I --> D\n  G -. invalid output .-> J[Safe fallback]',
       },
       {
         type: 'heading',
