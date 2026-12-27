@@ -15,9 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { Reveal } from '@/components/shared/Reveal';
-import { learningPaths } from '@/content/learning-paths';
-import { getCourses } from '@/content/courses';
-import { getLessons } from '@/content/lessons';
+import { loadPublicLearningPaths, loadPublicCourses, loadPublicLessons } from '@/content/cms-readers';
 
 export const metadata = createPageMetadata({
   title: 'Learn',
@@ -32,12 +30,15 @@ const pathIcons = {
   cloud: Cloud,
 };
 
-export default function LearnPage() {
-  const courses = getCourses();
-  const lessons = getLessons();
+export default async function LearnPage() {
+  const [learningPaths, courses, lessons] = await Promise.all([
+    loadPublicLearningPaths(),
+    loadPublicCourses(),
+    loadPublicLessons(),
+  ]);
   const publishedCourses = courses.filter((course) => course.status === 'published');
   const inDevelopmentCourses = courses.filter((course) => course.status === 'in-development');
-  const draftLessons = lessons.filter((lesson) => lesson.status === 'draft');
+  const draftLessons = courses.flatMap((course) => course.modules).flatMap((module) => module.lessons).filter((lesson) => lesson.status === 'draft');
 
   return (
     <PageLayout>
