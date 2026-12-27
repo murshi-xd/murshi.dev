@@ -35,8 +35,8 @@ describe('SEO and public content contracts', () => {
     }
   });
 
-  it('excludes article, course and lesson drafts from the sitemap', () => {
-    const urls = new Set(sitemap().map((entry) => entry.url));
+  it('excludes article, course and lesson drafts from the sitemap', async () => {
+    const urls = new Set((await sitemap()).map((entry) => entry.url));
     for (const article of getArticlesForReview()) {
       expect(urls.has('https://murshi.dev/blog/' + article.slug)).toBe(false);
     }
@@ -46,8 +46,8 @@ describe('SEO and public content contracts', () => {
     expect(urls.has('https://murshi.dev/courses/ai-engineering-foundations')).toBe(false);
   });
 
-  it('does not assign modification dates to unchanged static routes', () => {
-    const entries = sitemap();
+  it('does not assign modification dates to unchanged static routes', async () => {
+    const entries = await sitemap();
     const home = entries.find((entry) => entry.url === 'https://murshi.dev/');
     expect(home?.lastModified).toBeUndefined();
   });
