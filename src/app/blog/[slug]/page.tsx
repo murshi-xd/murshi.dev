@@ -7,18 +7,22 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
-import { getArticleBySlug, getArticlesForReview, type ArticleBlock } from '@/content/articles';
+import { loadPublicArticleBySlug, loadPublicArticles } from '@/content/cms-readers';
+import type { ArticleBlock } from '@/content/articles';
 import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd } from '@/lib/site';
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return getArticlesForReview().map((article) => ({ slug: article.slug }));
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicArticles()).map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await loadPublicArticleBySlug(slug);
   if (!article) {
     return { ...createPageMetadata({ title: 'Article not found', description: 'The requested engineering article could not be found.', path: '/blog' }), robots: { index: false, follow: false } };
   }
@@ -68,7 +72,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero className="page-hero--compact" beforeTitle={<Link href="/blog" className="page-hero-backlink"><ArrowLeft size={14} aria-hidden="true" /> All articles</Link>} eyebrow={article.category} title={article.title} description={article.description}>
         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-          <span className="font-semibold text-amber-200">Draft for editorial review</span>
+          <span className="font-semibold text-blue-300">{article.status === 'published' ? 'Published article' : 'Draft for editorial review'}</span>
           <span>Proposed author: Muhammed Murshid</span>
           <span className="inline-flex items-center gap-1"><Clock3 size={13} aria-hidden="true" /> {Math.max(1, Math.ceil(words / 220))} min read</span>
         </div>
