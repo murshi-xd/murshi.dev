@@ -41,16 +41,17 @@ Owner actions:
 3. Inspect the homepage, /learn, /blog, /projects and published article URLs.
 4. Review indexing, selected canonical URLs and crawl anomalies.
 5. Verify murshi.dev in Bing Webmaster Tools and submit the sitemap.
-6. Add GA4 only after selecting and implementing a compliant cookie-consent approach and supplying the measurement ID.
+6. Activate GA4 only after the Tag Manager container, tag configuration and consent behaviour have been reviewed and verified.
 7. Record a branded and non-branded query baseline before judging progress.
 
-Search Console, Bing Webmaster Tools and analytics require owner account access and verification. No account credentials or analytics IDs are stored in this repository.
+Search Console, Bing Webmaster Tools and analytics require owner account access and verification. The GTM browser identifier is public runtime configuration, not a credential. No GA4 Measurement ID, account credentials, API secrets or private tokens are stored in the application or repository documentation.
 
 ## Release checklist
 
 Typecheck, lint, unit tests and production build pass. SEO/content regression tests pass. Lighthouse CI is reviewed. Preview routes and metadata are checked. Draft routes remain noindex. The sitemap contains published content only. Manual mobile, keyboard and screen-reader checks are recorded. The owner approves merge to main before production release.
 
+## Analytics consent and release gate
 
-## Analytics consent
+Google Tag Manager is not requested until a visitor accepts optional analytics. Consent defaults to denied. The preference is stored locally and can be changed from the footer. Advertising consent remains denied by default. A container already loaded on the current page cannot be reliably unloaded when consent is withdrawn; the application updates the consent signal to denied and suppresses its own subsequent manual page views. This depends on every published tag respecting the consent configuration.
 
-Google Tag Manager is not loaded until the visitor accepts optional analytics. Analytics consent defaults to denied on every page load. The consent choice is stored locally in the visitor's browser and can be changed from the footer's Cookie settings control. Advertising consent remains denied. The remote GTM container must contain only reviewed tags with appropriate consent checks.
+Do not activate analytics for public visitors until the owner has reviewed the remote GTM workspace, tested the actual published tags and updated the cookie notice to match their behaviour. Consent implementation is not a legal compliance certification.
