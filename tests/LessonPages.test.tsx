@@ -244,7 +244,7 @@ describe('course lessons', () => {
       });
 
       expect(metadata.robots).toEqual({ index: false, follow: false });
-      expect(sitemap().map((entry) => entry.url)).not.toContain(
+      expect((await sitemap()).map((entry) => entry.url)).not.toContain(
         `https://murshi.dev/courses/${courseSlug}/lessons/${lessonSlug}`,
       );
     }
