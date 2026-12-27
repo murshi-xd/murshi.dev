@@ -21,8 +21,8 @@ export const additionalCourses: Course[] = [
         title: 'Reliable LLM workflows',
         summary: 'Design a safe request path and define how the system behaves when model or tool execution fails.',
         lessons: [
-          { slug: 'designing-reliable-llm-request-pipelines', title: 'Designing reliable LLM request pipelines', summary: 'Separate trusted application responsibilities from model behaviour and structure the request path.', status: 'published' },
-          { slug: 'evaluating-and-operating-llm-workflows', title: 'Evaluating and operating LLM workflows', summary: 'Build evaluation cases, instrument the workflow and define release gates for quality and safety.', status: 'published' }
+          { slug: 'designing-reliable-llm-request-pipelines', title: 'Designing reliable LLM request pipelines', summary: 'Separate trusted application responsibilities from model behaviour and structure the request path.', status: 'draft' },
+          { slug: 'evaluating-and-operating-llm-workflows', title: 'Evaluating and operating LLM workflows', summary: 'Build evaluation cases, instrument the workflow and define release gates for quality and safety.', status: 'draft' }
         ]
       }
     ]

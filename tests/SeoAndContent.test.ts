@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
-import { getPublishedArticles } from '@/content/articles';
+import { getArticlesForReview, getPublishedArticles } from '@/content/articles';
 import { getCourses } from '@/content/courses';
 import { getLessons } from '@/content/lessons';
 import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd } from '@/lib/site';
 
 describe('SEO and public content contracts', () => {
-  it('publishes complete articles with an author, references and update dates', () => {
-    const published = getPublishedArticles();
-    expect(published.length).toBeGreaterThanOrEqual(3);
-    for (const article of published) {
+  it('keeps article drafts complete and excluded from publication until review', () => {
+    const drafts = getArticlesForReview();
+    expect(drafts.length).toBeGreaterThanOrEqual(3);
+    expect(drafts.every((article) => article.status === 'draft')).toBe(true);
+    expect(getPublishedArticles()).toHaveLength(0);
+    for (const article of drafts) {
       expect(article.title.length).toBeGreaterThan(10);
       expect(article.description.length).toBeGreaterThan(40);
       expect(article.answer.length).toBeGreaterThan(40);
@@ -20,41 +22,38 @@ describe('SEO and public content contracts', () => {
     }
   });
 
-  it('only publishes courses whose lessons are all published', () => {
-    const publishedCourses = getCourses().filter((course) => course.status === 'published');
-    expect(publishedCourses.length).toBeGreaterThan(0);
-    for (const course of publishedCourses) {
-      const courseLessons = getLessons().filter((lesson) => lesson.courseSlug === course.slug);
-      expect(courseLessons.length).toBeGreaterThan(0);
-      expect(courseLessons.every((lesson) => lesson.status === 'published')).toBe(true);
+  it('keeps the new course in development until all lesson content is approved', () => {
+    const course = getCourses().find((item) => item.slug === 'production-ready-llm-systems');
+    expect(course?.status).toBe('in-development');
+    const courseLessons = getLessons().filter((lesson) => lesson.courseSlug === 'production-ready-llm-systems');
+    expect(courseLessons).toHaveLength(2);
+    expect(courseLessons.every((lesson) => lesson.status === 'draft')).toBe(true);
+    for (const publishedCourse of getCourses().filter((item) => item.status === 'published')) {
+      const lessons = getLessons().filter((lesson) => lesson.courseSlug === publishedCourse.slug);
+      expect(lessons.length).toBeGreaterThan(0);
+      expect(lessons.every((lesson) => lesson.status === 'published')).toBe(true);
     }
   });
 
-  it('includes published content and excludes draft courses in the sitemap', () => {
+  it('excludes article, course and lesson drafts from the sitemap', () => {
     const urls = new Set(sitemap().map((entry) => entry.url));
-    for (const article of getPublishedArticles()) {
-      expect(urls.has('https://murshi.dev/blog/' + article.slug)).toBe(true);
+    for (const article of getArticlesForReview()) {
+      expect(urls.has('https://murshi.dev/blog/' + article.slug)).toBe(false);
     }
-    for (const course of getCourses().filter((item) => item.status === 'published')) {
-      expect(urls.has('https://murshi.dev/courses/' + course.slug)).toBe(true);
-    }
-    for (const lesson of getLessons().filter((item) => item.status === 'published')) {
-      expect(urls.has('https://murshi.dev/courses/' + lesson.courseSlug + '/lessons/' + lesson.slug)).toBe(true);
-    }
+    expect(urls.has('https://murshi.dev/courses/production-ready-llm-systems')).toBe(false);
+    expect(urls.has('https://murshi.dev/courses/production-ready-llm-systems/lessons/designing-reliable-llm-request-pipelines')).toBe(false);
     expect(urls.has('https://murshi.dev/author/muhammed-murshid')).toBe(true);
     expect(urls.has('https://murshi.dev/courses/ai-engineering-foundations')).toBe(false);
   });
 
-  it('uses explicit content dates instead of a changing timestamp for unchanged routes', () => {
+  it('does not assign modification dates to unchanged static routes', () => {
     const entries = sitemap();
-    const article = entries.find((entry) => entry.url.endsWith('/blog/reliable-llm-application-architecture'));
     const home = entries.find((entry) => entry.url === 'https://murshi.dev/');
-    expect(article?.lastModified).toEqual(new Date('2026-12-27T00:00:00.000Z'));
     expect(home?.lastModified).toBeUndefined();
   });
 
   it('builds attributable article and breadcrumb structured data', () => {
-    const article = getPublishedArticles()[0];
+    const article = getArticlesForReview()[0];
     const schema = articleStructuredData(article);
     expect(schema['@type']).toBe('BlogPosting');
     expect(schema.author).toEqual({ '@id': 'https://murshi.dev/#person' });
