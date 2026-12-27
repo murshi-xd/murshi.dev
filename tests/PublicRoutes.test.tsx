@@ -150,6 +150,9 @@ describe('public information pages', () => {
     expect(urls).not.toContain('https://murshi.dev/notes');
     expect(urls).not.toContain('https://murshi.dev/about');
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations');
+    expect(urls).toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/llm-application-landscape');
+    expect(urls).toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/context-and-structured-outputs');
+    expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/embeddings-and-semantic-search');
 
     expect(robots()).toEqual({
       rules: { userAgent: '*', allow: '/' },
