@@ -15,7 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { Reveal } from '@/components/shared/Reveal';
-import { loadPublicLearningPaths, loadPublicCourses, loadPublicLessons } from '@/content/cms-readers';
+import { loadPublicLearningPaths, loadPublicCourses } from '@/content/cms-readers';
 
 export const metadata = createPageMetadata({
   title: 'Learn',
@@ -31,12 +31,11 @@ const pathIcons = {
 };
 
 export default async function LearnPage() {
-  const [learningPaths, courses, lessons] = await Promise.all([
+  const [learningPaths, courses] = await Promise.all([
     loadPublicLearningPaths(),
     loadPublicCourses(),
-    loadPublicLessons(),
   ]);
-  const publishedCourses = courses.filter((course) => course.status === 'published');
+  const availableCourses = courses.filter((course) => course.status === 'published');
   const inDevelopmentCourses = courses.filter((course) => course.status === 'in-development');
   const comingSoonLessons = courses.flatMap((course) => course.modules).flatMap((module) => module.lessons).filter((lesson) => lesson.status !== 'published');
 
@@ -53,7 +52,7 @@ export default async function LearnPage() {
             <span>Learning paths</span>
           </div>
           <div className="learn-overview-item">
-            <strong>{publishedCourses.length}</strong>
+            <strong>{availableCourses.length}</strong>
             <span>Available courses</span>
           </div>
           <div className="learn-overview-item">
@@ -78,8 +77,8 @@ export default async function LearnPage() {
             {learningPaths.map((path, index) => {
               const Icon = pathIcons[path.icon];
               const relatedCourses = courses.filter((course) => path.courseSlugs.includes(course.slug));
-              const publishedRelatedCourses = relatedCourses.filter((course) => course.status === 'published');
-              const developmentRelatedCourses = relatedCourses.filter((course) => course.status === 'in-development');
+              const availableRelatedCourses = relatedCourses.filter((course) => course.status === 'published');
+              const inDevelopmentRelatedCourses = relatedCourses.filter((course) => course.status === 'in-development');
 
               return (
                 <Reveal key={path.slug} delay={index * 65}>
@@ -119,10 +118,10 @@ export default async function LearnPage() {
                     <div className="path-material">
                       <div className="path-material-heading">
                         <p className="path-detail-label">Learning material</p>
-                        <span className={publishedRelatedCourses.length > 0 ? 'path-status path-status--published' : 'path-status'}>
-                          {publishedRelatedCourses.length > 0
+                        <span className={availableRelatedCourses.length > 0 ? 'path-status path-status--published' : 'path-status'}>
+                          {availableRelatedCourses.length > 0
                             ? 'Available'
-                            : developmentRelatedCourses.length > 0
+                            : inDevelopmentRelatedCourses.length > 0
                               ? 'In development'
                               : 'Outline available'}
                         </span>
@@ -132,15 +131,15 @@ export default async function LearnPage() {
                         <div className="path-course-list">
                           {relatedCourses.map((course) => {
                             const courseLessons = course.modules.flatMap((module) => module.lessons);
-                            const draftCount = courseLessons.filter((lesson) => lesson.status === 'draft').length;
-                            const publishedCount = courseLessons.filter((lesson) => lesson.status === 'published').length;
+                            const comingSoonCount = courseLessons.filter((lesson) => lesson.status !== 'published').length;
+                            const availableCount = courseLessons.length - comingSoonCount;
 
                             return (
                               <div key={course.slug} className="path-course">
                                 <div>
                                   <h3>{course.title}</h3>
                                   <p>
-                                    {course.modules.length} modules · {publishedCount} available lessons · {draftCount} coming soon
+                                    {course.modules.length} modules · {availableCount} available lessons · {comingSoonCount} coming soon
                                   </p>
                                 </div>
                                 <Link href={'/courses/' + course.slug} aria-label={'View ' + course.title + ' outline'}>
