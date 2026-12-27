@@ -23,12 +23,13 @@ const editorialThemes = [
 
 export default async function BlogPage() {
   const articles = await loadPublicArticles();
+  const hasDrafts = articles.some((article) => article.status !== 'published');
   return (
     <PageLayout>
-      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Practical articles by Muhammed Murshid on applied AI, software architecture, engineering workflows and production systems." />
+      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description={hasDrafts ? "Three technical article drafts prepared for editorial review. They will remain out of search indexing until reviewed and approved for publication." : "Practical articles by Muhammed Murshid on applied AI, software architecture, engineering workflows and production systems."} />
       <section className="portfolio-section">
         <Container>
-          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Published engineering notes, with sources and practical examples." />
+          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description={hasDrafts ? "Technical article drafts prepared for editorial review. They are kept out of search indexing until reviewed and approved for publication." : "Published engineering notes, with sources and practical examples."} />
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {articles.length > 0 ? articles.map((article) => <Card key={article.slug} className="flex h-full flex-col border-white/10 p-6">
               <p className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${article.status === 'published' ? 'text-blue-300' : 'text-amber-200'}`}>{article.status === 'published' ? article.category : `Draft for review · ${article.category}`}</p>
