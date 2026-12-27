@@ -5,8 +5,6 @@ import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import { LessonDiagram } from '@/components/learning/LessonDiagram';
 import { LessonChart } from '@/components/learning/LessonChart';
-import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
-import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
 import { LessonPractice } from '@/components/learning/LessonPractice';
 import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
 import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
