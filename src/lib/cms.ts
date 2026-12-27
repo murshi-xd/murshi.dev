@@ -64,7 +64,6 @@ export async function getPublicCmsEntries(
   const response = await fetch(endpoint, {
     headers: {
       apikey: publishableKey,
-      Authorization: `Bearer ${publishableKey}`,
       Accept: 'application/json',
     },
     next: {
