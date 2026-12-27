@@ -20,16 +20,18 @@ export function LessonPractice({ block }: { block: PracticeBlock }) {
         <strong>Your task</strong>
         <p>{block.task}</p>
       </div>
-      <label className="lesson-practice-answer">
-        <span>Work through your answer</span>
+      <div className="lesson-practice-answer">
+        <label htmlFor={`practice-response-${id}`}>Work through your answer</label>
         <textarea
+          id={`practice-response-${id}`}
+          aria-describedby={`practice-note-${id}`}
           value={response}
           onChange={(event) => setResponse(event.target.value)}
           rows={6}
           placeholder="Describe your design, code, decisions or reasoning…"
         />
-        <small>Your response stays in this page session. It is not submitted or saved.</small>
-      </label>
+        <small id={`practice-note-${id}`}>Your response stays in this page session. It is not submitted or saved.</small>
+      </div>
       <div className="lesson-practice-details">
         <details>
           <summary>Reveal a hint ({block.hints.length})</summary>
