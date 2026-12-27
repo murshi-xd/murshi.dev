@@ -8,17 +8,15 @@ afterEach(cleanup);
 describe('HomePage', () => {
   it('publishes an accurate site-wide Person and WebSite structured data graph', () => {
     const graph = siteStructuredData['@graph'];
-    const person = graph.find((item) => item['@type'] === 'Person');
-    const website = graph.find((item) => item['@type'] === 'WebSite');
 
-    expect(person).toEqual(personStructuredData);
-    expect(person?.name).toBe('Muhammed Murshid');
-    expect(person?.jobTitle).toBe('Software Engineer');
-    expect(person?.url).toBe('https://murshi.dev');
-    expect(person?.sameAs).toContain('https://github.com/murshi-xd');
-    expect(person?.sameAs).toContain('https://linkedin.com/in/murshidpp');
-    expect(person?.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
-    expect(website?.publisher).toEqual({ '@id': 'https://murshi.dev/#person' });
+    expect(graph[0]).toEqual(personStructuredData);
+    expect(personStructuredData.name).toBe('Muhammed Murshid');
+    expect(personStructuredData.jobTitle).toBe('Software Engineer');
+    expect(personStructuredData.url).toBe('https://murshi.dev');
+    expect(personStructuredData.sameAs).toContain('https://github.com/murshi-xd');
+    expect(personStructuredData.sameAs).toContain('https://linkedin.com/in/murshidpp');
+    expect(personStructuredData.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+    expect(JSON.stringify(graph[1])).toContain('"publisher":{"@id":"https://murshi.dev/#person"}');
   });
 
   it('introduces Muhammed and his engineering work before the learning platform', () => {

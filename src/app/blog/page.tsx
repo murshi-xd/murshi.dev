@@ -25,7 +25,7 @@ export default function BlogPage() {
   const articles = getArticlesForReview();
   return (
     <PageLayout>
-      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Practical engineering explanations, architecture breakdowns and lessons from implementation. Each article aims to explain the problem, show the reasoning and link to primary references." />
+      <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Three technical article drafts prepared for editorial review. They will remain out of search indexing until reviewed and approved for publication." />
       <section className="portfolio-section">
         <Container>
           <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Technical article drafts prepared for editorial review. They are kept out of search indexing until reviewed and approved for publication." />
