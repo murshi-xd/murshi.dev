@@ -34,7 +34,7 @@ describe('HomePage', () => {
   });
 
   it('combines the platform explanation and four learning paths in one section', async () => {
-    render(<HomePage />);
+    render(await HomePage());
 
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Build understanding. Then build systems.' })).not.toBeInTheDocument();
@@ -53,7 +53,7 @@ describe('HomePage', () => {
   });
 
   it('keeps the primary navigation focused on the intended destinations', async () => {
-    render(<HomePage />);
+    render(await HomePage());
 
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
     expect(navigation.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
@@ -68,7 +68,7 @@ describe('HomePage', () => {
   });
 
   it('links to the projects and learning sections from the hero', async () => {
-    render(<HomePage />);
+    render(await HomePage());
 
     expect(screen.getByRole('link', { name: 'Explore my work' })).toHaveAttribute('href', '/projects');
     expect(screen.getAllByRole('link', { name: 'Read case study' }).length).toBeGreaterThan(0);
