@@ -5,7 +5,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
-import { profile } from '@/content/profile';
+import { loadPublicProfile } from '@/content/cms-readers';
 import { personStructuredData, serializeJsonLd } from '@/lib/site';
 
 export const metadata: Metadata = createPageMetadata({
@@ -14,7 +14,9 @@ export const metadata: Metadata = createPageMetadata({
   path: '/author/muhammed-murshid',
 });
 
-export default function AuthorPage() {
+export default async function AuthorPage() {
+  const profile = await loadPublicProfile();
+
   return (
     <PageLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', ...personStructuredData, mainEntityOfPage: 'https://murshi.dev/author/muhammed-murshid' }) }} />
