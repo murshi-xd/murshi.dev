@@ -257,39 +257,22 @@ describe('course lessons', () => {
 
     render(page);
 
-    expect(screen.getByRole('link', { name: 'The LLM application landscape' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/${firstLessonSlug}`,
-    );
-    expect(screen.getByRole('link', { name: 'Context and structured outputs' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
-    );
-    expect(screen.getByRole('link', { name: 'Embeddings and semantic search' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
-    );
-    expect(screen.getByRole('link', { name: 'Retrieval-augmented generation' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
-    );
-    expect(screen.getByRole('link', { name: 'Tool contracts and validation' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/tool-contracts`,
-    );
-    expect(screen.getByRole('link', { name: 'Agent orchestration and state' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/agent-orchestration`,
-    );
-    expect(screen.getByRole('link', { name: 'Evaluating LLM systems' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/evaluating-llm-systems`,
-    );
-    expect(screen.getByRole('link', { name: 'Safety, privacy and observability' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/safety-privacy-and-observability`,
-    );
-    expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
+    const draftLessonTitles = [
+      'The LLM application landscape',
+      'Context and structured outputs',
+      'Embeddings and semantic search',
+      'Retrieval-augmented generation',
+      'Tool contracts and validation',
+      'Agent orchestration and state',
+      'Evaluating LLM systems',
+      'Safety, privacy and observability',
+    ];
+
+    for (const title of draftLessonTitles) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: title })).not.toBeInTheDocument();
+    }
+    expect(screen.getByText(/Draft lesson outlines are available for review/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
   });
 });
