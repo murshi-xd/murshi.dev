@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
       description: lesson.summary,
       path: `/courses/${course.slug}/lessons/${lesson.slug}`,
     }),
-    robots: lesson.status === 'draft'
+    robots: lesson.status !== 'published'
       ? { index: false, follow: false }
       : { index: true, follow: true },
   };
@@ -109,13 +109,13 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   if (!course || !lesson) notFound();
 
-  const isDraft = lesson.status === 'draft';
+  const isAvailable = lesson.status === 'published';
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = courseLessons[lessonIndex + 1];
   const structuredData = [
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),
-    ...(!isDraft ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
+    ...(isAvailable ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
   ];
 
   return (
@@ -130,8 +130,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         }
         eyebrow={
           <>
-            <span className={isDraft ? 'page-status page-status--draft' : 'page-status page-status--published'}>
-              <BookOpen size={12} aria-hidden="true" /> {isDraft ? 'Draft lesson' : 'Published lesson'}
+            <span className={isAvailable ? 'page-status page-status--published' : 'page-status page-status--draft'}>
+              <BookOpen size={12} aria-hidden="true" /> {isAvailable ? 'Available' : 'Coming soon'}
             </span>
             <span className="page-hero-reading-time">
               <Clock3 size={14} aria-hidden="true" /> {lesson.durationMinutes} min read
@@ -141,9 +141,9 @@ export default async function LessonPage({ params }: LessonPageProps) {
         title={lesson.title}
         description={lesson.summary}
       >
-        {isDraft ? (
+        {!isAvailable ? (
           <p className="page-hero-note">
-            This lesson is a work in progress and is not part of a published course.
+            This lesson is being prepared and will be available soon.
           </p>
         ) : null}
       </PageHero>
