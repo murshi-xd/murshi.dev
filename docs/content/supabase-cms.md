@@ -7,7 +7,7 @@
 - Region: `eu-west-2` (London)
 - Database: PostgreSQL 17
 
-The first CMS milestone creates a content data model and public-read security boundary. It does not add an admin dashboard, learner accounts, enrolment, or a write API.
+The CMS foundation creates a content data model, migrates the existing structured content, and applies a public-read security boundary. It does not add an admin dashboard, learner accounts, enrolment, or a write API.
 
 ## Tables
 
@@ -101,7 +101,7 @@ Set `published_at` when an item is first published. Update `updated_at` whenever
 
 Row Level Security is enabled on every CMS table in the exposed `public` schema.
 
-- `anon` and `authenticated` can select published `content_entries` only.
+- `anon` and `authenticated` can select published `content_entries` and in-development course outlines only. Draft lesson bodies, article drafts, review items and archived records remain private.
 - Public relationships are readable only when both linked records are published.
 - Public roles have no insert, update or delete privileges.
 - `content_revisions` has no public access.
@@ -109,9 +109,25 @@ Row Level Security is enabled on every CMS table in the exposed `public` schema.
 
 For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled.
 
+## Imported content
+
+The initial data migration imported **43 records** from the existing validated content files:
+
+| Content type | Records | Preserved state |
+| --- | ---: | --- |
+| Articles | 3 | Draft |
+| Learning paths | 4 | Published |
+| Courses | 2 | In development |
+| Lessons | 10 | Draft |
+| Projects | 7 | Published |
+| Resources | 16 | Published |
+| Author profile | 1 | Published |
+
+No draft article or lesson was published as part of the import. Public-role verification showed 28 visible rows: four learning paths, two in-development course outlines, seven projects, sixteen resources and one author profile. Article drafts and lesson bodies remained invisible.
+
 ## Application integration status
 
-The database schema and RLS policies are live. The current Next.js pages still use the validated local content modules under `src/content/`. Existing content has **not** been imported into Supabase, and the website is **not yet reading from the database**.
+The database schema, RLS policies and imported content are live. The current Next.js pages still use the validated local content modules under `src/content/`; the website is **not yet reading from the database**.
 
 The next application milestone is to add a server-side content repository that:
 
@@ -127,4 +143,4 @@ Until that work is complete, editing a row in Supabase will not change the live 
 
 ## Migrations
 
-Schema changes are versioned under `supabase/migrations/` and applied to the `murshi-dev` project. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
+Schema and content changes are versioned under `supabase/migrations/` and applied to the `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
