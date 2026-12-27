@@ -7,7 +7,7 @@
 - Region: `eu-west-2` (London)
 - Database: PostgreSQL 17
 
-The CMS foundation creates a content data model, migrates the existing structured content, and applies a public-read security boundary. It does not add an admin dashboard, learner accounts, enrolment, or a write API.
+The CMS foundation creates a content data model, imports the existing structured content, and connects the public Next.js pages through a server-side content adapter. It does not add an admin dashboard, learner accounts, enrolment, or a public write API.
 
 ## Tables
 
@@ -102,7 +102,7 @@ Set `published_at` when an item is first published. Update `updated_at` whenever
 Row Level Security is enabled on every CMS table in the exposed `public` schema.
 
 - `anon` and `authenticated` can select published `content_entries` and in-development course outlines only. Draft lesson bodies, article drafts, review items and archived records remain private.
-- Public relationships are readable only when both linked records are published.
+- Public relationships are readable only when both linked records are public: published items or in-development course outlines.
 - Public roles have no insert, update or delete privileges.
 - `content_revisions` has no public access.
 - The Supabase publishable key may be used by the application with these policies in place. Never expose a Supabase secret/service-role key in browser code.
@@ -123,23 +123,31 @@ The initial data migration imported **43 records** from the existing validated c
 | Resources | 16 | Published |
 | Author profile | 1 | Published |
 
-No draft article or lesson was published as part of the import. Public-role verification showed 28 visible rows: four learning paths, two in-development course outlines, seven projects, sixteen resources and one author profile. Article drafts and lesson bodies remained invisible.
+No draft article or lesson was published as part of the import. Public-role verification shows 30 visible rows: four learning paths, two in-development course outlines, seven projects, sixteen resources and one author profile. Article drafts and lesson bodies remained invisible.
 
 ## Application integration status
 
-The database schema, RLS policies and imported content are live. The current Next.js pages still use the validated local content modules under `src/content/`; the website is **not yet reading from the database**.
+The CMS repository adapter is connected to the Next.js App Router on the feature branch:
 
-The next application milestone is to add a server-side content repository that:
+- Home, learning, projects, case-study, author and resources pages read public content from Supabase.
+- The blog lists only published CMS articles. When no articles are published, it displays an editorial empty state.
+- Course routes display the in-development course outline. Draft lesson titles may appear as outline metadata, but the full draft lesson bodies remain private.
+- Lesson routes and sitemap entries include published lessons only, and only under published courses.
+- Article, course, project and lesson routes support dynamic slugs that are not known at build time.
+- Content responses use a 60-second revalidation window. Dashboard edits and newly published records can appear without a code deployment after the application integration is deployed.
+- Content is validated against the existing Zod schemas before rendering.
+- If both Supabase environment variables are absent, the site falls back to the local validated content modules for local development. If CMS configuration is partially present or a configured CMS request fails, the reader throws rather than silently falling back to local draft data.
 
-1. Reads published rows through the Supabase Data API using the publishable key and RLS.
-2. Validates each JSON payload with the existing Zod models.
-3. Preserves the local content as a controlled migration fallback until all records are imported and verified.
-4. Converts article, course, lesson, project, learning-path, resource and profile reads to the repository boundary.
-5. Updates route rendering and the sitemap so newly created slugs can resolve without a code deployment.
-6. Uses bounded revalidation so dashboard edits become visible without a redeployment.
-7. Adds integration tests for publication, archiving, draft invisibility, unknown slugs and sitemap inclusion.
+Set these variables for a local environment using `.env.local` or in Vercel:
 
-Until that work is complete, editing a row in Supabase will not change the live site. Database content changes will not need a deployment once the application repository integration is deployed.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project API URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public API key used with database RLS |
+
+The Supabase URL and publishable key are configured in Vercel Preview for `feat/seo-aeo-production` only. Production and `main` environment variables have not been changed. No secret/service-role key is used by the site.
+
+For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled. Public roles have no write permissions.
 
 ## Migrations
 
