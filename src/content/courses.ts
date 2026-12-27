@@ -17,7 +17,7 @@ const moduleSchema = z.object({
   lessons: z.array(lessonSchema).min(1),
 });
 
-const courseSchema = z.object({
+export const courseSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1),
   description: z.string().min(1),
