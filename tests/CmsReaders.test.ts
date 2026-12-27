@@ -56,8 +56,8 @@ describe('getPublicCmsEntries', () => {
     expect(requestUrl.searchParams.get('content_type')).toBe('eq.article');
     expect(options.headers).toMatchObject({
       apikey: 'sb_publishable_test_key',
-      Authorization: 'Bearer sb_publishable_test_key',
     });
+    expect(options.headers).not.toHaveProperty('Authorization');
     expect(options.next.revalidate).toBe(60);
   });
 
