@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
+import Image from 'next/image';
+import { LessonDiagram } from '@/components/learning/LessonDiagram';
+import { LessonChart } from '@/components/learning/LessonChart';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
@@ -86,6 +89,39 @@ function LessonBlock({ block }: { block: LessonBlock }) {
         ? <ol className="list-decimal space-y-3 pl-6 marker:text-blue-300">{items}</ol>
         : <ul className="list-disc space-y-3 pl-6 marker:text-blue-300">{items}</ul>;
     }
+    case 'image': {
+      const storageBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+      const encodedAssetPath = block.assetPath.split('/').map(encodeURIComponent).join('/');
+      const imageSrc = storageBaseUrl
+        ? `${storageBaseUrl}/storage/v1/object/public/lesson-media/${encodedAssetPath}`
+        : `/lesson-assets/${encodedAssetPath}`;
+
+      return (
+        <figure className="lesson-visual lesson-image">
+          <div className="lesson-image-frame">
+            <Image
+              src={imageSrc}
+              alt={block.alt}
+              width={block.width}
+              height={block.height}
+              sizes="(max-width: 768px) 100vw, 860px"
+              className="lesson-image-media"
+            />
+          </div>
+          {block.caption ? <figcaption className="lesson-image-caption">{block.caption}</figcaption> : null}
+          {block.description ? (
+            <details className="lesson-image-description">
+              <summary>Read image description</summary>
+              <p>{block.description}</p>
+            </details>
+          ) : null}
+        </figure>
+      );
+    }
+    case 'diagram':
+      return <LessonDiagram title={block.title} description={block.description} source={block.source} />;
+    case 'chart':
+      return <LessonChart block={block} />;
     case 'callout':
       return (
         <aside className={block.tone === 'warning'
