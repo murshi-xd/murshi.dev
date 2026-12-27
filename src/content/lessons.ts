@@ -66,6 +66,46 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     });
   }),
   z.object({
+    type: z.literal('worked_example'),
+    title: z.string().min(1).max(140),
+    scenario: z.string().min(1).max(1200),
+    steps: z.array(z.object({
+      title: z.string().min(1).max(120),
+      explanation: z.string().min(1).max(1000),
+      evidence: z.string().max(1000).optional(),
+    })).min(2).max(7),
+    takeaway: z.string().min(1).max(800),
+  }),
+  z.object({
+    type: z.literal('knowledge_check'),
+    question: z.string().min(1).max(500),
+    options: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      text: z.string().min(1).max(240),
+      correct: z.boolean(),
+      feedback: z.string().min(1).max(500),
+    })).min(2).max(5),
+    explanation: z.string().min(1).max(800),
+    hint: z.string().max(400).optional(),
+  }).superRefine((check, context) => {
+    const ids = check.options.map((option) => option.id);
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({ code: 'custom', message: 'Knowledge-check option IDs must be unique.', path: ['options'] });
+    }
+    if (check.options.filter((option) => option.correct).length !== 1) {
+      context.addIssue({ code: 'custom', message: 'A knowledge check must have exactly one correct option.', path: ['options'] });
+    }
+  }),
+  z.object({
+    type: z.literal('practice'),
+    title: z.string().min(1).max(140),
+    scenario: z.string().min(1).max(1200),
+    task: z.string().min(1).max(1200),
+    hints: z.array(z.string().min(1).max(500)).min(1).max(4),
+    successCriteria: z.array(z.string().min(1).max(300)).min(2).max(6),
+    solution: z.string().min(1).max(1600).optional(),
+  }),
+  z.object({
     type: z.literal('callout'),
     tone: z.enum(['info', 'warning']),
     title: z.string().min(1),
