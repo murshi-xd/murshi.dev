@@ -22,7 +22,7 @@ type AnalyticsConsentContextValue = {
   openSettings: () => void;
 };
 
-const AnalyticsConsentContext = createContext<AnalyticsConsentContextValue | null>(null);
+const AnalyticsConsentContext = createContext<AnalyticsConsentContextValue>({ openSettings: () => {} });
 
 function updateGoogleConsent(analyticsGranted: boolean) {
   window.gtag?.('consent', 'update', {
@@ -162,7 +162,5 @@ export function AnalyticsConsentProvider({ children }: { children: ReactNode }) 
 }
 
 export function useAnalyticsConsent() {
-  const context = useContext(AnalyticsConsentContext);
-  if (!context) throw new Error('useAnalyticsConsent must be used within AnalyticsConsentProvider');
-  return context;
+  return useContext(AnalyticsConsentContext);
 }
