@@ -82,7 +82,7 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
-    expect(screen.getByText(/Technical article drafts prepared for editorial review/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Technical article drafts prepared for editorial review/i)).toHaveLength(2);
     expect(screen.getAllByRole('link', { name: /Read article/i })).toHaveLength(3);
     expect(screen.getAllByText(/Draft for review/i).length).toBeGreaterThanOrEqual(3);
   });
