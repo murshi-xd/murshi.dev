@@ -27,7 +27,7 @@ describe('public information pages', () => {
   });
 
   it('provides accessible page landmarks, skip navigation and a native mobile menu', () => {
-    render(<HomePage />);
+    render(await HomePage());
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
@@ -44,7 +44,7 @@ describe('public information pages', () => {
   });
 
 
-  it('uses the landing page as the About destination and preserves profile content', () => {
+  it('uses the landing page as the About destination and preserves profile content', async () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -57,8 +57,8 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
   });
 
-  it('renders the unified learning page with four paths and inline course material', () => {
-    render(<LearnPage />);
+  it('renders the unified learning page with four paths and inline course material', async () => {
+    render(await LearnPage());
 
     expect(learningPaths).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -81,8 +81,8 @@ describe('public information pages', () => {
     );
   });
 
-  it('presents the blog as the home for engineering notes', () => {
-    render(<BlogPage />);
+  it('presents the blog as the home for engineering notes', async () => {
+    render(await BlogPage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Notes from designing, building and improving real systems.',
@@ -136,8 +136,8 @@ describe('public information pages', () => {
     expect(screen.getByRole('link', { name: /Go home/i })).toHaveAttribute('href', '/');
   });
 
-  it('exposes only canonical routes and published content in the sitemap', () => {
-    const urls = sitemap().map((entry) => entry.url);
+  it('exposes only canonical routes and published content in the sitemap', async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toContain('https://murshi.dev/');
     expect(urls).toContain('https://murshi.dev/learn');
     expect(urls).toContain('https://murshi.dev/blog');
@@ -157,8 +157,8 @@ describe('public information pages', () => {
     });
   });
 
-  it('lists curated resources with safe external-link attributes', () => {
-    render(<ResourcesPage />);
+  it('lists curated resources with safe external-link attributes', async () => {
+    render(await ResourcesPage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Start with the source.');
     expect(screen.getByRole('link', { name: /React documentation/i })).toHaveAttribute(
