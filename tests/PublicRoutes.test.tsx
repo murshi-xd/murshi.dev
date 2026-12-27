@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import BlogPage from '@/app/blog/page';
 import ContactPage from '@/app/contact/page';
+import CookiesPage from '@/app/cookies/page';
 import CourseDetailPage from '@/app/courses/[slug]/page';
 import LessonPage from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 import HomePage from '@/app/page';
@@ -17,6 +18,14 @@ import sitemap from '@/app/sitemap';
 afterEach(cleanup);
 
 describe('public information pages', () => {
+  it('describes analytics controls without rendering a tracking identifier', () => {
+    render(<CookiesPage />);
+
+    expect(screen.getByRole('heading', { name: 'Cookie and analytics notice.' })).toBeInTheDocument();
+    expect(screen.getByText(/Google Analytics 4 through Google Tag Manager/i)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/G-[A-Z0-9]{6,}/);
+  });
+
   it('provides accessible page landmarks, skip navigation and a native mobile menu', () => {
     render(<HomePage />);
 
