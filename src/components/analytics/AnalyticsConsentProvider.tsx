@@ -130,9 +130,9 @@ export function AnalyticsConsentProvider({ children }: { children: ReactNode }) 
               <p className="analytics-consent-eyebrow">Privacy preferences</p>
               <h2 id="analytics-consent-title">Choose optional analytics</h2>
               <p id="analytics-consent-description">
-                We use Google Analytics to understand aggregate visits and improve Murshi.dev.
-                Google Tag Manager and analytics tags stay disabled unless you accept. You can
-                change this choice later using Cookie settings in the footer.
+                We use Google Analytics to understand aggregate visits and improve Murshi.dev. The Google
+                Tag Manager container is not requested until you accept optional analytics. You
+                can change your choice later using Cookie settings in the footer.
               </p>
               {preference ? (
                 <p className="analytics-consent-current">
