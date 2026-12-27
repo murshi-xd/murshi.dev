@@ -33,7 +33,7 @@ Use Mermaid source for architecture diagrams, flowcharts, sequence diagrams, sta
   "type": "diagram",
   "title": "One request, several trust boundaries",
   "description": "The backend authenticates and authorises the request, assembles context, calls the model, validates any requested tool operation and validates the final output.",
-  "source": "flowchart LR\\n  A[Client] --> B[Backend API]\\n  B --> C[Permissions]\\n  C --> D[Orchestrator]\\n  D --> E[Model]\\n  E --> F[Output validation]"
+  "source": "flowchart LR\n  A[Client] --> B[Backend API]\n  B --> C[Permissions]\n  C --> D[Orchestrator]\n  D --> E[Model]\n  E --> F[Output validation]"
 }
 ```
 
