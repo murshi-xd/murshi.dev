@@ -1,13 +1,15 @@
+import { useId } from 'react';
 import type { LessonBlock } from '@/content/lessons';
 
 type WorkedExampleBlock = Extract<LessonBlock, { type: 'worked_example' }>;
 
 export function LessonWorkedExample({ block }: { block: WorkedExampleBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
-    <section className="lesson-worked-example" aria-labelledby="worked-example-title">
+    <section className="lesson-worked-example" aria-labelledby={`worked-example-title-${id}`}>
       <header className="lesson-learning-header">
         <span className="lesson-visual-kicker">Worked example</span>
-        <h3 id="worked-example-title">{block.title}</h3>
+        <h3 id={`worked-example-title-${id}`}>{block.title}</h3>
         <p>{block.scenario}</p>
       </header>
       <ol className="lesson-worked-steps">
