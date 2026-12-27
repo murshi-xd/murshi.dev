@@ -41,7 +41,9 @@ describe('teaching revisions for published foundation lessons', () => {
 
     expect(revised.status).toBe('published');
     expect(revised.durationMinutes).toBe(35);
+    expect(revised.blocks.some((block) => block.type === 'diagram' && block.title === 'Assemble only the context this request needs')).toBe(true);
     expect(revised.blocks.some((block) => block.type === 'diagram' && block.title === 'Three layers between model output and a business operation')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'knowledge_check' && block.question.startsWith('Why is sending the entire conversation history'))).toBe(true);
     expect(providerExample?.type).toBe('code');
     expect(providerExample?.type === 'code' && providerExample.code).toContain('zodTextFormat');
     expect(types).toContain('worked_example');
