@@ -5,7 +5,7 @@ import { getCaseStudyProjects } from '@/content/projects';
 import { getPublishedArticles } from '@/content/articles';
 import { SITE_URL } from '@/lib/site';
 
-const publicRoutes = ['/', '/learn', '/blog', '/projects', '/resources', '/contact', '/author/muhammed-murshid'] as const;
+const publicRoutes = ['/', '/learn', '/blog', '/projects', '/resources', '/contact', '/author/muhammed-murshid', '/cookies'] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const publishedCourseSlugs = new Set(getCourses().filter((course) => course.status === 'published').map((course) => course.slug));

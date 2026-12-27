@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Container } from '@/components/ui/Container';
+import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
 
 const footerLinks = [
   { href: '/learn', label: 'Learn' },
@@ -8,6 +9,7 @@ const footerLinks = [
   { href: '/projects', label: 'Projects' },
   { href: '/#about', label: 'About' },
   { href: '/#contact', label: 'Contact' },
+  { href: '/cookies', label: 'Cookie notice' },
 ];
 
 export function Footer() {
@@ -39,6 +41,7 @@ export function Footer() {
               {link.label}
             </Link>
           ))}
+          <CookieSettingsButton />
         </nav>
       </Container>
     </footer>

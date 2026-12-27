@@ -49,3 +49,8 @@ Search Console, Bing Webmaster Tools and analytics require owner account access 
 ## Release checklist
 
 Typecheck, lint, unit tests and production build pass. SEO/content regression tests pass. Lighthouse CI is reviewed. Preview routes and metadata are checked. Draft routes remain noindex. The sitemap contains published content only. Manual mobile, keyboard and screen-reader checks are recorded. The owner approves merge to main before production release.
+
+
+## Analytics consent
+
+Google Tag Manager is not loaded until the visitor accepts optional analytics. Analytics consent defaults to denied on every page load. The consent choice is stored locally in the visitor's browser and can be changed from the footer's Cookie settings control. Advertising consent remains denied. The remote GTM container must contain only reviewed tags with appropriate consent checks.

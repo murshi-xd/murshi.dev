@@ -30,3 +30,22 @@ Do not send personal information, email addresses, free-text form content or oth
 Record organic clicks and impressions, branded versus non-branded query performance, landing pages gaining or losing visibility, indexed versus excluded canonical URLs, organic contact engagement, article and course performance, AI search visibility where reported, and Core Web Vitals field data.
 
 Use a consistent date range and annotate major publishing or technical releases. Search visibility and AI citations cannot be guaranteed.
+
+
+## Murshi.dev Google Tag Manager configuration
+
+Website-side identifiers:
+- GTM container: `GTM-WZH4DKDL`
+- GA4 Measurement ID: `G-ES8BYPYVET`
+
+The application uses Google Tag Manager as the single tag loader. Do not add a second hard-coded `gtag.js` installation or a separate GA4 plugin.
+
+In the Google Tag Manager workspace:
+1. Confirm that the container `GTM-WZH4DKDL` has one Google tag configured with destination `G-ES8BYPYVET`.
+2. Set the Google tag to fire on All Pages.
+3. Keep its consent requirement for `analytics_storage` enabled. The website sets analytics and advertising consent to denied by default, and only grants `analytics_storage` after the visitor selects “Accept analytics”.
+4. Do not add advertising, remarketing or unrelated third-party tags to this container without reviewing their consent requirements and updating the cookie notice.
+5. The site sends a manual `page_view` event for App Router pathname changes. Disable GA4 enhanced-measurement page views based on browser history to avoid duplicate virtual page views. Keep the Google tag's initial page view enabled.
+6. Use GTM Preview / Tag Assistant and GA4 DebugView to verify that no tag fires before consent, the initial page is counted once, client-side route changes are counted once, and rejecting or revoking consent stops further analytics collection.
+
+The repository cannot inspect or publish the remote GTM workspace. The GTM Google tag configuration above must be checked in the owner's Tag Manager account before analytics can be considered live.
