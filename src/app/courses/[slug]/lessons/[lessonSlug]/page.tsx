@@ -6,8 +6,8 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
-import { getCourseBySlug } from '@/content/courses';
-import { getLessonBySlug, getLessons, getLessonsForCourse, type LessonBlock } from '@/content/lessons';
+import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessons, loadPublicLessonsForCourse } from '@/content/cms-readers';
+import type { LessonBlock } from '@/content/lessons';
 import { PageHero } from '@/components/shared/PageHero';
 import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
@@ -15,8 +15,11 @@ type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
 };
 
-export function generateStaticParams() {
-  return getLessons().map((lesson) => ({
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicLessons()).map((lesson) => ({
     slug: lesson.courseSlug,
     lessonSlug: lesson.slug,
   }));
@@ -24,8 +27,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
   const { slug, lessonSlug } = await params;
-  const lesson = getLessonBySlug(slug, lessonSlug);
-  const course = getCourseBySlug(slug);
+  const [lesson, course] = await Promise.all([
+    loadPublicLessonBySlug(slug, lessonSlug),
+    loadPublicCourseBySlug(slug),
+  ]);
 
   if (!lesson || !course) {
     return {
@@ -96,13 +101,15 @@ function LessonBlock({ block }: { block: LessonBlock }) {
 
 export default async function LessonPage({ params }: LessonPageProps) {
   const { slug, lessonSlug } = await params;
-  const course = getCourseBySlug(slug);
-  const lesson = getLessonBySlug(slug, lessonSlug);
+  const [course, lesson, courseLessons] = await Promise.all([
+    loadPublicCourseBySlug(slug),
+    loadPublicLessonBySlug(slug, lessonSlug),
+    loadPublicLessonsForCourse(slug),
+  ]);
 
   if (!course || !lesson) notFound();
 
   const isDraft = lesson.status === 'draft';
-  const courseLessons = getLessonsForCourse(slug);
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = courseLessons[lessonIndex + 1];
