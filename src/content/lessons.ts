@@ -24,7 +24,7 @@ const contentBlockSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-const lessonSchema = z.object({
+export const lessonSchema = z.object({
   courseSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   moduleSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
