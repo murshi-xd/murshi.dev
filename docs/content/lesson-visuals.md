@@ -70,7 +70,7 @@ Every chart is accompanied by a `View chart data` table so the underlying values
 
 ## Storage setup
 
-The Supabase project currently has no Storage buckets. Before using image blocks, create the following bucket in the Supabase Dashboard under **Storage**:
+The `lesson-media` bucket is provisioned in Supabase through a versioned migration. Its current configuration is:
 
 | Setting | Value |
 | --- | --- |
@@ -81,7 +81,7 @@ The Supabase project currently has no Storage buckets. Before using image blocks
 
 Upload assets using stable, descriptive paths such as `ai-engineering-foundations/request-lifecycle.webp`. Copy that path into the lesson's `assetPath` field.
 
-The bucket is public because published lessons are public. Only intentionally public teaching material belongs in it. Never store patient data, personal documents, credentials, private course files or other restricted material in this bucket. The website uses only the Supabase publishable key and has no public upload endpoint; upload assets through the owner-controlled Supabase Dashboard. Do not add public INSERT, UPDATE or DELETE policies.
+The bucket is public because published lessons are public. Only intentionally public teaching material belongs in it. Never store patient data, personal documents, credentials, private course files or other restricted material in this bucket. The website uses only the Supabase publishable key and has no public upload endpoint; upload assets through the owner-controlled Supabase Dashboard. The only public Storage policy is SELECT for this bucket. Do not add public INSERT, UPDATE or DELETE policies.
 
 If a future authenticated authoring interface needs to upload files, implement a separate authorised upload flow with explicit Storage policies, file validation, size limits and audit events. Do not grant write access to the public website client.
 
