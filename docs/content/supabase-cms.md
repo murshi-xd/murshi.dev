@@ -134,6 +134,7 @@ The CMS repository adapter is connected to the Next.js App Router on the feature
 - Course routes display the in-development course outline. Draft lesson titles may appear as outline metadata, but the full draft lesson bodies remain private.
 - Lesson routes and sitemap entries include individually published lessons even when their parent course outline is still in development. Course pages themselves remain out of the sitemap until published.
 - Lesson visual blocks support optimised images, Mermaid diagrams and Recharts charts with a tabular data alternative.
+- Lesson images are served from the public-read `lesson-media` Storage bucket (JPEG, PNG, WebP and AVIF; 10 MB maximum). Public access is SELECT-only; the website has no upload, update or delete endpoint. Upload approved teaching assets through the Supabase Dashboard.
 - Article, course, project and lesson routes support dynamic slugs that are not known at build time.
 - Content responses use a 60-second revalidation window. Dashboard edits and newly published records can appear without a code deployment after the application integration is deployed.
 - Content is validated against the existing Zod schemas before rendering.
