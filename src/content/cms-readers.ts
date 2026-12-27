@@ -1,3 +1,4 @@
+import 'server-only';
 import { z } from 'zod';
 import { getPublicCmsEntries, type CmsEntry } from '@/lib/cms';
 import { articleSchema, getArticlesForReview, type Article } from '@/content/articles';
