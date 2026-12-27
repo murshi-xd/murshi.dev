@@ -1,18 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { LessonBlock } from '@/content/lessons';
 
 type PracticeBlock = Extract<LessonBlock, { type: 'practice' }>;
 
 export function LessonPractice({ block }: { block: PracticeBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [response, setResponse] = useState('');
 
   return (
-    <section className="lesson-practice" aria-labelledby="lesson-practice-title">
+    <section className="lesson-practice" aria-labelledby={`lesson-practice-title-${id}`}>
       <header className="lesson-learning-header">
         <span className="lesson-visual-kicker">Apply what you learned</span>
-        <h3 id="lesson-practice-title">{block.title}</h3>
+        <h3 id={`lesson-practice-title-${id}`}>{block.title}</h3>
         <p>{block.scenario}</p>
       </header>
       <div className="lesson-practice-task">
