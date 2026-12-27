@@ -38,7 +38,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
     tags: ['LLM engineering', 'AI architecture', 'tool calling', 'application security'],
     publishedAt: '2026-12-27T00:00:00.000Z',
     updatedAt: '2026-12-27T00:00:00.000Z',
-    status: 'published',
+    status: 'draft',
     sections: [
       { type: 'lead', text: 'The model is not the application. A production LLM feature is a software workflow that prepares information, applies policy, calls a model, validates the result and decides what the system is allowed to do next.' },
       { type: 'heading', id: 'system-boundaries', text: 'Start with system boundaries' },
@@ -80,7 +80,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
     tags: ['RAG', 'retrieval', 'embeddings', 'vector search', 'evaluation'],
     publishedAt: '2026-12-27T00:00:00.000Z',
     updatedAt: '2026-12-27T00:00:00.000Z',
-    status: 'published',
+    status: 'draft',
     sections: [
       { type: 'lead', text: 'Retrieval-augmented generation connects a language model to an external knowledge source at request time. It can make answers more specific and easier to trace, but it does not guarantee that the right evidence will be found or interpreted correctly.' },
       { type: 'heading', id: 'two-pipelines', text: 'Separate ingestion from the query path' },
@@ -121,7 +121,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
     tags: ['human-in-the-loop', 'AI safety', 'tool calling', 'workflow design', 'governance'],
     publishedAt: '2026-12-27T00:00:00.000Z',
     updatedAt: '2026-12-27T00:00:00.000Z',
-    status: 'published',
+    status: 'draft',
     sections: [
       { type: 'lead', text: 'Human oversight is most useful when it is a deliberate part of system design. Adding an approval button after an autonomous workflow has already acted does not create meaningful control.' },
       { type: 'heading', id: 'decision-boundary', text: 'Define the decision boundary' },
@@ -157,6 +157,10 @@ export function getPublishedArticles(): Article[] {
   return articles.filter((article) => article.status === 'published');
 }
 
+export function getArticlesForReview(): Article[] {
+  return articles;
+}
+
 export function getArticleBySlug(slug: string): Article | undefined {
-  return getPublishedArticles().find((article) => article.slug === slug);
+  return articles.find((article) => article.slug === slug);
 }

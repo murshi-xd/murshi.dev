@@ -7,13 +7,13 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
-import { getArticleBySlug, getPublishedArticles, type ArticleBlock } from '@/content/articles';
+import { getArticleBySlug, getArticlesForReview, type ArticleBlock } from '@/content/articles';
 import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd } from '@/lib/site';
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return getPublishedArticles().map((article) => ({ slug: article.slug }));
+  return getArticlesForReview().map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   if (!article) {
     return { ...createPageMetadata({ title: 'Article not found', description: 'The requested engineering article could not be found.', path: '/blog' }), robots: { index: false, follow: false } };
   }
-  return createPageMetadata({
+  return {
+    ...createPageMetadata({
     title: article.title,
     description: article.description,
     path: '/blog/' + article.slug,
@@ -32,7 +33,9 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     modifiedTime: article.updatedAt,
     authors: ['Muhammed Murshid'],
     tags: article.tags,
-  });
+    }),
+    robots: article.status === 'published' ? { index: true, follow: true } : { index: false, follow: true },
+  };
 }
 
 function ArticleBlock({ block }: { block: ArticleBlock }) {
@@ -54,19 +57,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = getArticleBySlug(slug);
   if (!article) notFound();
   const structuredData = [
-    articleStructuredData(article),
+    ...(article.status === 'published' ? [articleStructuredData(article)] : []),
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: article.title, path: '/blog/' + article.slug }]),
   ];
   const headings = article.sections.filter((block) => block.type === 'heading');
-  const words = article.sections.reduce((sum, block) => sum + ('text' in block ? block.text.split(/\\s+/).length : 'items' in block ? block.items.join(' ').split(/\\s+/).length : 0), 0);
+  const words = article.sections.reduce((sum, block) => sum + ('text' in block ? block.text.split(/\s+/).length : 'items' in block ? block.items.join(' ').split(/\s+/).length : 0), 0);
 
   return (
     <PageLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero className="page-hero--compact" beforeTitle={<Link href="/blog" className="page-hero-backlink"><ArrowLeft size={14} aria-hidden="true" /> All articles</Link>} eyebrow={article.category} title={article.title} description={article.description}>
         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
-          <Link href="/author/muhammed-murshid" className="font-semibold text-blue-300 hover:text-white">Muhammed Murshid</Link>
-          <span>{new Date(article.publishedAt).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })}</span>
+          <span className="font-semibold text-amber-200">Draft for editorial review</span>
+          <span>Proposed author: Muhammed Murshid</span>
           <span className="inline-flex items-center gap-1"><Clock3 size={13} aria-hidden="true" /> {Math.max(1, Math.ceil(words / 220))} min read</span>
         </div>
       </PageHero>

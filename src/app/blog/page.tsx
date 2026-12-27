@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
-import { getPublishedArticles } from '@/content/articles';
+import { getArticlesForReview } from '@/content/articles';
 
 export const metadata = createPageMetadata({
   title: 'Engineering Blog',
@@ -22,21 +22,21 @@ const editorialThemes = [
 ];
 
 export default function BlogPage() {
-  const articles = getPublishedArticles();
+  const articles = getArticlesForReview();
   return (
     <PageLayout>
       <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description="Practical engineering explanations, architecture breakdowns and lessons from implementation. Each article aims to explain the problem, show the reasoning and link to primary references." />
       <section className="portfolio-section">
         <Container>
-          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Original technical guides with direct answers, implementation detail, trade-offs, references and clear limitations." />
+          <SectionHeading eyebrow="Latest articles" title="Learn from the engineering decisions." description="Technical article drafts prepared for editorial review. They are kept out of search indexing until reviewed and approved for publication." />
           <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {articles.map((article) => <Card key={article.slug} className="flex h-full flex-col border-white/10 p-6">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-300">{article.category}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">Draft for review · {article.category}</p>
               <h2 className="mt-4 font-heading text-xl font-semibold leading-snug text-white">{article.title}</h2>
               <p className="mt-3 flex-1 text-sm leading-7 text-slate-400">{article.description}</p>
               <ul className="mt-5 flex flex-wrap gap-2">{article.tags.slice(0, 3).map((tag) => <li key={tag} className="page-tag">{tag}</li>)}</ul>
               <div className="mt-5 border-t border-white/10 pt-4">
-                <p className="text-xs text-slate-500">{new Date(article.publishedAt).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' })} · Muhammed Murshid</p>
+                <p className="text-xs text-slate-500">Prepared for editorial review · Proposed author: Muhammed Murshid</p>
                 <Link href={'/blog/' + article.slug} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white">Read article <ArrowRight size={14} aria-hidden="true" /></Link>
               </div>
             </Card>)}

@@ -6,7 +6,7 @@ export const additionalCourses: Course[] = [
     title: 'Production-Ready LLM Systems',
     description: 'A focused, practical mini-course on request boundaries, structured tool execution, workflow safety and operating LLM-powered features reliably.',
     level: 'Intermediate',
-    status: 'published',
+    status: 'in-development',
     publishedAt: '2026-12-27T00:00:00.000Z',
     updatedAt: '2026-12-27T00:00:00.000Z',
     outcomes: [
