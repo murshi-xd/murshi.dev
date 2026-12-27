@@ -1,0 +1,50 @@
+'use client';
+
+import { useState } from 'react';
+import type { LessonBlock } from '@/content/lessons';
+
+type PracticeBlock = Extract<LessonBlock, { type: 'practice' }>;
+
+export function LessonPractice({ block }: { block: PracticeBlock }) {
+  const [response, setResponse] = useState('');
+
+  return (
+    <section className="lesson-practice" aria-labelledby="lesson-practice-title">
+      <header className="lesson-learning-header">
+        <span className="lesson-visual-kicker">Apply what you learned</span>
+        <h3 id="lesson-practice-title">{block.title}</h3>
+        <p>{block.scenario}</p>
+      </header>
+      <div className="lesson-practice-task">
+        <strong>Your task</strong>
+        <p>{block.task}</p>
+      </div>
+      <label className="lesson-practice-answer">
+        <span>Work through your answer</span>
+        <textarea
+          value={response}
+          onChange={(event) => setResponse(event.target.value)}
+          rows={6}
+          placeholder="Describe your design, code, decisions or reasoning…"
+        />
+        <small>Your response stays in this page session. It is not submitted or saved.</small>
+      </label>
+      <div className="lesson-practice-details">
+        <details>
+          <summary>Reveal a hint ({block.hints.length})</summary>
+          <ol>{block.hints.map((hint, index) => <li key={hint}>{index + 1}. {hint}</li>)}</ol>
+        </details>
+        <details>
+          <summary>Self-assessment checklist</summary>
+          <ul>{block.successCriteria.map((criterion) => <li key={criterion}>{criterion}</li>)}</ul>
+        </details>
+        {block.solution ? (
+          <details>
+            <summary>Compare with a model approach</summary>
+            <p>{block.solution}</p>
+          </details>
+        ) : null}
+      </div>
+    </section>
+  );
+}
