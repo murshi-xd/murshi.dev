@@ -1,0 +1,313 @@
+import { lessonSchema, type Lesson, type LessonBlock } from '@/content/lessons';
+
+function insertAfter(
+  blocks: LessonBlock[],
+  predicate: (block: LessonBlock) => boolean,
+  additions: LessonBlock[],
+): LessonBlock[] {
+  const index = blocks.findIndex(predicate);
+  if (index < 0) return [...blocks, ...additions];
+  return [...blocks.slice(0, index + 1), ...additions, ...blocks.slice(index + 1)];
+}
+
+function replaceExercise(
+  blocks: LessonBlock[],
+  heading: string,
+  practice: LessonBlock,
+): LessonBlock[] {
+  const index = blocks.findIndex(
+    (block) => block.type === 'heading' && block.text === heading,
+  );
+  if (index < 0) return [...blocks, practice];
+
+  let end = index + 1;
+  while (end < blocks.length && blocks[end].type !== 'heading') end += 1;
+  return [...blocks.slice(0, index), practice, ...blocks.slice(end)];
+}
+
+function reviewLandscape(lesson: Lesson): Lesson {
+  let blocks = lesson.blocks.map((block): LessonBlock => {
+    if (block.type !== 'diagram') return block;
+    return {
+      ...block,
+      title: 'Trace a complete tool-calling cycle',
+      description: 'The model does not execute application tools itself. It requests a tool; the backend validates the request, checks permissions, executes the service, returns the tool result to the model and then validates the final response.',
+      source: [
+        'flowchart TD',
+        '  A[Customer message] --> B[Authenticate caller]',
+        '  B --> C[Check resource permissions]',
+        '  C --> D[Assemble focused context]',
+        '  D --> E[Send request to model]',
+        '  E --> F{Model requests a tool?}',
+        '  F -- No --> K[Validate final response]',
+        '  F -- Yes --> G[Validate tool name and arguments]',
+        '  G --> H[Authorise operation]',
+        '  H --> I[Execute domain service]',
+        '  I --> J[Return tool result to model]',
+        '  J --> E',
+        '  K --> L[Return response to customer]',
+        '  B -. denied .-> M[Safe denial]',
+        '  C -. denied .-> M',
+        '  G -. invalid .-> N[Reject tool request]',
+        '  H -. denied .-> M',
+      ].join('\\n'),
+    };
+  });
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'paragraph' && block.text.startsWith('For example, a model might request a cancel_order operation.'),
+    [{
+      type: 'worked_example',
+      title: 'Work through a cancellation request',
+      scenario: 'A signed-in customer says: “Cancel order ORD-1042.” The model decides a cancellation tool may be relevant. Follow the request through the application boundary.',
+      steps: [
+        {
+          title: 'Identify the caller and resource',
+          explanation: 'The backend obtains the customer identity from the authenticated session and loads ORD-1042 from the order service. It does not trust a customer ID supplied by the model.',
+          evidence: 'caller = authenticatedSession.userId\\norder = orders.get("ORD-1042")',
+        },
+        {
+          title: 'Check permission and business state',
+          explanation: 'The domain service verifies that the order belongs to the caller and that its current state permits cancellation. A valid tool-call payload cannot bypass either check.',
+          evidence: 'order.customerId === caller.id\\norder.status === "processing"',
+        },
+        {
+          title: 'Execute only the permitted operation',
+          explanation: 'If the checks pass and any required confirmation has been obtained, the service performs the cancellation. Otherwise it returns a controlled denial without changing the order.',
+        },
+        {
+          title: 'Return the tool result and validate the answer',
+          explanation: 'The tool result is sent back to the model so it can explain the outcome. The application checks the final response and records an appropriate audit event.',
+        },
+      ],
+      takeaway: 'The model proposes an operation; authenticated application code decides whether it may happen and the domain service owns the state change.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'worked_example' && block.title === 'Work through a cancellation request',
+    [{
+      type: 'knowledge_check',
+      question: 'The model produces a perfectly valid cancel_order tool call for an order belonging to a different customer. What should happen?',
+      hint: 'Separate the quality of the tool-call arguments from the caller’s authority to perform the action.',
+      options: [
+        { id: 'execute', text: 'Execute it because the tool arguments match the schema.', correct: false, feedback: 'Schema validity proves only that the arguments have the expected shape. It does not prove that the caller owns the order.' },
+        { id: 'backend', text: 'The backend checks ownership and denies the operation.', correct: true, feedback: 'Correct. The backend and domain service enforce authorisation using trusted identity and order data.' },
+        { id: 'prompt', text: 'Ask the model whether the customer is allowed to cancel it.', correct: false, feedback: 'The model is not the source of truth for identity or permissions. Those checks belong in trusted application code.' },
+      ],
+      explanation: 'Tool schemas validate structure. Authorisation uses trusted identity and domain data. Both are required before an operation with side effects.',
+    }],
+  );
+
+  blocks = replaceExercise(
+    blocks,
+    'Exercise: sketch a support assistant',
+    {
+      type: 'practice',
+      title: 'Design a safe support assistant',
+      scenario: 'You are designing a support assistant that can look up an order and request a cancellation. A customer must never see another customer’s order or trigger an unauthorised state change.',
+      task: 'Sketch the components and request flow. Mark the source of truth, identity boundary, read-only lookup path, cancellation path, model/tool loop and the telemetry you would retain.',
+      hints: [
+        'Start with the authenticated customer identity before loading an order.',
+        'Keep order ownership and cancellation eligibility checks inside the backend or domain service.',
+        'Show the tool result returning to the model before the final customer-facing answer.',
+        'Treat a denied or failed tool call as a normal outcome that the application must handle.',
+      ],
+      successCriteria: [
+        'The order service is identified as the source of truth.',
+        'The backend verifies customer identity and order ownership.',
+        'Read-only lookup and state-changing cancellation have distinct permission checks.',
+        'The model cannot directly execute tools or grant itself permission.',
+        'The design includes safe failure handling and privacy-aware observability.',
+      ],
+      solution: 'A strong design routes every request through an authenticated backend. The backend retrieves only the caller’s authorised order, supplies focused context to the model, validates any proposed tool call, checks cancellation rules in the order service, executes only an allowed action, returns the result to the model and validates the final response. Denials do not change order state.',
+    },
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'practice' && block.title === 'Design a safe support assistant',
+    [{
+      type: 'knowledge_check',
+      question: 'Which component should remain authoritative for whether an order can be cancelled?',
+      options: [
+        { id: 'llm', text: 'The language model, because it understands the customer request.', correct: false, feedback: 'The model can interpret intent, but it does not own order state or business policy.' },
+        { id: 'prompt', text: 'The system prompt, because it contains cancellation instructions.', correct: false, feedback: 'Prompts guide model behaviour. They are not enforceable access-control or transaction boundaries.' },
+        { id: 'domain', text: 'The trusted order service or domain layer.', correct: true, feedback: 'Correct. The domain layer has access to authoritative order state and business rules.' },
+      ],
+      explanation: 'Keep authoritative state and business invariants in the service that owns the operation. The model is an interface to that capability, not its authority.',
+    }],
+  );
+
+  return lessonSchema.parse({
+    ...lesson,
+    summary: 'Trace an LLM application request, understand the model/tool boundary and design safe application-side decisions.',
+    durationMinutes: 30,
+    outcomes: [
+      'Draw the main components and trust boundaries of an LLM application.',
+      'Trace a request through a complete model and tool cycle.',
+      'Distinguish model-generated tool requests from authorised operations.',
+      'Identify authoritative data sources, validation points and observability requirements.',
+    ],
+    blocks,
+  });
+}
+
+function reviewContextAndOutputs(lesson: Lesson): Lesson {
+  let blocks = lesson.blocks.map((block): LessonBlock => {
+    if (block.type === 'chart') {
+      return {
+        type: 'diagram',
+        title: 'Three layers between model output and a business operation',
+        description: 'A response must be complete and not a refusal. Its JSON must parse. Its structure must satisfy the schema. Finally, trusted application data must confirm business rules and permissions before a side effect is allowed.',
+        source: [
+          'flowchart TD',
+          '  A[Model response] --> B{Completed and not refused?}',
+          '  B -- No --> X[Handle refusal or incomplete response]',
+          '  B -- Yes --> C[Parse JSON]',
+          '  C --> D{Schema valid?}',
+          '  D -- No --> Y[Reject and report validation error]',
+          '  D -- Yes --> E[Check domain rules and permissions]',
+          '  E --> F{Operation allowed?}',
+          '  F -- No --> Z[Safe business-rule denial]',
+          '  F -- Yes --> G[Proceed with controlled operation]',
+        ].join('\\n'),
+      };
+    }
+    if (block.type === 'code' && block.label === 'Validate shape and a domain constraint with Zod') {
+      return {
+        ...block,
+        label: 'Strictly validate the event shape and calendar date',
+        code: [
+          "import { z } from 'zod';",
+          '',
+          'const EventSchema = z.strictObject({',
+          '  name: z.string().trim().min(1),',
+          '  date: z.iso.date(),',
+          '  participants: z.array(z.string().trim().min(1)).min(1),',
+          '});',
+          '',
+          'const result = EventSchema.safeParse(untrustedModelData);',
+          '',
+          'if (!result.success) {',
+          '  // Reject the value; do not pass it to business logic.',
+          "  throw new Error('The generated event data is invalid.');",
+          '}',
+          '',
+          'const event = result.data;',
+          '// Check trusted business rules before saving or acting.',
+        ].join('\\n'),
+      };
+    }
+    return block;
+  });
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'diagram' && block.title === 'Three layers between model output and a business operation',
+    [{
+      type: 'worked_example',
+      title: 'A response can pass one check and still be wrong',
+      scenario: 'A model returns this object for a meeting invitation. The JSON is well formed and contains the expected fields.',
+      steps: [
+        {
+          title: 'Parse the JSON',
+          explanation: 'The object is syntactically valid JSON, so a JSON parser can read it. This says nothing about whether its values make sense.',
+          evidence: '{"name":"Planning meeting","date":"not-a-date","participants":["Alex"]}',
+        },
+        {
+          title: 'Validate the schema',
+          explanation: 'A schema checks required properties, types and additional-property rules. With the strict Zod schema shown below, the date format is rejected because it is not a valid ISO calendar date.',
+          evidence: 'date: z.iso.date()',
+        },
+        {
+          title: 'Check trusted business rules',
+          explanation: 'Even a schema-valid date may be in the past, outside the permitted booking window or disallowed for the caller. These checks require trusted application data.',
+        },
+        {
+          title: 'Authorise before a side effect',
+          explanation: 'Only after validation should the service check whether the caller may create the meeting and whether the participants may be added. The model must never decide permission.',
+        },
+      ],
+      takeaway: 'JSON parsing, schema validation and business validation answer different questions. Passing one layer never implies that the next layer will pass.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'worked_example' && block.title === 'A response can pass one check and still be wrong',
+    [{
+      type: 'knowledge_check',
+      question: 'A model returns valid JSON with the correct fields and types, but the requested date is outside the organisation’s booking policy. What is the next decision?',
+      hint: 'Ask which rule depends on organisation policy and trusted application state rather than the JSON structure.',
+      options: [
+        { id: 'save', text: 'Save it because the schema passed.', correct: false, feedback: 'A schema validates structure. It cannot prove that a date complies with a company booking policy.' },
+        { id: 'prompt', text: 'Ask the model to decide whether the date is permitted.', correct: false, feedback: 'The model can explain or suggest alternatives, but business policy must be enforced by trusted application code.' },
+        { id: 'domain', text: 'Reject or handle it using the trusted business-rule layer.', correct: true, feedback: 'Correct. The service must check the date against the authoritative policy before making a booking or saving the record.' },
+      ],
+      explanation: 'Structural validity and business validity are separate. A value can be a valid date and still be forbidden by the application.',
+    }],
+  );
+
+  blocks = replaceExercise(
+    blocks,
+    'Exercise: design a meeting-summary extractor',
+    {
+      type: 'practice',
+      title: 'Build a reliable meeting extractor contract',
+      scenario: 'An assistant extracts meeting details from notes. The notes may omit a date, include duplicate attendees, contain an impossible date or ask the assistant to add a participant who is not authorised.',
+      task: 'Design a strict response schema and a validation sequence. Decide which fields are required, how absent values are represented, which checks belong in the schema, and which require trusted application data.',
+      hints: [
+        'Start with the smallest useful output object: title, date, attendees and action items.',
+        'Use a real calendar-date constraint rather than accepting any string as a date.',
+        'Decide explicitly whether unknown properties should be rejected or stripped.',
+        'Check attendee permissions and duplicate meetings after schema validation, using trusted application data.',
+      ],
+      successCriteria: [
+        'The schema defines required fields, types and whether additional properties are allowed.',
+        'Date validation checks a real calendar date, not just a string.',
+        'Missing or uncertain information is not silently invented by the model.',
+        'Refusals and incomplete responses are handled separately from completed structured output.',
+        'Business rules and participant permissions are checked before saving or inviting anyone.',
+      ],
+      solution: 'Use a strict object with a non-empty title, an ISO calendar date, an attendee array and typed action items. Parse the provider response only after confirming completion and checking for refusal. Validate it with Zod, then check the date against booking policy, de-duplicate attendees, verify permissions and detect existing meetings before writing to the database or sending invitations.',
+    },
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'practice' && block.title === 'Build a reliable meeting extractor contract',
+    [{
+      type: 'knowledge_check',
+      question: 'Why should the application check for a refusal or incomplete response before consuming parsed structured output?',
+      options: [
+        { id: 'format', text: 'Because a refusal or incomplete generation may not provide a completed object matching the requested schema.', correct: true, feedback: 'Correct. A refusal is not ordinary structured data, and an incomplete response must not be treated as a completed record.' },
+        { id: 'tokens', text: 'Because every structured response is invalid until the model is retried.', correct: false, feedback: 'Retries are not automatically required. The application should classify the outcome and apply a deliberate recovery policy.' },
+        { id: 'schema', text: 'Because JSON Schema only works for text-only models.', correct: false, feedback: 'That is not the issue. The important distinction is response completion and refusal handling.' },
+      ],
+      explanation: 'Treat provider errors, incomplete output, refusal, schema failure and business-rule failure as distinct outcomes. Do not pass a partial or refused response into normal business logic.',
+    }],
+  );
+
+  return lessonSchema.parse({
+    ...lesson,
+    summary: 'Assemble focused context, use schema-constrained model output and validate structure, business rules and permissions before acting.',
+    durationMinutes: 35,
+    outcomes: [
+      'Assemble focused, permission-aware context for an individual model request.',
+      'Explain the difference between JSON parsing, schema validation and business validation.',
+      'Define a strict output contract and validate it with Zod.',
+      'Handle refusals, incomplete responses and application errors as distinct outcomes.',
+      'Apply trusted business rules before saving data or performing side effects.',
+    ],
+    blocks,
+  });
+}
+
+export function applyLessonTeachingReview(lesson: Lesson): Lesson {
+  if (lesson.slug === 'llm-application-landscape') return reviewLandscape(lesson);
+  if (lesson.slug === 'context-and-structured-outputs') return reviewContextAndOutputs(lesson);
+  return lesson;
+}
