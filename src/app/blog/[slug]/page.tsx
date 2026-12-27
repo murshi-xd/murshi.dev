@@ -58,7 +58,7 @@ function ArticleBlock({ block }: { block: ArticleBlock }) {
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const article = await loadPublicArticleBySlug(slug);
   if (!article) notFound();
   const structuredData = [
     ...(article.status === 'published' ? [articleStructuredData(article)] : []),
