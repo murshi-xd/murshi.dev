@@ -546,3 +546,28 @@ These are implementation choices to confirm during the first technical milestone
 ---
 
 **Implementation rule:** This document is the design contract for the Intelligence Engine. Any material deviation—especially around data sources, PII egress, transcript retention, vector visibility, model/tool permissions or audit access—must be recorded and reviewed before implementation.
+
+
+## 17. Phase 1 and Phase 2 implementation status
+
+The following foundation and privacy-boundary components are implemented on `feat/intelligence-engine`:
+
+- FastAPI service skeleton, typed request contracts, HMAC-SHA256 internal authentication, timestamp validation, Redis nonce replay protection, request-size enforcement and liveness/readiness checks.
+- Presidio Analyzer and Anonymizer integration, using the English spaCy small NER model plus UK-specific recognisers for National Insurance numbers, NHS numbers, date of birth, address context and health-context statements.
+- Additional secret recognisers for private keys, common API-token formats, bearer tokens, JWT-shaped credentials and credential assignments. High-risk credential findings block the request.
+- Input normalisation, category-based risk decisions, entity-specific replacement placeholders, and a second detection pass to verify sanitisation.
+- All supplied conversation history is re-scanned; the browser is not trusted to supply previously sanitised history.
+- A typed provider-egress builder accepts only the sanitised request capability, not a raw ChatRequest.
+- An output DLP method scans, blocks secret material and replaces recognised PII before output can be released. Public person names may be allowlisted only when sourced from approved public content.
+- Metadata-only privacy audit events contain trace ID, policy version, decision, reason code and entity category counts. They never accept message text, detected values or token mappings.
+- The internal chat route runs the privacy boundary before returning the deliberate not-configured response. It does not call an LLM, embeddings, Pinecone or CMS retrieval.
+
+### Scope and limitations at this stage
+
+- Initial language/model coverage is English. This does not yet provide complete multilingual PII detection.
+- Person-name detection depends on the selected NER model and can produce false positives and false negatives. Context-specific custom recognisers do not guarantee detection of every address, health detail or identifier.
+- Typed entity placeholders are non-reversible replacements. No token-to-identity map or de-tokenisation path is stored. This is safer for the public portfolio use case; it should not be described as reversible tokenisation or guaranteed anonymisation.
+- The provider-egress contract and output DLP are implemented as boundaries, but no live provider adapter is connected yet.
+- Audit events are emitted to the configured application logger as structured metadata. A protected durable audit store, retention controls and operator dashboard remain later work.
+- The existing detector test corpus is a starting point, not an independently validated precision/recall benchmark. Measured privacy metrics must wait for a labelled evaluation set and adversarial testing.
+- The seven layers are an architectural control model; this milestone implements the request/privacy foundation but does not certify legal compliance or guarantee that all PII is detected.
