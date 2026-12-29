@@ -145,9 +145,9 @@ describe('interactive lesson learning blocks', () => {
     if (flow?.type !== 'process_flow') return;
 
     render(<ProcessFlow block={flow} />);
-    expect(screen.getByText('Classify response')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Classify response/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
-    expect(screen.getByText('Parse and extract')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Parse and extract/i })).toHaveAttribute('aria-current', 'step');
   });
 
   it('reveals hints and a model solution only when requested', () => {
