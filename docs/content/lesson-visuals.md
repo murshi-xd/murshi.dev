@@ -152,13 +152,6 @@ If a future authenticated authoring interface needs to upload files, implement a
 
 CMS changes use the existing 60-second content revalidation window. Adding a new block type or changing the renderer still requires a code deployment.
 
-## Package choices
-
-- **Mermaid 12.4.1**: text-authored, versionable diagrams rendered as SVG. Loaded only when a lesson includes a diagram. Mermaid 12 requires Node.js 22.12+; the repository's CI uses Node 22.
-- **Recharts 3.11.3**: React-native SVG charts with responsive containers and an accessibility layer. The chart renderer is loaded only when a lesson includes a chart.
-- **react-is 19.3.1**: aligned with the project's React 19.3.1 runtime, as required by Recharts' peer dependency.
-- **Next.js Image**: used for asset sizing, lazy loading and image optimisation. No additional image component dependency is needed.
-
 Every visual block is validated by the lesson Zod schema before rendering. Lesson data cannot supply arbitrary React components, callbacks or executable JavaScript. Architecture, diagram and infographic blocks use constrained icon, accent and connector enums. Interactive graph edges must reference known node IDs.
 
 
