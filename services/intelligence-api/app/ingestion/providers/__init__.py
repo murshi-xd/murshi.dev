@@ -1,0 +1,1 @@
+"""Private embedding and vector-store adapters for public CMS ingestion."""

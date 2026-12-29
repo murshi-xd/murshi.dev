@@ -85,6 +85,16 @@ class IndexEvent(BaseModel):
     occurred_at: datetime
 
 
+
+@dataclass(frozen=True, slots=True)
+class ClaimedIndexJob:
+    event_id: UUID
+    source_entry_id: UUID
+    operation: IndexOperation
+    attempt_count: int
+    claim_token: UUID
+
+
 @dataclass(frozen=True, slots=True)
 class CanonicalDocument:
     source_entry_id: UUID

@@ -1,16 +1,31 @@
 -- Durable, content-pointer-only outbox for the public Intelligence index.
 -- No CMS body, PII, prompts, embeddings or vector metadata is stored here.
--- The worker must re-fetch current records through the published CMS read boundary.
+-- The worker re-fetches current records through the published CMS read boundary.
 
 create schema if not exists private;
 
+-- A non-login permission group for the long-running indexer. Create a managed
+-- login role separately and grant it membership; do not store DB passwords here.
+do $$
+begin
+  if not exists (
+    select 1 from pg_catalog.pg_roles where rolname = 'murshi_ai_indexer'
+  ) then
+    create role murshi_ai_indexer
+      nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+  else
+    alter role murshi_ai_indexer
+      nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls;
+  end if;
+end
+$$;
+
 revoke all on schema private from public;
 revoke all on schema private from anon, authenticated;
-grant usage on schema private to service_role;
+grant usage on schema private to service_role, murshi_ai_indexer;
 
 create table private.ai_index_jobs (
   id uuid primary key default gen_random_uuid(),
-  event_key text not null unique check (event_key ~ '^[a-f0-9]{32}$'),
   source_entry_id uuid not null,
   operation text not null check (operation in ('upsert', 'delete')),
   status text not null default 'pending'
@@ -33,6 +48,12 @@ create table private.ai_index_jobs (
 create index ai_index_jobs_ready_idx
   on private.ai_index_jobs (available_at, created_at)
   where status in ('pending', 'retry');
+
+-- Coalesce multiple rapid edits into one pending pointer per source record.
+-- The worker re-fetches the current published row, so no content hash is required.
+create unique index ai_index_jobs_one_pending_per_source_idx
+  on private.ai_index_jobs (source_entry_id)
+  where status = 'pending';
 
 create index ai_index_jobs_expired_lease_idx
   on private.ai_index_jobs (claimed_at)
@@ -57,43 +78,61 @@ create table private.ai_index_state (
   )
 );
 
+create index ai_index_state_expired_lease_idx
+  on private.ai_index_state (lease_expires_at)
+  where lease_token is not null;
+
+alter table private.ai_index_jobs enable row level security;
+alter table private.ai_index_state enable row level security;
+
+create policy "Indexer can manage outbox jobs"
+  on private.ai_index_jobs
+  for all
+  to murshi_ai_indexer
+  using (true)
+  with check (true);
+
+create policy "Indexer can manage index state"
+  on private.ai_index_state
+  for all
+  to murshi_ai_indexer
+  using (true)
+  with check (true);
+
+-- The CMS trigger runs as the role that changed content. service_role may
+-- enqueue pointers but cannot read or claim the queue through these grants.
 revoke all on table private.ai_index_jobs from public, anon, authenticated;
 revoke all on table private.ai_index_state from public, anon, authenticated;
-grant select, insert, update, delete on table private.ai_index_jobs to service_role;
-grant select, insert, update, delete on table private.ai_index_state to service_role;
+grant insert on table private.ai_index_jobs to service_role;
+grant select, update on table private.ai_index_jobs to murshi_ai_indexer;
+grant select, insert, update on table private.ai_index_state to murshi_ai_indexer;
 
 create or replace function private.enqueue_ai_index_change()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
 declare
   source_id uuid;
-  source_row jsonb;
   next_operation text;
-  next_event_key text;
 begin
   if tg_op = 'DELETE' then
     source_id := old.id;
-    source_row := to_jsonb(old);
     next_operation := 'delete';
   else
     source_id := new.id;
-    source_row := to_jsonb(new);
     next_operation := case when new.status::text = 'published' then 'upsert' else 'delete' end;
     if tg_op = 'UPDATE' and to_jsonb(old) is not distinct from to_jsonb(new) then
       return new;
     end if;
   end if;
 
-  -- md5 is only a compact deterministic deduplication key, not an authenticator.
-  -- The event row contains only an entry UUID and operation, never source content.
-  next_event_key := md5(source_id::text || ':' || source_row::text);
-
-  insert into private.ai_index_jobs (event_key, source_entry_id, operation)
-  values (next_event_key, source_id, next_operation)
-  on conflict (event_key) do nothing;
+  -- The row is pointer-only. Coalesce rapid changes per source without hashing
+  -- content or retaining a content-derived fingerprint in the operational queue.
+  insert into private.ai_index_jobs (source_entry_id, operation)
+  values (source_id, next_operation)
+  on conflict (source_entry_id) where status = 'pending' do nothing;
 
   if tg_op = 'DELETE' then
     return old;
@@ -102,7 +141,7 @@ begin
 end;
 $$;
 
-revoke all on function private.enqueue_ai_index_change() from public, anon, authenticated;
+revoke all on function private.enqueue_ai_index_change() from public, anon, authenticated, service_role;
 
 create trigger content_entries_ai_index_outbox
 after insert or update or delete on public.content_entries
@@ -114,7 +153,7 @@ create or replace function private.claim_ai_index_jobs(
 )
 returns setof private.ai_index_jobs
 language sql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
   with candidates as (
@@ -145,13 +184,37 @@ as $$
   select * from claimed;
 $$;
 
-create or replace function private.complete_ai_index_job(
+create or replace function private.renew_ai_index_job_lease(
   p_job_id uuid,
-  p_claim_token uuid
+  p_claim_token uuid,
+  p_lease_seconds integer default 180
 )
 returns boolean
 language sql
-security definer
+security invoker
+set search_path = pg_catalog, private
+as $$
+  with renewed as (
+    update private.ai_index_jobs
+    set claimed_at = clock_timestamp()
+    where id = p_job_id
+      and status = 'processing'
+      and claim_token = p_claim_token
+      and claimed_at > clock_timestamp()
+        - make_interval(secs => greatest(30, least(coalesce(p_lease_seconds, 180), 3600)))
+    returning id
+  )
+  select exists(select 1 from renewed);
+$$;
+
+create or replace function private.complete_ai_index_job(
+  p_job_id uuid,
+  p_claim_token uuid,
+  p_lease_seconds integer default 180
+)
+returns boolean
+language sql
+security invoker
 set search_path = pg_catalog, private
 as $$
   with completed as (
@@ -164,6 +227,8 @@ as $$
     where id = p_job_id
       and status = 'processing'
       and claim_token = p_claim_token
+      and claimed_at > clock_timestamp()
+        - make_interval(secs => greatest(30, least(coalesce(p_lease_seconds, 180), 3600)))
     returning id
   )
   select exists(select 1 from completed);
@@ -174,11 +239,12 @@ create or replace function private.retry_ai_index_job(
   p_claim_token uuid,
   p_error_code text,
   p_retry_delay_seconds integer default 30,
-  p_max_attempts integer default 8
+  p_max_attempts integer default 8,
+  p_lease_seconds integer default 180
 )
 returns text
 language sql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
   with updated as (
@@ -199,6 +265,8 @@ as $$
     where id = p_job_id
       and status = 'processing'
       and claim_token = p_claim_token
+      and claimed_at > clock_timestamp()
+        - make_interval(secs => greatest(30, least(coalesce(p_lease_seconds, 180), 3600)))
     returning status
   )
   select status from updated;
@@ -213,12 +281,10 @@ create or replace function private.acquire_ai_index_lease(
 )
 returns boolean
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
 begin
-  -- Use two SQL statements so a row created by INSERT is visible to UPDATE
-  -- under PostgreSQL READ COMMITTED statement snapshots.
   insert into private.ai_index_state (source_entry_id, status)
   values (p_source_entry_id, 'empty')
   on conflict (source_entry_id) do nothing;
@@ -241,7 +307,7 @@ create or replace function private.renew_ai_index_lease(
 )
 returns boolean
 language sql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
   with renewed as (
@@ -262,7 +328,7 @@ create or replace function private.release_ai_index_lease(
 )
 returns boolean
 language sql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
   with released as (
@@ -285,7 +351,7 @@ create or replace function private.save_ai_index_state(
 )
 returns boolean
 language sql
-security definer
+security invoker
 set search_path = pg_catalog, private
 as $$
   with saved as (
@@ -302,32 +368,33 @@ as $$
   select exists(select 1 from saved);
 $$;
 
-revoke all on function private.claim_ai_index_jobs(integer, integer) from public, anon, authenticated;
-revoke all on function private.complete_ai_index_job(uuid, uuid) from public, anon, authenticated;
-revoke all on function private.retry_ai_index_job(uuid, uuid, text, integer, integer) from public, anon, authenticated;
-revoke all on function private.acquire_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated;
-revoke all on function private.renew_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated;
-revoke all on function private.release_ai_index_lease(uuid, uuid) from public, anon, authenticated;
-revoke all on function private.save_ai_index_state(uuid, uuid, text, text, text[]) from public, anon, authenticated;
+revoke all on function private.claim_ai_index_jobs(integer, integer) from public, anon, authenticated, service_role;
+revoke all on function private.renew_ai_index_job_lease(uuid, uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function private.complete_ai_index_job(uuid, uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function private.retry_ai_index_job(uuid, uuid, text, integer, integer, integer) from public, anon, authenticated, service_role;
+revoke all on function private.acquire_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function private.renew_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated, service_role;
+revoke all on function private.release_ai_index_lease(uuid, uuid) from public, anon, authenticated, service_role;
+revoke all on function private.save_ai_index_state(uuid, uuid, text, text, text[]) from public, anon, authenticated, service_role;
 
-grant execute on function private.claim_ai_index_jobs(integer, integer) to service_role;
-grant execute on function private.complete_ai_index_job(uuid, uuid) to service_role;
-grant execute on function private.retry_ai_index_job(uuid, uuid, text, integer, integer) to service_role;
-grant execute on function private.acquire_ai_index_lease(uuid, uuid, integer) to service_role;
-grant execute on function private.renew_ai_index_lease(uuid, uuid, integer) to service_role;
-grant execute on function private.release_ai_index_lease(uuid, uuid) to service_role;
-grant execute on function private.save_ai_index_state(uuid, uuid, text, text, text[]) to service_role;
+grant execute on function private.claim_ai_index_jobs(integer, integer) to murshi_ai_indexer;
+grant execute on function private.renew_ai_index_job_lease(uuid, uuid, integer) to murshi_ai_indexer;
+grant execute on function private.complete_ai_index_job(uuid, uuid, integer) to murshi_ai_indexer;
+grant execute on function private.retry_ai_index_job(uuid, uuid, text, integer, integer, integer) to murshi_ai_indexer;
+grant execute on function private.acquire_ai_index_lease(uuid, uuid, integer) to murshi_ai_indexer;
+grant execute on function private.renew_ai_index_lease(uuid, uuid, integer) to murshi_ai_indexer;
+grant execute on function private.release_ai_index_lease(uuid, uuid) to murshi_ai_indexer;
+grant execute on function private.save_ai_index_state(uuid, uuid, text, text, text[]) to murshi_ai_indexer;
 
 -- Backfill only currently published rows. The worker re-fetches them before indexing.
-insert into private.ai_index_jobs (event_key, source_entry_id, operation)
-select
-  md5('backfill:' || entry.id::text || ':' || entry.updated_at::text),
-  entry.id,
-  'upsert'
+insert into private.ai_index_jobs (source_entry_id, operation)
+select entry.id, 'upsert'
 from public.content_entries entry
 where entry.status::text = 'published'
-on conflict (event_key) do nothing;
+on conflict (source_entry_id) where status in ('pending', 'retry') do nothing;
 
+comment on role murshi_ai_indexer is
+  'NOLOGIN least-privilege role for the Murshi.dev public-content indexing worker.';
 comment on table private.ai_index_jobs is
   'Private pointer-only outbox for published CMS indexing. No content bodies or visitor text.';
 comment on table private.ai_index_state is

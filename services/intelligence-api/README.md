@@ -24,9 +24,11 @@ Private Python service for the Murshi.dev Intelligence Engine.
 - Provider-neutral embedding, vector-index and index-state interfaces.
 - Deterministic versioned vector IDs, policy-aware content hashing and per-source leases.
 - Upsert-before-delete updates, filter-based orphan cleanup, and source-wide vector removal on unpublish/archive/delete.
-- A private Supabase outbox migration captures content lifecycle events without storing content bodies. Jobs have bounded attempts, leases, fencing tokens and dead-letter state.
+- A private Supabase outbox migration captures source UUIDs and operations only. Rapid updates are coalesced per source without content-derived queue hashes.
+- A Postgres-backed repository uses a dedicated `murshi_ai_indexer` NOLOGIN role, RLS, SECURITY INVOKER database functions and TLS-verified asyncpg connections.
+- A bounded async consumer renews job leases, cancels work when ownership is lost, uses exponential backoff with jitter, and records allowlisted error codes only.
 
-The ingestion worker core is covered by deterministic tests. It is not yet connected to live Pinecone, an embedding model or a running queue consumer. The migration is committed for review but has not been applied to the Supabase project. No live credentials or production resources are changed.
+The ingestion worker core, Postgres repository contract and outbox consumer are covered by deterministic tests. Bedrock Titan Text Embeddings V2 and Pinecone REST adapters plus a worker entrypoint are implemented, but are not wired to any live credentials or resources. The migration is committed for review but has not been applied to the Supabase project. No live credentials or production resources are changed.
 
 ## Requirements
 
@@ -38,9 +40,13 @@ Install from this directory:
 
     python -m pip install -r requirements-dev.txt
 
-Run the service locally:
+Run the API locally:
 
     uvicorn app.main:app --reload --port 8000
+
+Run the ingestion worker (only after staging dependencies and secrets are configured):
+
+    python -m app.ingestion.run_worker
 
 Run checks:
 
@@ -57,18 +63,21 @@ The worker uses a narrow privacy scanner interface; detector/audit failures bloc
 
 ## Supabase migration
 
-The migration under supabase/migrations creates private outbox and index-state tables plus service-role-only claim, completion, retry and per-source lease functions. It is not exposed to anonymous website clients. Review migration SQL and apply it through a controlled migration workflow; this branch does not apply it to a live database.
+The migration under `supabase/migrations` creates private outbox and index-state tables plus indexer-role-only claim, renewal, completion, retry and per-source lease functions. The `murshi_ai_indexer` role is a NOLOGIN permission role; staging setup must create a separate managed login and grant membership to this role. Run the worker with `SET ROLE murshi_ai_indexer`. Configure the database URL with `sslmode=require`; the asyncpg adapter uses TLS certificate verification. Prefer a persistent backend direct connection when IPv6 is available, otherwise use session-mode pooling. The queue tables remain inaccessible to website roles. The migration is not applied to Supabase by this branch.
 
 ## Local environment
 
-Copy .env.example to .env and configure a fresh local signing key and Redis URL. Never reuse production secrets locally. The current readiness endpoint requires valid internal authentication, Redis availability and successful privacy-model initialisation.
+Copy `.env.example` to `.env` and configure a fresh local signing key and Redis URL. For a staging worker, configure `INDEXER_DATABASE_URL` from a TLS-required direct connection (persistent IPv6 backend) or session-mode pooler connection (IPv4-only backend), and provision a dedicated login that is a member of `murshi_ai_indexer`. Store its password, the CMS publishable key and Pinecone API key in the runtime secret manager. Use an ECS/App Runner task role for Bedrock permissions rather than static AWS access keys. Create the vector index separately with the configured dimension and cosine metric, then copy its exact host into `PINECONE_INDEX_HOST`. Select Pinecone's cloud region only after the vendor region and data-processing review; the code does not provision or move an index. The current readiness endpoint requires valid internal authentication, Redis availability and successful privacy-model initialisation.
 
 ## Known limitations
 
 - No live LLM or embedding provider, Pinecone adapter, LangGraph runtime, visitor chat UI, Next.js BFF, durable privacy-audit database or public evidence panel is connected.
-- The indexing outbox migration is not applied and no queue polling process is configured.
+- The indexing outbox migration is not applied. The queue consumer and Postgres adapters are implemented but no worker process is configured until a concrete embedding and vector provider adapter is approved.
 - The embedding model, Pinecone region, index dimension/metric, provider retention and deployment topology require staging validation and owner approval.
 - The current detector coverage is English-first. Synthetic tests are not a measured privacy precision/recall benchmark.
+- The initial provider adapter uses Titan Text Embeddings V2 at the configured dimension (default 1024) in the AWS region; staging must use the same dimensions and cosine metric when creating the Pinecone index.
+- The Pinecone adapter uses the fixed `public` namespace and the index host returned by Pinecone's control-plane `describe` response. It does not create or configure an index.
+- Pinecone writes/deletes are eventually consistent; the retrieval milestone must account for source-version activation and re-check the current published source before releasing citations.
 - Structured application logs contain privacy metadata only; protected durable audit storage and an operator dashboard remain future work.
 
 No production credentials, resources, secrets or deployment configuration are modified by this repository milestone.
