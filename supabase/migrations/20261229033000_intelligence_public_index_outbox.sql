@@ -391,7 +391,7 @@ insert into private.ai_index_jobs (source_entry_id, operation)
 select entry.id, 'upsert'
 from public.content_entries entry
 where entry.status::text = 'published'
-on conflict (source_entry_id) where status in ('pending', 'retry') do nothing;
+on conflict (source_entry_id) where status = 'pending' do nothing;
 
 comment on role murshi_ai_indexer is
   'NOLOGIN least-privilege role for the Murshi.dev public-content indexing worker.';

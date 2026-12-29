@@ -193,7 +193,7 @@ def test_stale_ack_does_not_schedule_retry():
 
     asyncio.run(consumer.process_job(make_job()))
 
-    assert outbox.completed == [(EVENT_ID, CLAIM_TOKEN)]
+    assert outbox.completed == [(EVENT_ID, CLAIM_TOKEN, 60)]
     assert outbox.retries == []
 
 

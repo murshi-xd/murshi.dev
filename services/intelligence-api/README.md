@@ -110,6 +110,6 @@ No AWS, Supabase or Pinecone resource is created by this repository change. No l
 
 - No RAG query path, LangGraph runtime, Next.js BFF, public assistant UI, citation validator, durable privacy-audit database or public evidence panel is connected.
 - The embedding and vector adapters are not yet connected to real staging resources. Their tests use fake Bedrock clients and Pinecone HTTP mock transports.
-- The queue migration has not been executed against PostgreSQL. SECURITY INVOKER, RLS, trigger behaviour and role membership must be verified on a disposable Supabase database before staging.
+- The queue migration has not been applied to the live Supabase project. CI applies it to a disposable PostgreSQL 17 database and exercises trigger enqueue, pending-job coalescing, claim/renew/complete/retry, source-lease fencing and private-role permissions. The actual Supabase staging login and role membership still require separate validation.
 - A labelled privacy precision/recall suite, multi-language validation and independent review remain necessary.
 - Before public retrieval, add freshness monitoring, active-generation/source-version validation, citation grounding evaluations, no-answer behaviour, prompt-injection tests and full deletion/reconciliation checks.

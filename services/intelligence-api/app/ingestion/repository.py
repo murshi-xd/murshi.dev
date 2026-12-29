@@ -113,7 +113,7 @@ class PostgresIndexRepository:
                 "application_name": "murshi-intelligence-indexer",
                 "idle_in_transaction_session_timeout": "10000",
             },
-            init=initialise,
+            setup=initialise,
         )
         return cls(pool)
 

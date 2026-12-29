@@ -6,12 +6,16 @@ on:
       - feat/seo-aeo-production
     paths:
       - "services/intelligence-api/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - ".github/workflows/intelligence-api.yml"
   push:
     branches:
       - feat/intelligence-engine
     paths:
       - "services/intelligence-api/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
       - ".github/workflows/intelligence-api.yml"
 
 permissions:
@@ -55,3 +59,66 @@ jobs:
 
       - name: Build indexer worker container
         run: docker build --file Dockerfile.worker --tag murshi-intelligence-worker:ci .
+
+  postgres-migration:
+    name: PostgreSQL 17 outbox migration smoke test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: murshi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d murshi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Create Supabase role and CMS table fixtures
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: murshi_test
+        run: |
+          psql --set ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN BYPASSRLS;
+          CREATE TABLE public.content_entries (
+            id uuid PRIMARY KEY,
+            status text NOT NULL
+          );
+          GRANT SELECT, INSERT, UPDATE, DELETE ON public.content_entries TO service_role;
+          SQL
+
+      - name: Apply outbox migration to disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: murshi_test
+        run: psql --set ON_ERROR_STOP=1 --file supabase/migrations/20261229033000_intelligence_public_index_outbox.sql
+
+      - name: Verify role boundaries, trigger, leases, acknowledgements and DLQ
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: murshi_test
+        run: psql --set ON_ERROR_STOP=1 --file supabase/tests/intelligence_public_index_outbox.sql
