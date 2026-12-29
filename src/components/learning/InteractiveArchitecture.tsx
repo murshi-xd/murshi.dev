@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import '@xyflow/react/style.css';
 import {
   Background,
   BackgroundVariant,
