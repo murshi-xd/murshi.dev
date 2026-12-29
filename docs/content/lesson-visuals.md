@@ -68,6 +68,63 @@ Supported chart types are `line`, `bar` and `area`. A chart must include a title
 
 Every chart is accompanied by a `View chart data` table so the underlying values remain available to keyboard, screen-reader and text-only users. Charts use Recharts' accessibility layer and disable non-essential entrance animations.
 
+
+
+## Editorial-grade visual blocks
+
+### Layered architecture infographic
+
+Use `architecture` for the reference style of layered system diagrams: numbered layers, coloured component cards, cross-cutting side panels and a legend. Use concise component responsibilities rather than product logos or decorative labels. A layer can contain up to five component cards, and a visual can contain up to seven layers.
+
+Supported accents are `blue`, `teal`, `green`, `violet`, `amber` and `rose`. Supported icon keys are deliberately allow-listed (for example `app`, `server`, `database`, `shield`, `brain`, `workflow`, `search`, `tool`, `chart`, `file`, `user`, `queue`, `cloud`, `code`, `network`). Unknown icons are rejected by Zod.
+
+### Interactive architecture
+
+Use `interactive_diagram` when selecting a component materially improves understanding. Each node supplies a stable ID, title, short description, optional detail, icon, accent and canvas coordinates. Edges reference existing node IDs and are marked as `solid` or `dashed`.
+
+The React Flow renderer supports pan, zoom, a minimap, selected-node inspection and a mobile tap-to-inspect component list. Nodes are not draggable or connectable by learners. Keep a plain-language description and explanatory node details so the interaction is not the only source of information.
+
+### Process walkthrough
+
+Use `process_flow` for request lifecycles, algorithm steps and multi-stage decisions. Each step has a title, explanation, icon and optional expanded detail. Learners can select a step or move forward and backward; the component respects reduced-motion preferences.
+
+### Concept infographic
+
+Use `infographic` for two to eight concise cards that compare stages, responsibilities, trade-offs or properties. It supports a title, optional subtitle, numbered cards, colour accents and a takeaway. Do not turn long prose into cards merely to fill space.
+
+### Mathematics
+
+Use `math` for LaTeX expressions. Every formula requires a plain-language description. KaTeX renders HTML and MathML with untrusted markup disabled. Keep equations short enough to read on a phone.
+
+### Code
+
+Code blocks render through Shiki on the server using a fixed language allow-list and a fixed theme. Code content remains text; it is never executed by the lesson renderer. Runnable exercises require a separate sandbox and explicit resource/security controls.
+
+## Responsive and accessibility behaviour
+
+- Architecture cards reflow into a single-column layout for narrow screens; component cards use two columns where space allows.
+- Interactive architecture includes a mobile list of selectable components as an alternative to the pan/zoom canvas.
+- Process-flow stages have labelled controls and a visible current-step indicator.
+- Motion-based reveals respect `prefers-reduced-motion`.
+- Charts include a data table. Math and complex images include descriptions. Diagrams require descriptions adjacent to the visual.
+- All visual block headings use unique IDs so a lesson can include multiple visuals without duplicate HTML IDs.
+- Visual CSS and the React Flow/KaTeX styles load with lesson visual components rather than being part of the global site stylesheet.
+- Architecture colours are not the sole carrier of meaning: layer titles, component labels and flow legends remain visible.
+
+## Package choices
+
+| Package | Pinned version | Use |
+| --- | --- | --- |
+| `mermaid` | 12.4.1 | Text-defined technical diagrams |
+| `recharts` | 3.11.3 | Responsive SVG data charts |
+| `@xyflow/react` | 13.1.0 | Interactive node and edge architecture maps |
+| `motion` | 15.0.3 | Reduced-motion-aware staged transitions |
+| `shiki` | 4.6.1 | Server-side syntax highlighting |
+| `katex` | 0.19.4 | Mathematical notation |
+| `react-is` | 19.3.1 | Recharts peer dependency aligned with React 19 |
+
+The lesson visual renderer lazy-loads specialised components by block type. React Flow is not loaded for lessons without interactive diagrams; Recharts is not loaded when there is no chart; KaTeX styles load with math content. The global site stylesheet does not include the lesson-only visual styles.
+
 ## Storage setup
 
 The `lesson-media` bucket is provisioned in Supabase through a versioned migration. Its current configuration is:
@@ -102,7 +159,7 @@ CMS changes use the existing 60-second content revalidation window. Adding a new
 - **react-is 19.3.1**: aligned with the project's React 19.3.1 runtime, as required by Recharts' peer dependency.
 - **Next.js Image**: used for asset sizing, lazy loading and image optimisation. No additional image component dependency is needed.
 
-All three visual content types are validated before rendering. Mermaid does not execute arbitrary lesson JavaScript, and chart blocks cannot supply component names, callbacks or external data URLs.
+Every visual block is validated by the lesson Zod schema before rendering. Lesson data cannot supply arbitrary React components, callbacks or executable JavaScript. Architecture, diagram and infographic blocks use constrained icon, accent and connector enums. Interactive graph edges must reference known node IDs.
 
 
 ### Architecture infographic
