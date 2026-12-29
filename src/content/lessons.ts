@@ -17,6 +17,19 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     items: z.array(z.string().min(1)).min(1),
   }),
   z.object({
+    type: z.literal('infographic'),
+    title: z.string().min(1).max(140),
+    subtitle: z.string().max(180).optional(),
+    items: z.array(z.object({
+      number: z.string().max(8).optional(),
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(220),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+    })).min(2).max(8),
+    takeaway: z.string().max(500).optional(),
+  }),
+  z.object({
     type: z.literal('architecture'),
     variant: z.enum(['layered', 'pipeline']),
     title: z.string().min(1).max(140),
