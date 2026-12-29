@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { getPublicCmsEntries, type CmsEntry } from '@/lib/cms';
 import { articleSchema, getArticlesForReview, type Article } from '@/content/articles';
 import { courseSchema, getCourses, type Course } from '@/content/courses';
-import { lessonSchema, getLessons, type Lesson } from '@/content/lessons';
+import { lessonSchema, type Lesson } from '@/content/lessons';
 import { learningPathSchema, learningPaths, type LearningPath } from '@/content/learning-paths';
 import { projectSchema, getProjects, type Project } from '@/content/projects';
 import { profileSchema, profile, type Profile } from '@/content/profile';
