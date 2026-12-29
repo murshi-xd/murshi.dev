@@ -8,11 +8,47 @@ import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
 import { loadPublicCourseBySlug, loadPublicCourses } from '@/content/cms-readers';
+import type { Course } from '@/content/courses';
 import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type CoursePageProps = {
   params: Promise<{ slug: string }>;
 };
+
+type SupportingItem = NonNullable<Course['supportingItems']>[number];
+
+function SupportingItemsList({ items, heading }: { items: SupportingItem[]; heading: string }) {
+  if (items.length === 0) return null;
+
+  return (
+    <section className="mt-4 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4">
+      <h5 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">{heading}</h5>
+      <ul className="mt-3 space-y-3">
+        {items.map((item, index) => {
+          const longForm = item.kind === 'appendix' || item.kind === 'section' || item.text.length > 320;
+          return (
+            <li key={`${item.kind}-${item.sequenceOrder}-${index}`} className="text-sm text-slate-300">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">
+                {item.kind.replaceAll('_', ' ')}
+              </p>
+              {longForm ? (
+                <details className="mt-1">
+                  <summary className="cursor-pointer font-medium text-slate-200">{item.title}</summary>
+                  <div className="mt-3 whitespace-pre-wrap text-xs leading-6 text-slate-400">{item.text}</div>
+                </details>
+              ) : (
+                <>
+                  <p className="mt-1 font-medium text-slate-200">{item.title}</p>
+                  {item.text ? <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-400">{item.text}</p> : null}
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 export const dynamicParams = true;
 export const revalidate = 60;
@@ -135,6 +171,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                       ) : null}
                       <h3 className="mt-1 font-heading text-lg font-semibold text-white">{phase.title}</h3>
                       {phase.summary ? <p className="mt-2 text-sm leading-6 text-slate-400">{phase.summary}</p> : null}
+                      <SupportingItemsList items={phase.supportingItems ?? []} heading="Phase projects and practice" />
 
                       {phase.modules.length > 0 ? (
                         <div className="mt-5 space-y-4">
@@ -171,6 +208,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                                               <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
                                             )}
                                             {lesson.summary ? <p className="mt-1 text-xs leading-5 text-slate-500">{lesson.summary}</p> : null}
+                                            <SupportingItemsList items={lesson.supportingItems ?? []} heading="Topic details and practice" />
                                             <p className={`mt-2 text-xs font-semibold tracking-wide ${lesson.status === 'published' ? 'text-emerald-300' : 'text-slate-400'}`}>
                                               {lesson.status === 'published' ? 'Available' : 'Coming soon'}
                                             </p>
@@ -181,6 +219,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                                   ) : (
                                     <p className="mt-3 text-xs leading-5 text-slate-500">Chapter outlines will be added here as this module is developed.</p>
                                   )}
+                                  <SupportingItemsList items={module.supportingItems ?? []} heading="Module exercises and interview practice" />
                                 </div>
                               </div>
                             </div>
@@ -196,6 +235,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 </Card>
               ))}
             </div>
+            <SupportingItemsList items={course.supportingItems ?? []} heading="Programme references, capstones and completion framework" />
           </div>
         </Container>
       </section>
