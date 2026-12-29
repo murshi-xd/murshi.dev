@@ -345,27 +345,50 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
       && block.style === 'ordered'
       && block.items[0]?.startsWith('Authenticate the caller'),
     [{
-      type: 'diagram',
+      type: 'architecture',
+      variant: 'pipeline',
       title: 'Assemble only the context this request needs',
+      subtitle: 'The request is constructed deliberately, not by replaying everything',
       description: 'The backend starts with an authenticated caller, selects permitted records, trims conversation history, retrieves relevant evidence, applies privacy and token-budget rules, and only then constructs the model request.',
-      source: [
-        'flowchart TD',
-        '  A[Authenticated caller] --> B[Load permitted records]',
-        '  B --> C[Select relevant conversation state]',
-        '  C --> D[Retrieve relevant evidence]',
-        '  D --> E[Apply privacy and token budget]',
-        '  E --> F[Label untrusted content and tool results]',
-        '  F --> G[Assemble model request]',
-        '  G --> H[Call model]',
-        '  B -. access denied .-> X[Reject request]',
-        '  E -. sensitive or excessive .-> Y[Filter or summarise]',
-      ].join('\n'),
+      layers: [
+        { id: 'sources', number: 1, title: 'Trusted inputs', description: 'Collect candidate information from authorised sources.', accent: 'blue', components: [
+          { id: 'caller', title: 'Authenticated caller', description: 'Identity and current request.', icon: 'user' },
+          { id: 'records', title: 'Permitted records', description: 'Only data the caller can access.', icon: 'database' },
+          { id: 'sources-docs', title: 'Knowledge sources', description: 'Approved documents and references.', icon: 'file' },
+        ]},
+        { id: 'selection', number: 2, title: 'Relevance selection', description: 'Select a sufficient, focused subset for this request.', accent: 'teal', components: [
+          { id: 'history', title: 'Conversation state', description: 'Relevant recent messages or a summary.', icon: 'workflow' },
+          { id: 'retrieval', title: 'Evidence retrieval', description: 'Documents relevant to the current question.', icon: 'search' },
+          { id: 'tools', title: 'Application data', description: 'Trusted state from domain services.', icon: 'server' },
+        ]},
+        { id: 'prepare', number: 3, title: 'Context preparation', description: 'Apply boundaries before sending content to a model.', accent: 'violet', components: [
+          { id: 'privacy', title: 'Privacy filtering', description: 'Remove or transform unnecessary sensitive fields.', icon: 'shield' },
+          { id: 'tokens', title: 'Token budget', description: 'Reserve space for instructions and output.', icon: 'chart' },
+          { id: 'labels', title: 'Trust labels', description: 'Separate instructions from untrusted retrieved text.', icon: 'file' },
+        ]},
+        { id: 'request', number: 4, title: 'Model request', description: 'Send only the context required for the task.', accent: 'green', components: [
+          { id: 'prompt', title: 'Instruction assembly', description: 'Combine role, task and response contract.', icon: 'code' },
+          { id: 'model', title: 'Model invocation', description: 'Call the selected provider and model.', icon: 'brain' },
+        ]},
+      ],
+      sidePanels: [
+        { title: 'Cross-cutting guardrails', accent: 'amber', items: [
+          { title: 'Access control', description: 'Never retrieve data before checking permission.', icon: 'shield' },
+          { title: 'Privacy', description: 'Minimise sensitive context.', icon: 'user' },
+          { title: 'Budget and quality', description: 'Track context size and retrieval relevance.', icon: 'chart' },
+        ]},
+      ],
+      legend: [
+        { style: 'solid', label: 'Context selection and assembly' },
+        { style: 'boundary', label: 'Privacy and permission boundary' },
+      ],
     }],
+
   );
 
   blocks = insertAfter(
     blocks,
-    (block) => block.type === 'diagram' && block.title === 'Assemble only the context this request needs',
+    (block) => block.type === 'architecture' && block.title === 'Assemble only the context this request needs',
     [{
       type: 'knowledge_check',
       question: 'Why is sending the entire conversation history on every request often a poor default?',
