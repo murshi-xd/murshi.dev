@@ -3,15 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
-import { LessonDiagram } from '@/components/learning/LessonDiagram';
-import { LessonChart } from '@/components/learning/LessonChart';
-import { LessonPractice } from '@/components/learning/LessonPractice';
-import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
-import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
-import { ArchitectureInfographic } from '@/components/learning/ArchitectureInfographic';
-import { InteractiveArchitecture } from '@/components/learning/InteractiveArchitecture';
-import { ProcessFlow } from '@/components/learning/ProcessFlow';
-import { LessonInfographic } from '@/components/learning/LessonInfographic';
+import { LessonVisualBlock } from '@/components/learning/LessonVisualBlock';
 import { LessonMath } from '@/components/learning/LessonMath';
 import { LessonCodeBlock } from '@/components/learning/LessonCodeBlock';
 import { applyLessonTeachingReview } from '@/content/lesson-reviews';
@@ -93,13 +85,15 @@ function LessonBlock({ block }: { block: LessonBlock }) {
         : <ul className="list-disc space-y-3 pl-6 marker:text-blue-300">{items}</ul>;
     }
     case 'architecture':
-      return <ArchitectureInfographic block={block} />;
     case 'interactive_diagram':
-      return <InteractiveArchitecture block={block} />;
     case 'process_flow':
-      return <ProcessFlow block={block} />;
     case 'infographic':
-      return <LessonInfographic block={block} />;
+    case 'diagram':
+    case 'chart':
+    case 'worked_example':
+    case 'knowledge_check':
+    case 'practice':
+      return <LessonVisualBlock block={block} />;
     case 'math':
       return <LessonMath block={block} />;
     case 'image': {
