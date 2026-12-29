@@ -61,7 +61,7 @@ export default async function LearnPage() {
           </div>
           <div className="learn-overview-item">
             <strong>{comingSoonLessons.length}</strong>
-            <span>Coming soon lessons</span>
+            <span>Planned chapters</span>
           </div>
         </div>
       </PageHero>
@@ -139,7 +139,7 @@ export default async function LearnPage() {
                                 <div>
                                   <h3>{course.title}</h3>
                                   <p>
-                                    {course.modules.length} modules · {availableCount} available lessons · {comingSoonCount} coming soon
+                                    {course.phases.length} phases · {course.modules.length} modules · {availableCount} available chapters · {comingSoonCount} planned chapters
                                   </p>
                                 </div>
                                 <Link href={'/courses/' + course.slug} aria-label={'View ' + course.title + ' outline'}>
