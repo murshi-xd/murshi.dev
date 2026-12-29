@@ -110,6 +110,21 @@ export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) 
           />
         </ReactFlow>
       </div>
+      <div className="lesson-flow-mobile-list" aria-label="Architecture components">
+        {nodes.map((node) => (
+          <button
+            type="button"
+            key={node.id}
+            className="lesson-flow-mobile-item"
+            data-accent={node.data.accent}
+            aria-pressed={selectedId === node.id}
+            onClick={() => setSelectedId(node.id)}
+          >
+            <span><VisualIcon name={node.data.icon} size={20}/></span>
+            <span><strong>{node.data.title}</strong><small>{node.data.description}</small></span>
+          </button>
+        ))}
+      </div>
       {selectedNode ? (
         <div className="lesson-flow-inspector" aria-live="polite">
           <span className="lesson-visual-kicker">Selected component</span>
