@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.config import Settings
@@ -57,6 +57,20 @@ def create_app(
     app.state.settings = resolved_settings
     app.state.nonce_store = resolved_nonce_store
     app.state.privacy_pipeline = privacy_pipeline
+
+    @app.exception_handler(RequestValidationError)
+    async def safe_validation_error(
+        _: Request,
+        __: RequestValidationError,
+    ) -> JSONResponse:
+        # FastAPI's default validation payload can include raw invalid input.
+        # Keep malformed visitor content out of error responses.
+        error = ErrorResponse(
+            code="INVALID_REQUEST",
+            message="The request could not be validated.",
+            trace_id=str(uuid4()),
+        )
+        return JSONResponse(status_code=422, content=error.model_dump())
 
     @app.middleware("http")
     async def request_safety_headers(request: Request, call_next):
