@@ -99,20 +99,22 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               </p>
             </Card>
 
-            <div className="mt-8">
-              <div className="flex items-center gap-2">
-                <ListChecks size={18} className="text-blue-300" aria-hidden="true" />
-                <h2 className="font-heading text-lg font-semibold text-white">Learning outcomes</h2>
+            {course.outcomes.length > 0 ? (
+              <div className="mt-8">
+                <div className="flex items-center gap-2">
+                  <ListChecks size={18} className="text-blue-300" aria-hidden="true" />
+                  <h2 className="font-heading text-lg font-semibold text-white">Learning outcomes</h2>
+                </div>
+                <ul className="mt-4 space-y-3">
+                  {course.outcomes.map((outcome) => (
+                    <li key={outcome} className="flex gap-3 text-sm leading-6 text-slate-300">
+                      <CheckCircle2 size={16} className="mt-1 shrink-0 text-blue-300" aria-hidden="true" />
+                      {outcome}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul className="mt-4 space-y-3">
-                {course.outcomes.map((outcome) => (
-                  <li key={outcome} className="flex gap-3 text-sm leading-6 text-slate-300">
-                    <CheckCircle2 size={16} className="mt-1 shrink-0 text-blue-300" aria-hidden="true" />
-                    {outcome}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            ) : null}
           </div>
 
           <div>
@@ -121,46 +123,79 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
               <h2 className="font-heading text-xl font-semibold text-white">Curriculum outline</h2>
             </div>
             <div className="mt-5 space-y-4">
-              {course.modules.map((module, moduleIndex) => (
-                <Card key={module.slug} className="border-white/10 p-5 sm:p-6">
+              {course.phases.map((phase, phaseIndex) => (
+                <Card key={phase.slug} className="border-white/10 p-5 sm:p-6">
                   <div className="flex items-start gap-4">
                     <span className="font-mono text-xs text-blue-300">
-                      {String(moduleIndex + 1).padStart(2, '0')}
+                      {String(phase.sequenceOrder ?? phaseIndex + 1).padStart(2, '0')}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-heading text-lg font-semibold text-white">{module.title}</h3>
-                      <p className="mt-2 text-sm leading-6 text-slate-400">{module.summary}</p>
-                      <ol className="mt-5 space-y-3 border-t border-white/[0.08] pt-4">
-                        {module.lessons.map((lesson) => (
-                          <li key={lesson.slug} className="flex items-start gap-3">
-                            {lesson.status === 'published' ? (
-                              <CheckCircle2 size={15} className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" />
-                            ) : (
-                              <Clock3 size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
-                            )}
-                            <div className="min-w-0">
-                              {lesson.status !== 'published' ? (
-                                <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
-                              ) : (
-                                <Link
-                                  href={`/courses/${course.slug}/lessons/${lesson.slug}`}
-                                  className="text-sm font-semibold text-blue-300 hover:text-white"
-                                >
-                                  {lesson.title}
-                                </Link>
-                              )}
-                              <p className="mt-1 text-xs leading-5 text-slate-500">{lesson.summary}</p>
-                              <p className={`mt-2 text-xs font-semibold tracking-wide ${lesson.status === 'published' ? 'text-emerald-300' : 'text-slate-400'}`}>
-                                {lesson.status === 'published' ? 'Available' : 'Coming soon'}
-                              </p>
+                      {phase.sourceLabel ? (
+                        <p className="text-xs font-semibold uppercase tracking-wide text-blue-300">{phase.sourceLabel}</p>
+                      ) : null}
+                      <h3 className="mt-1 font-heading text-lg font-semibold text-white">{phase.title}</h3>
+                      {phase.summary ? <p className="mt-2 text-sm leading-6 text-slate-400">{phase.summary}</p> : null}
+
+                      {phase.modules.length > 0 ? (
+                        <div className="mt-5 space-y-4">
+                          {phase.modules.map((module, moduleIndex) => (
+                            <div key={module.slug} className="rounded-xl border border-white/[0.08] p-4">
+                              <div className="flex items-start gap-3">
+                                <span className="font-mono text-xs text-slate-500">
+                                  {String(module.sequenceOrder ?? moduleIndex + 1).padStart(2, '0')}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  {module.sourceLabel ? (
+                                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{module.sourceLabel}</p>
+                                  ) : null}
+                                  <h4 className="font-semibold text-slate-100">{module.title}</h4>
+                                  {module.summary ? <p className="mt-1 text-sm leading-6 text-slate-400">{module.summary}</p> : null}
+                                  {module.lessons.length > 0 ? (
+                                    <ol className="mt-4 space-y-3 border-t border-white/[0.08] pt-4">
+                                      {module.lessons.map((lesson) => (
+                                        <li key={lesson.slug} className="flex items-start gap-3">
+                                          {lesson.status === 'published' ? (
+                                            <CheckCircle2 size={15} className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" />
+                                          ) : (
+                                            <Clock3 size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
+                                          )}
+                                          <div className="min-w-0">
+                                            {lesson.status === 'published' ? (
+                                              <Link
+                                                href={`/courses/${course.slug}/lessons/${lesson.slug}`}
+                                                className="text-sm font-semibold text-blue-300 hover:text-white"
+                                              >
+                                                {lesson.title}
+                                              </Link>
+                                            ) : (
+                                              <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
+                                            )}
+                                            {lesson.summary ? <p className="mt-1 text-xs leading-5 text-slate-500">{lesson.summary}</p> : null}
+                                            <p className={`mt-2 text-xs font-semibold tracking-wide ${lesson.status === 'published' ? 'text-emerald-300' : 'text-slate-400'}`}>
+                                              {lesson.status === 'published' ? 'Available' : 'Coming soon'}
+                                            </p>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  ) : (
+                                    <p className="mt-3 text-xs leading-5 text-slate-500">Chapter outlines will be added here as this module is developed.</p>
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                          </li>
-                        ))}
-                      </ol>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-sm leading-6 text-slate-500">
+                          The phase is mapped. Its module and chapter outlines will be added progressively.
+                        </p>
+                      )}
                     </div>
                   </div>
                 </Card>
               ))}
+            </div>
             </div>
           </div>
         </Container>
