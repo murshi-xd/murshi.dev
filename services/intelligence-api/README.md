@@ -39,6 +39,23 @@ From this directory:
 
 The API is not ready unless the service key configuration is valid, Redis is reachable and the Presidio/spaCy privacy pipeline initialises successfully. Liveness remains available when dependencies are unavailable.
 
+## Privacy boundary
+
+All visitor text and supplied conversation history is processed by the privacy pipeline before any future model or retrieval provider boundary. The current release uses non-reversible, entity-typed replacement placeholders; it does not retain token-to-identity mappings. High-risk credential patterns are blocked. Audit records contain only trace/policy metadata and detected entity category counts.
+
+The configured detector currently targets English text using the pinned `en_core_web_sm` model and custom UK recognisers. It is not a guarantee that all personal or special-category data will be detected. Multilingual recognisers, labelled precision/recall measurement, durable protected audit storage, and a live provider adapter remain follow-up work. The chat route stays disabled until those subsequent controls are reviewed.
+
+## Verification
+
+From this directory run:
+
+```bash
+python -m compileall -q app tests
+python -m pytest -q
+```
+
+The privacy tests include synthetic email, telephone, person-name, UK identifier, health-context and credential examples; they also assert sanitisation of conversation history, metadata-only audit output, provider-egress typing, output DLP and fail-closed detector/audit behaviour. Synthetic test inputs are not production quality metrics.
+
 ## Endpoints
 
 - `GET /health/live`: process liveness only; does not assert dependencies are healthy.
