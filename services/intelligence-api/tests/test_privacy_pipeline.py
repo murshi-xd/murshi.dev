@@ -270,3 +270,36 @@ def test_unicode_and_invisible_control_normalisation() -> None:
     assert "\u200b" not in normalised
     assert "\x00" not in normalised
     assert "Email" in normalised
+
+
+def test_residual_detector_does_not_flag_clean_email_phone_sentence(
+    real_detector: PresidioDetectionEngine,
+) -> None:
+    from app.privacy.pipeline import _residual_findings, resolve_overlaps
+
+    text = "Email alice@example.com or call +44 7700 900123."
+    findings = resolve_overlaps(real_detector.detect(text))
+    safe_text = AnonymizerEngine().anonymize(
+        text=text,
+        analyzer_results=[
+            __import__("presidio_analyzer").RecognizerResult(
+                entity_type=item.entity_type,
+                start=item.start,
+                end=item.end,
+                score=item.score,
+            )
+            for item in findings
+        ],
+        operators={
+            item.entity_type: __import__(
+                "presidio_anonymizer.entities", fromlist=["OperatorConfig"]
+            ).OperatorConfig("replace", {"new_value": f"[{item.entity_type}]"})
+            for item in findings
+        },
+    ).text
+
+    residual = _residual_findings(real_detector, safe_text)
+
+    assert residual == [], [
+        (item.entity_type, safe_text[item.start:item.end]) for item in residual
+    ]
