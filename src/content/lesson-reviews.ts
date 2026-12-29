@@ -75,7 +75,6 @@ function reviewLandscape(lesson: Lesson): Lesson {
       ],
       legend: [
         { style: 'solid', label: 'Primary request and data flow' },
-        { style: 'dashed', label: 'Feedback and cross-layer signals' },
         { style: 'boundary', label: 'Cross-cutting control boundary' },
       ],
     };
