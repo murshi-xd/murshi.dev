@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import secrets
 import time
@@ -10,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.middleware import MaxRequestBodySizeMiddleware
 from app.security import create_signature
 
 
@@ -241,12 +243,37 @@ def test_declared_oversized_request_is_rejected_before_body_parsing(
 
     assert response.status_code == 413
 
-def test_chunked_oversized_request_cannot_bypass_body_limit(client: TestClient) -> None:
-    body_chunks = iter((b"x" * 40_000, b"x" * 40_000))
-    response = client.post(
-        "/v1/chat",
-        content=body_chunks,
-        headers={"Content-Type": "application/json"},
-    )
+def test_chunked_oversized_request_cannot_bypass_body_limit() -> None:
+    async def exercise_middleware() -> list[dict[str, object]]:
+        messages = iter(
+            (
+                {"type": "http.request", "body": b"x" * 40_000, "more_body": True},
+                {"type": "http.request", "body": b"x" * 40_000, "more_body": True},
+            )
+        )
+        sent: list[dict[str, object]] = []
 
-    assert response.status_code == 413
+        async def receive() -> dict[str, object]:
+            return next(messages)
+
+        async def inner_app(scope, receive_channel, send_channel) -> None:
+            await receive_channel()
+            await receive_channel()
+
+        async def send(message: dict[str, object]) -> None:
+            sent.append(message)
+
+        middleware = MaxRequestBodySizeMiddleware(inner_app, max_body_size=65_536)
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "path": "/v1/chat",
+            "headers": [(b"transfer-encoding", b"chunked")],
+        }
+        await middleware(scope, receive, send)
+        return sent
+
+    messages = asyncio.run(exercise_middleware())
+
+    assert messages[0]["type"] == "http.response.start"
+    assert messages[0]["status"] == 413
