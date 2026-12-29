@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from uuid import uuid4
@@ -11,8 +12,19 @@ from fastapi.responses import JSONResponse
 from app.config import Settings
 from app.middleware import MaxRequestBodySizeMiddleware
 from app.privacy.pipeline import PrivacyPipeline
-from app.schemas import ChatRequest, ErrorResponse, HealthResponse
+from app.schemas import (
+    ChatRequest,
+    ErrorResponse,
+    HealthResponse,
+    RetrievalRequest,
+    RetrievalResponse,
+)
+from app.retrieval.runtime import build_retrieval_runtime
+from app.retrieval.service import RetrievalService, RetrievalUnavailable
 from app.security import NonceStore, RedisNonceStore, require_internal_request
+
+
+logger = logging.getLogger("murshi.api")
 
 
 @lru_cache(maxsize=1)
@@ -24,6 +36,7 @@ def create_app(
     settings: Settings | None = None,
     nonce_store: NonceStore | None = None,
     privacy_pipeline: PrivacyPipeline | None = None,
+    retrieval_service: RetrievalService | None = None,
 ) -> FastAPI:
     resolved_settings = settings or Settings.from_env()
     owns_nonce_store = nonce_store is None and resolved_settings.redis_url is not None
@@ -35,21 +48,34 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(application: FastAPI):
-        # Load the PII/NLP model during startup, never on the request path.
-        # Failure leaves the process live but not ready; chat remains fail-closed.
         if application.state.privacy_pipeline is None:
             try:
                 application.state.privacy_pipeline = _default_privacy_pipeline()
             except Exception:
                 application.state.privacy_pipeline = None
+
+        if (
+            application.state.privacy_pipeline is not None
+            and application.state.retrieval_service is None
+        ):
+            try:
+                runtime = await build_retrieval_runtime(application.state.privacy_pipeline)
+                if runtime is not None:
+                    application.state.retrieval_runtime = runtime
+                    application.state.retrieval_service = runtime.service
+            except Exception:
+                logger.error("retrieval_runtime_initialisation_failed")
         yield
+        runtime = application.state.retrieval_runtime
+        if runtime is not None:
+            await runtime.close()
         if owns_nonce_store and isinstance(resolved_nonce_store, RedisNonceStore):
             await resolved_nonce_store.close()
 
     docs_enabled = resolved_settings.environment != "production"
     app = FastAPI(
         title="Murshi.dev Intelligence API",
-        version="0.2.0",
+        version="0.3.0",
         docs_url="/docs" if docs_enabled else None,
         redoc_url="/redoc" if docs_enabled else None,
         openapi_url="/openapi.json" if docs_enabled else None,
@@ -58,14 +84,14 @@ def create_app(
     app.state.settings = resolved_settings
     app.state.nonce_store = resolved_nonce_store
     app.state.privacy_pipeline = privacy_pipeline
+    app.state.retrieval_service = retrieval_service
+    app.state.retrieval_runtime = None
 
     @app.exception_handler(RequestValidationError)
     async def safe_validation_error(
         _: Request,
         __: RequestValidationError,
     ) -> JSONResponse:
-        # FastAPI's default validation payload can include raw invalid input.
-        # Keep malformed visitor content out of error responses.
         error = ErrorResponse(
             code="INVALID_REQUEST",
             message="The request could not be validated.",
@@ -81,7 +107,6 @@ def create_app(
         response.headers["X-Request-ID"] = str(uuid4())
         return response
 
-    # Added after the HTTP middleware so this ASGI guard wraps request-body parsing.
     app.add_middleware(
         MaxRequestBodySizeMiddleware,
         max_body_size=resolved_settings.max_request_bytes,
@@ -149,14 +174,76 @@ def create_app(
             )
             return JSONResponse(status_code=422, content=error.model_dump())
 
-        # The PII shield is now active, but no LLM or retrieval provider is
-        # connected in this milestone. Sanitised content is not persisted.
         error = ErrorResponse(
             code="CHAT_PIPELINE_NOT_CONFIGURED",
-            message="The assistant pipeline is not enabled yet.",
+            message="The assistant generation pipeline is not enabled yet.",
             trace_id=trace_id,
         )
         return JSONResponse(status_code=503, content=error.model_dump())
+
+    @app.post(
+        "/v1/retrieve",
+        response_model=RetrievalResponse,
+        dependencies=[Depends(require_internal_request)],
+        include_in_schema=docs_enabled,
+    )
+    async def retrieve(payload: RetrievalRequest, request: Request):
+        trace_id = str(uuid4())
+        pipeline: PrivacyPipeline | None = request.app.state.privacy_pipeline
+        if pipeline is None:
+            error = ErrorResponse(
+                code="PRIVACY_PIPELINE_UNAVAILABLE",
+                message="Privacy controls are unavailable; the request was not processed.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=503, content=error.model_dump())
+
+        privacy_input = ChatRequest(
+            conversation_id=None,
+            page_path="/",
+            mode="general",
+            message=payload.query,
+            history=[],
+        )
+        decision = pipeline.sanitize_chat_request(privacy_input, trace_id=trace_id)
+        if not decision.allowed or decision.sanitized_request is None:
+            error = ErrorResponse(
+                code=decision.code or "PRIVACY_POLICY_BLOCKED",
+                message="The query could not pass privacy validation.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=422, content=error.model_dump())
+
+        service: RetrievalService | None = request.app.state.retrieval_service
+        if service is None:
+            error = ErrorResponse(
+                code="RETRIEVAL_NOT_CONFIGURED",
+                message="The read-only retrieval service is not enabled.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=503, content=error.model_dump())
+
+        try:
+            return await service.retrieve(
+                decision.sanitized_request,
+                top_k=payload.top_k,
+                trace_id=trace_id,
+            )
+        except RetrievalUnavailable:
+            error = ErrorResponse(
+                code="RETRIEVAL_UNAVAILABLE",
+                message="Current public evidence could not be verified.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=503, content=error.model_dump())
+        except Exception:
+            logger.error("retrieval_request_failed trace_id=%s", trace_id)
+            error = ErrorResponse(
+                code="RETRIEVAL_UNAVAILABLE",
+                message="Current public evidence could not be verified.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=503, content=error.model_dump())
 
     return app
 

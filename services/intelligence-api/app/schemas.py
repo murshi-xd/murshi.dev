@@ -48,6 +48,60 @@ class ChatRequest(BaseModel):
         return self
 
 
+class RetrievalRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    query: str = Field(min_length=1, max_length=4_000)
+    top_k: int = Field(default=6, ge=1, le=12)
+
+
+class RetrievalEvidenceResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    citation_id: str = Field(pattern=r"^EVD-[a-f0-9]{12}$")
+    title: str = Field(min_length=1, max_length=240)
+    content_type: str
+    slug: str
+    canonical_path: str
+    heading: str
+    chunk_index: int = Field(ge=0)
+    excerpt: str = Field(min_length=1, max_length=900)
+    vector_score: float = Field(ge=-1.0, le=1.0)
+    lexical_rank: int | None = Field(default=None, ge=1)
+    fusion_score: float = Field(gt=0)
+    source_version: str = Field(pattern=r"^[a-f0-9]{12}$")
+    source_updated_at: str
+
+
+class RetrievalTraceResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    trace_id: str
+    index_alias: Literal["murshi-public-content"]
+    namespace: Literal["public"]
+    retrieval_strategy: Literal["dense-recall+bm25-rerank+rrf-v1"]
+    embedding_model_version: str
+    privacy_policy_version: str
+    dense_candidate_count: int = Field(ge=0)
+    relevant_candidate_count: int = Field(ge=0)
+    stale_rejected_count: int = Field(ge=0)
+    evidence_count: int = Field(ge=0)
+    min_vector_score: float = Field(ge=-1.0, le=1.0)
+
+
+class RetrievalResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Literal["answerable", "no_answer"]
+    no_answer_reason: Literal[
+        "no_candidates",
+        "low_relevance",
+        "no_current_published_sources",
+    ] | None = None
+    evidence: list[RetrievalEvidenceResponse] = Field(max_length=12)
+    trace: RetrievalTraceResponse
+
+
 class ErrorResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

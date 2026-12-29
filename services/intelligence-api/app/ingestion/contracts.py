@@ -85,7 +85,6 @@ class IndexEvent(BaseModel):
     occurred_at: datetime
 
 
-
 @dataclass(frozen=True, slots=True)
 class ClaimedIndexJob:
     event_id: UUID
@@ -117,6 +116,15 @@ class VectorRecord:
     id: str
     values: tuple[float, ...]
     metadata: dict[str, str | int | float | bool]
+
+
+@dataclass(frozen=True, slots=True)
+class VectorMatch:
+    """Untrusted metadata returned from the vector provider; validate before use."""
+
+    id: str
+    score: float
+    metadata: dict[str, Any]
 
 
 @dataclass(frozen=True, slots=True)

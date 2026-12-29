@@ -10,13 +10,14 @@ from uuid import UUID
 
 import httpx
 
-from app.ingestion.contracts import VectorRecord
+from app.ingestion.contracts import VectorMatch, VectorRecord
 
 
 PINECONE_API_VERSION = "2026-10"
 PUBLIC_NAMESPACE = "public"
 MAX_BATCH_SIZE = 1_000
 SAFE_BATCH_SIZE = 100
+MAX_QUERY_TOP_K = 50
 RETRYABLE_STATUSES = {408, 425, 429, 500, 502, 503, 504}
 
 
@@ -43,7 +44,7 @@ def validate_index_host(value: str) -> str:
 
 
 class PineconeVectorIndex:
-    """Minimal Pinecone vector REST adapter pinned to the 2026-10 data-plane API."""
+    """Minimal Pinecone REST adapter pinned to the 2026-10 data-plane API."""
 
     def __init__(
         self,
@@ -109,6 +110,65 @@ class PineconeVectorIndex:
             if upserted_count != len(batch):
                 raise VectorIndexError("Pinecone upsert count did not match the submitted batch")
 
+    async def query(
+        self,
+        vector: Sequence[float],
+        *,
+        top_k: int = 20,
+    ) -> Sequence[VectorMatch]:
+        if not vector or len(vector) > 4_096:
+            raise VectorIndexError("Query vector dimensions are invalid")
+        values = tuple(float(value) for value in vector)
+        if not all(math.isfinite(value) for value in values):
+            raise VectorIndexError("Query vector contains a non-finite value")
+        if not 1 <= top_k <= MAX_QUERY_TOP_K:
+            raise ValueError("Pinecone query top_k must be between 1 and 50")
+
+        response = await self._request(
+            "POST",
+            "/query",
+            {
+                "vector": list(values),
+                "topK": top_k,
+                "namespace": PUBLIC_NAMESPACE,
+                "includeMetadata": True,
+                "includeValues": False,
+            },
+        )
+        try:
+            payload = response.json()
+            matches = payload.get("matches")
+        except (ValueError, AttributeError):
+            raise VectorIndexError("Pinecone returned an invalid query response") from None
+        if not isinstance(matches, list) or len(matches) > top_k:
+            raise VectorIndexError("Pinecone query response violated the result contract")
+
+        results: list[VectorMatch] = []
+        for item in matches:
+            if not isinstance(item, dict):
+                raise VectorIndexError("Pinecone query result is malformed")
+            vector_id = item.get("id")
+            score = item.get("score")
+            metadata = item.get("metadata")
+            if (
+                not isinstance(vector_id, str)
+                or not vector_id
+                or len(vector_id) > 512
+                or isinstance(score, bool)
+                or not isinstance(score, (int, float))
+                or not math.isfinite(float(score))
+                or not isinstance(metadata, dict)
+            ):
+                raise VectorIndexError("Pinecone query result is malformed")
+            results.append(
+                VectorMatch(
+                    id=vector_id,
+                    score=float(score),
+                    metadata=metadata,
+                )
+            )
+        return results
+
     async def delete_obsolete(self, source_entry_id: UUID, keep_source_version: str) -> None:
         await self._delete_by_filter(
             {
@@ -160,7 +220,6 @@ class PineconeVectorIndex:
                     await asyncio.sleep(self._retry_delay(attempt))
                     continue
                 if not response.is_success:
-                    # Never include the provider response body or request headers in errors.
                     raise VectorIndexError(f"Pinecone request failed with status {response.status_code}")
                 return response
             except asyncio.CancelledError:

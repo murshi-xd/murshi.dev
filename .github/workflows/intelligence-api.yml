@@ -51,7 +51,7 @@ jobs:
       - name: Compile service and tests
         run: python -m compileall -q app tests
 
-      - name: Run API, ingestion, consumer and provider tests
+      - name: Run API, ingestion, consumer, retrieval and provider tests
         run: python -m pytest -q
 
       - name: Build API container
@@ -61,7 +61,7 @@ jobs:
         run: docker build --file Dockerfile.worker --tag murshi-intelligence-worker:ci .
 
   postgres-migration:
-    name: PostgreSQL 17 outbox migration smoke test
+    name: PostgreSQL 17 ingestion and retrieval permissions smoke test
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -105,16 +105,18 @@ jobs:
           GRANT SELECT, INSERT, UPDATE, DELETE ON public.content_entries TO service_role;
           SQL
 
-      - name: Apply outbox migration to disposable PostgreSQL
+      - name: Apply ingestion and retrieval migrations to disposable PostgreSQL
         env:
           PGHOST: localhost
           PGPORT: 5432
           PGUSER: postgres
           PGPASSWORD: postgres
           PGDATABASE: murshi_test
-        run: psql --set ON_ERROR_STOP=1 --file supabase/migrations/20261229033000_intelligence_public_index_outbox.sql
+        run: |
+          psql --set ON_ERROR_STOP=1 --file supabase/migrations/20261229033000_intelligence_public_index_outbox.sql
+          psql --set ON_ERROR_STOP=1 --file supabase/migrations/20261229103000_intelligence_retrieval_read_role.sql
 
-      - name: Verify role boundaries, trigger, leases, acknowledgements and DLQ
+      - name: Verify queue lifecycle and indexer privileges
         env:
           PGHOST: localhost
           PGPORT: 5432
@@ -122,3 +124,12 @@ jobs:
           PGPASSWORD: postgres
           PGDATABASE: murshi_test
         run: psql --set ON_ERROR_STOP=1 --file supabase/tests/intelligence_public_index_outbox.sql
+
+      - name: Verify retrieval role has narrow read-only access
+        env:
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: murshi_test
+        run: psql --set ON_ERROR_STOP=1 --file supabase/tests/intelligence_retrieval_permissions.sql
