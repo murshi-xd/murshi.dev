@@ -83,7 +83,7 @@ export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) 
         <h3 id="interactive-architecture-title">{block.title}</h3>
         <p>{block.description}</p>
       </figcaption>
-      <div className="lesson-flow-canvas">
+      <div className="lesson-flow-canvas" role="group" aria-label={block.title}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -96,7 +96,6 @@ export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) 
           nodesConnectable={false}
           elementsSelectable
           onNodeClick={(_, node) => setSelectedId(node.id)}
-          ariaLabel={block.title}
         >
           <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#34445a"/>
           <Controls showInteractive={false}/>
