@@ -26,31 +26,58 @@ function replaceExercise(
 }
 
 function reviewLandscape(lesson: Lesson): Lesson {
-  let blocks = lesson.blocks.map((block): LessonBlock => {
+  let blocks: LessonBlock[] = lesson.blocks.map((block): LessonBlock => {
     if (block.type !== 'diagram') return block;
     return {
-      ...block,
-      title: 'Trace a complete tool-calling cycle',
-      description: 'The model does not execute application tools itself. It requests a tool; the backend validates the request, checks permissions, executes the service, returns the tool result to the model and then validates the final response.',
-      source: [
-        'flowchart TD',
-        '  A[Customer message] --> B[Authenticate caller]',
-        '  B --> C[Check resource permissions]',
-        '  C --> D[Assemble focused context]',
-        '  D --> E[Send request to model]',
-        '  E --> F{Model requests a tool?}',
-        '  F -- No --> K[Validate final response]',
-        '  F -- Yes --> G[Validate tool name and arguments]',
-        '  G --> H[Authorise operation]',
-        '  H --> I[Execute domain service]',
-        '  I --> J[Return tool result to model]',
-        '  J --> E',
-        '  K --> L[Return response to customer]',
-        '  B -. denied .-> M[Safe denial]',
-        '  C -. denied .-> M',
-        '  G -. invalid .-> N[Reject tool request]',
-        '  H -. denied .-> M',
-      ].join('\n'),
+      type: 'architecture',
+      variant: 'layered',
+      title: 'Core LLM application architecture',
+      subtitle: 'From a customer request to a controlled, observable response',
+      description: 'An LLM application is a coordinated software system. The model is only one component: the application authenticates the caller, assembles permitted context, routes model and tool work, validates outcomes and records evidence.',
+      layers: [
+        { id: 'entry', number: 1, title: 'Experience and access layer', description: 'Accept the request and establish trusted identity.', accent: 'blue', components: [
+          { id: 'client', title: 'Client application', description: 'Collects the user request and presents the result.', icon: 'app' },
+          { id: 'api', title: 'Backend API', description: 'Applies request limits and application rules.', icon: 'server' },
+          { id: 'identity', title: 'Identity and access', description: 'Identifies the caller and permitted resources.', icon: 'shield' },
+        ]},
+        { id: 'orchestration', number: 2, title: 'Orchestration layer', description: 'Coordinates the work required to answer the request.', accent: 'teal', components: [
+          { id: 'context', title: 'Context builder', description: 'Selects relevant history and permitted evidence.', icon: 'workflow' },
+          { id: 'router', title: 'Model router', description: 'Chooses a model and response strategy.', icon: 'network' },
+          { id: 'tools', title: 'Tool adapter', description: 'Validates tool names and argument contracts.', icon: 'tool' },
+        ]},
+        { id: 'model', number: 3, title: 'Model and capability layer', description: 'Generate language and request bounded application capabilities.', accent: 'violet', components: [
+          { id: 'llm', title: 'LLM provider', description: 'Interprets context and produces a response or tool request.', icon: 'brain' },
+          { id: 'domain', title: 'Domain services', description: 'Owns authoritative state and business operations.', icon: 'server' },
+          { id: 'retrieval', title: 'Retrieval service', description: 'Finds relevant knowledge where required.', icon: 'search' },
+        ]},
+        { id: 'data', number: 4, title: 'Data and knowledge layer', description: 'Provides the trusted information used by the application.', accent: 'green', components: [
+          { id: 'operational', title: 'Operational database', description: 'Stores orders, users and application records.', icon: 'database' },
+          { id: 'vector', title: 'Vector index', description: 'Stores embeddings for semantic retrieval.', icon: 'network' },
+          { id: 'sources', title: 'Knowledge sources', description: 'Contains approved documents and reference material.', icon: 'file' },
+        ]},
+        { id: 'quality', number: 5, title: 'Validation and quality layer', description: 'Checks the output before the application relies on it.', accent: 'amber', components: [
+          { id: 'schema', title: 'Schema validation', description: 'Checks types, required fields and output shape.', icon: 'shield' },
+          { id: 'policy', title: 'Business rules', description: 'Checks ownership, permission and allowed state changes.', icon: 'shield' },
+          { id: 'eval', title: 'Evaluation', description: 'Measures answer quality and task success.', icon: 'chart' },
+        ]},
+      ],
+      sidePanels: [
+        { title: 'Governance boundary', accent: 'rose', items: [
+          { title: 'Access control', description: 'Enforces caller and resource permissions.', icon: 'shield' },
+          { title: 'Audit events', description: 'Records important decisions and side effects.', icon: 'file' },
+          { title: 'Human approval', description: 'Adds review gates for sensitive operations.', icon: 'user' },
+        ]},
+        { title: 'Observability and feedback', accent: 'blue', items: [
+          { title: 'Traces and logs', description: 'Shows the path of each request.', icon: 'workflow' },
+          { title: 'Metrics and alerts', description: 'Tracks latency, errors, usage and cost.', icon: 'chart' },
+          { title: 'Regression feedback', description: 'Turns failures into new evaluation cases.', icon: 'search' },
+        ]},
+      ],
+      legend: [
+        { style: 'solid', label: 'Primary request and data flow' },
+        { style: 'dashed', label: 'Feedback and cross-layer signals' },
+        { style: 'boundary', label: 'Cross-cutting control boundary' },
+      ],
     };
   });
 
