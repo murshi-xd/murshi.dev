@@ -391,7 +391,11 @@ class PrivacyPipeline:
 
         try:
             safe_text = self._anonymise(normalised, findings) if findings else normalised
-            if _residual_findings(\n                self._detector,\n                safe_text,\n                allowed_public_person_names=allowed_public_person_names,\n            ):
+            if _residual_findings(
+                self._detector,
+                safe_text,
+                allowed_public_person_names=allowed_public_person_names,
+            ):
                 raise RuntimeError("output DLP verification failed")
         except Exception:
             audited = self._emit_audit(
