@@ -272,7 +272,9 @@ export async function loadPublicCourseBySlug(slug: string): Promise<Course | und
 
 export async function loadPublicLessons(): Promise<Lesson[]> {
   const entries = await getPublicCmsEntries('lesson');
-  if (entries === null) return getLessons();
+  // Without Supabase, the new course outlines are present but no lesson bodies are published.
+  // Keep legacy lesson examples available only to isolated tests, never as public fallback routes.
+  if (entries === null) return [];
 
   const legacyLessons = entries.map((entry) => {
     const content = body(entry);
