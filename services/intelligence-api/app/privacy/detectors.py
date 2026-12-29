@@ -49,6 +49,19 @@ def _is_uk_nhs_number_valid(value: str) -> bool:
     return check_digit == int(digits[9])
 
 
+_NON_PERSON_PERSON_TERMS = {
+    "email",
+    "phone",
+    "call",
+    "text",
+    "message",
+    "contact",
+    "number",
+    "website",
+    "portfolio",
+}
+
+
 _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "PRIVATE_KEY",
@@ -177,6 +190,8 @@ class PresidioDetectionEngine:
                 "DATE_TIME",
             }
             if entity_type in non_pii_ner_types:
+                continue
+            if entity_type == "PERSON" and value.strip().casefold() in _NON_PERSON_PERSON_TERMS:
                 continue
             if entity_type == "CREDIT_CARD" and not _is_luhn_valid(value):
                 continue
