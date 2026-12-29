@@ -18,7 +18,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    conversation_id: str | None = Field(default=None, min_length=16, max_length=64)
+    conversation_id: str | None = Field(\n        default=None,\n        min_length=16,\n        max_length=64,\n        pattern=r"^[A-Za-z0-9_-]{16,64}$",\n    )
     page_path: str = Field(min_length=1, max_length=512)
     mode: ChatMode
     message: str = Field(min_length=1, max_length=4_000)
