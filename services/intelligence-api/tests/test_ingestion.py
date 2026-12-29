@@ -307,6 +307,8 @@ def test_concurrent_job_for_same_source_cannot_acquire_second_lease():
 
 def test_embedding_dimension_mismatch_fails_closed_before_vector_upsert():
     class BadEmbedder:
+        model_version = "bad-embedding-v1"
+
         async def embed_documents(self, texts):
             return [[0.1, 0.2] for _ in texts]
 
