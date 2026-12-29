@@ -2,11 +2,23 @@ import { z } from 'zod';
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+const supportingItemSchema = z.object({
+  kind: z.enum([
+    'phase', 'module', 'chapter', 'topic', 'project', 'exercise', 'interview_question',
+    'completion_criterion', 'reference', 'appendix', 'section', 'checklist_item',
+    'capstone', 'tool_reference', 'role', 'specialisation', 'methodology', 'assessment', 'other',
+  ]),
+  title: z.string().min(1),
+  text: z.string(),
+  sequenceOrder: z.number().int(),
+});
+
 const lessonSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1),
   summary: z.string().default(''),
   status: z.enum(['planned', 'draft', 'published']),
+  supportingItems: z.array(supportingItemSchema).optional(),
 });
 
 const moduleSchema = z.object({
@@ -16,6 +28,7 @@ const moduleSchema = z.object({
   sequenceOrder: z.number().int().optional(),
   sourceLabel: z.string().optional(),
   lessons: z.array(lessonSchema).default([]),
+  supportingItems: z.array(supportingItemSchema).optional(),
 });
 
 const phaseSchema = z.object({
@@ -25,6 +38,7 @@ const phaseSchema = z.object({
   sequenceOrder: z.number().int(),
   sourceLabel: z.string().optional(),
   modules: z.array(moduleSchema).default([]),
+  supportingItems: z.array(supportingItemSchema).optional(),
 });
 
 export const courseSchema = z.object({
@@ -39,6 +53,7 @@ export const courseSchema = z.object({
   phases: z.array(phaseSchema).default([]),
   // Flattened for existing course summaries and lesson-count components.
   modules: z.array(moduleSchema).default([]),
+  supportingItems: z.array(supportingItemSchema).optional(),
 }).superRefine((course, context) => {
   if (course.status !== 'published') return;
 
