@@ -6,7 +6,6 @@ import re
 import time
 from dataclasses import dataclass
 from typing import Protocol
-from urllib.parse import urlsplit
 
 from fastapi import Header, HTTPException, Request
 
@@ -14,6 +13,7 @@ from app.config import Settings
 
 _KEY_ID_PATTERN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _NONCE_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+_TIMESTAMP_PATTERN = re.compile(r"^\d{10}$")
 _SIGNATURE_PATTERN = re.compile(r"^v1=[0-9a-f]{64}$")
 
 
@@ -112,26 +112,25 @@ async def require_internal_request(
     if not settings.readiness_configured:
         raise HTTPException(status_code=503, detail="SERVICE_AUTH_NOT_CONFIGURED")
 
-    if not all((x_service_key_id, x_service_timestamp, x_service_nonce, x_service_signature)):
+    if (
+        x_service_key_id is None
+        or x_service_timestamp is None
+        or x_service_nonce is None
+        or x_service_signature is None
+    ):
         raise _unauthenticated()
-
-    assert x_service_key_id is not None
-    assert x_service_timestamp is not None
-    assert x_service_nonce is not None
-    assert x_service_signature is not None
 
     if _KEY_ID_PATTERN.fullmatch(x_service_key_id) is None:
         raise _unauthenticated()
     if _NONCE_PATTERN.fullmatch(x_service_nonce) is None:
+        raise _unauthenticated()
+    if _TIMESTAMP_PATTERN.fullmatch(x_service_timestamp) is None:
         raise _unauthenticated()
     if _SIGNATURE_PATTERN.fullmatch(x_service_signature) is None:
         raise _unauthenticated()
 
     secret = settings.internal_auth_keys.get(x_service_key_id)
     if secret is None:
-        raise _unauthenticated()
-
-    if not x_service_timestamp.isdecimal():
         raise _unauthenticated()
 
     issued_at = int(x_service_timestamp)
