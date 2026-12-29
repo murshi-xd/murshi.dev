@@ -2590,7 +2590,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   border-radius: 8px;
   background: #152235;
 }
-.lesson-flow-canvas .react-flow__attribution { display: none; }
 .lesson-flow-canvas .react-flow__edge-text { fill: #cbd5e1; font-size: 9px; }
 .lesson-flow-canvas .react-flow__edge-textbg { fill: #10151f; }
 .lesson-flow-handle { width: 7px; height: 7px; border: 1px solid #0c1420; background: #7dd3fc; }
