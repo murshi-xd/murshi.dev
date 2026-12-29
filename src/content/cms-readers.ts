@@ -58,7 +58,7 @@ const curriculumCourseRowSchema = z.object({
 });
 
 async function fetchPublicCurriculumCourses() {
-  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, '');
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!projectUrl && !publishableKey) return null;
@@ -88,7 +88,7 @@ async function fetchPublicCurriculumCourses() {
 }
 
 async function fetchPublicCurriculumLessons(): Promise<Lesson[]> {
-  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, '');
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
 
   if (!projectUrl && !publishableKey) return [];
