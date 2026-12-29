@@ -4,7 +4,8 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Request\nfrom fastapi.exceptions import RequestValidationError
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.config import Settings
