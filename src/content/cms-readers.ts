@@ -45,6 +45,21 @@ const curriculumPhaseRowSchema = z.object({
   curriculum_modules: z.array(curriculumModuleRowSchema).default([]),
 });
 
+const curriculumSupportingItemRowSchema = z.object({
+  id: z.string().uuid(),
+  phase_id: z.string().uuid().nullable(),
+  module_id: z.string().uuid().nullable(),
+  chapter_id: z.string().uuid().nullable(),
+  item_kind: z.enum([
+    'phase', 'module', 'chapter', 'topic', 'project', 'exercise', 'interview_question',
+    'completion_criterion', 'reference', 'appendix', 'section', 'checklist_item',
+    'capstone', 'tool_reference', 'role', 'specialisation', 'methodology', 'assessment', 'other',
+  ]),
+  title: z.string(),
+  exact_text: z.string(),
+  sequence_order: z.number().int(),
+});
+
 const curriculumCourseRowSchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
@@ -55,6 +70,7 @@ const curriculumCourseRowSchema = z.object({
   updated_at: z.string(),
   sort_order: z.number().int(),
   curriculum_phases: z.array(curriculumPhaseRowSchema).default([]),
+  curriculum_supporting_items: z.array(curriculumSupportingItemRowSchema).default([]),
 });
 
 async function fetchPublicCurriculumCourses() {
@@ -69,7 +85,7 @@ async function fetchPublicCurriculumCourses() {
   const endpoint = new URL('/rest/v1/curriculum_courses', projectUrl);
   endpoint.searchParams.set(
     'select',
-    'id,slug,title,summary,level,status,updated_at,sort_order,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label)))',
+    'id,slug,title,summary,level,status,updated_at,sort_order,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label))),curriculum_supporting_items(id,phase_id,module_id,chapter_id,item_kind,title,exact_text,sequence_order)',
   );
   endpoint.searchParams.set('status', 'in.(in_development,published)');
   endpoint.searchParams.set('order', 'sort_order.asc');
@@ -180,6 +196,12 @@ export async function loadPublicCourses(): Promise<Course[]> {
   if (rows === null) return getCourses();
 
   return rows.map((row) => {
+    const supportingItem = (item: z.infer<typeof curriculumSupportingItemRowSchema>) => ({
+      kind: item.item_kind,
+      title: item.title,
+      text: item.exact_text,
+      sequenceOrder: item.sequence_order,
+    });
     const phases = row.curriculum_phases
       .filter((phase) => phase.status !== 'archived')
       .sort((a, b) => a.sequence_order - b.sequence_order)
@@ -189,6 +211,10 @@ export async function loadPublicCourses(): Promise<Course[]> {
         summary: phase.summary,
         sequenceOrder: phase.sequence_order,
         ...(phase.source_label ? { sourceLabel: phase.source_label } : {}),
+        supportingItems: row.curriculum_supporting_items
+          .filter((item) => item.phase_id === phase.id && item.module_id === null && item.chapter_id === null)
+          .sort((a, b) => a.sequence_order - b.sequence_order)
+          .map(supportingItem),
         modules: phase.curriculum_modules
           .filter((module) => module.status !== 'archived')
           .sort((a, b) => a.sequence_order - b.sequence_order)
@@ -198,6 +224,10 @@ export async function loadPublicCourses(): Promise<Course[]> {
             summary: module.summary,
             sequenceOrder: module.sequence_order,
             ...(module.source_label ? { sourceLabel: module.source_label } : {}),
+            supportingItems: row.curriculum_supporting_items
+              .filter((item) => item.module_id === module.id && item.chapter_id === null)
+              .sort((a, b) => a.sequence_order - b.sequence_order)
+              .map(supportingItem),
             lessons: module.curriculum_chapters
               .filter((chapter) => chapter.status !== 'archived')
               .sort((a, b) => a.sequence_order - b.sequence_order)
@@ -210,6 +240,10 @@ export async function loadPublicCourses(): Promise<Course[]> {
                   : chapter.status === 'draft'
                     ? 'draft' as const
                     : 'planned' as const,
+                supportingItems: row.curriculum_supporting_items
+                  .filter((item) => item.chapter_id === chapter.id)
+                  .sort((a, b) => a.sequence_order - b.sequence_order)
+                  .map(supportingItem),
               })),
           })),
       }));
@@ -225,6 +259,10 @@ export async function loadPublicCourses(): Promise<Course[]> {
       outcomes: [],
       phases,
       modules,
+      supportingItems: row.curriculum_supporting_items
+        .filter((item) => item.phase_id === null && item.module_id === null && item.chapter_id === null)
+        .sort((a, b) => a.sequence_order - b.sequence_order)
+        .map(supportingItem),
     });
   });
 }
