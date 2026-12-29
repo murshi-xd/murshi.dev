@@ -106,7 +106,7 @@ class PresidioDetectionEngine:
         custom_recognizers = (
             (
                 "UK_NINO",
-                r"\b(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z]{2}\s?\d{6}\s?[A-D]\b",
+                r"\b(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z]{2}\s?\d{2}\s?\d{2}\s?\d{2}\s?[A-D]\b",
                 0.9,
             ),
             ("UK_NHS_NUMBER", r"\b\d{3}[ -]?\d{3}[ -]?\d{4}\b", 0.85),
@@ -122,7 +122,7 @@ class PresidioDetectionEngine:
             ),
             (
                 "HEALTH_INFORMATION",
-                r"\b(?:my|patient(?:'s)?|his|her)\s+(?:diagnosis|condition|medication|treatment|medical history)\s*(?:is|:)?\s*[^,;\n]{2,120}",
+                r"\b(?:my|patient(?:'s)?|his|her)\s+(?:diagnosis|condition|medication|treatment|medical history)\s*(?:is|:)?\s*[^,;.!?\n]{2,80}?(?=\s+(?:and|but|with)\b|[,.!?;\n]|$)",
                 0.9,
             ),
             (
@@ -160,6 +160,24 @@ class PresidioDetectionEngine:
 
             value = text[start:end]
             entity_type = str(result.entity_type)
+            non_pii_ner_types = {
+                "ORGANIZATION",
+                "ORG",
+                "LOCATION",
+                "GPE",
+                "FAC",
+                "EVENT",
+                "PRODUCT",
+                "WORK_OF_ART",
+                "LAW",
+                "LANGUAGE",
+                "NORP",
+                "CARDINAL",
+                "ORDINAL",
+                "DATE_TIME",
+            }
+            if entity_type in non_pii_ner_types:
+                continue
             if entity_type == "CREDIT_CARD" and not _is_luhn_valid(value):
                 continue
             if entity_type == "UK_NHS_NUMBER" and not _is_uk_nhs_number_valid(value):
