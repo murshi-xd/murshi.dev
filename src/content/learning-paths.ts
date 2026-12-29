@@ -29,7 +29,7 @@ export const learningPaths: LearningPath[] = z.array(learningPathSchema).parse([
       'Plan evaluation, safety and operational controls for AI features.',
     ],
     topics: ['LLM application architecture', 'RAG and retrieval', 'Agents and tool calling', 'Evaluation, safety and reliability'],
-    courseSlugs: ['ai-engineering-foundations'],
+    courseSlugs: ['ai-engineering'],
   },
   {
     slug: 'system-design',
@@ -44,7 +44,7 @@ export const learningPaths: LearningPath[] = z.array(learningPathSchema).parse([
       'Evaluate reliability, scalability and complexity trade-offs.',
     ],
     topics: ['Architecture fundamentals', 'Data and API design', 'Scalability and reliability', 'Technical decision-making'],
-    courseSlugs: [],
+    courseSlugs: ['system-design-architecture'],
   },
   {
     slug: 'ai-assisted-development',
@@ -59,7 +59,7 @@ export const learningPaths: LearningPath[] = z.array(learningPathSchema).parse([
       'Validate generated changes with tests, review and engineering judgement.',
     ],
     topics: ['Problem decomposition', 'AI coding workflows', 'Code review and testing', 'Maintaining quality'],
-    courseSlugs: [],
+    courseSlugs: ['ai-assisted-software-engineering'],
   },
   {
     slug: 'cloud-production',
@@ -74,6 +74,6 @@ export const learningPaths: LearningPath[] = z.array(learningPathSchema).parse([
       'Use logs, metrics and traces to reason about production behaviour.',
     ],
     topics: ['Cloud foundations', 'Containers and deployment', 'Observability', 'Security and operations'],
-    courseSlugs: [],
+    courseSlugs: ['cloud-production-engineering'],
   },
 ]);
