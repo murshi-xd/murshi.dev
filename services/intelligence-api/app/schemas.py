@@ -1,17 +1,11 @@
 from __future__ import annotations
 
-from enum import StrEnum
 from typing import Literal
 from urllib.parse import unquote
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-
-class ChatMode(StrEnum):
-    RECRUITER = "recruiter"
-    ENGINEER = "engineer"
-    LEARNER = "learner"
-    GENERAL = "general"
+ChatMode = Literal["recruiter", "engineer", "learner", "general"]
 
 
 class ChatMessage(BaseModel):
