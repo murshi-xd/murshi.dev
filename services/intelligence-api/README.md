@@ -10,7 +10,7 @@ This milestone creates the service boundary only:
 - Readiness and liveness endpoints.
 - HMAC-SHA256 service-to-service authentication.
 - Timestamp validation and Redis-backed atomic nonce claims to reject replayed requests across service instances.
-- Request-size guard for declared content length.
+- ASGI request-size guard for both declared and streamed request bodies.
 - Non-root Docker image and isolated API test workflow.
 
 The chat route deliberately returns `CHAT_PIPELINE_NOT_CONFIGURED` after authentication and request validation. No prompt is sent to an LLM, no content is retrieved, no PII scanner is claimed to be active, and no request message is stored or logged. Do not connect the Next.js BFF to this route until the privacy pipeline and RAG workflow are implemented and tested.
