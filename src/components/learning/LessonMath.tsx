@@ -1,4 +1,5 @@
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import type { LessonBlock } from '@/content/lessons';
 
 type MathBlock = Extract<LessonBlock, { type: 'math' }>;
