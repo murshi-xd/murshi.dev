@@ -2,7 +2,7 @@
 
 Private Python service for the Murshi.dev Intelligence Engine.
 
-## Phase 1 status
+## Phase 1 and Phase 2 status
 
 This milestone creates the service boundary only:
 
@@ -11,9 +11,9 @@ This milestone creates the service boundary only:
 - HMAC-SHA256 service-to-service authentication.
 - Timestamp validation and Redis-backed atomic nonce claims to reject replayed requests across service instances.
 - ASGI request-size guard for both declared and streamed request bodies.
-- Non-root Docker image and isolated API test workflow.
+- Non-root Docker image and isolated API test workflow.\n- Presidio PII detection with the English spaCy NER model and UK-specific recognisers.\n- Seven-layer chat boundary: request minimisation, PII/secret detection, risk policy, typed replacement tokens, sanitised-only provider contract, output DLP and metadata-only privacy audit.\n- Every supplied history message is scanned again; credential-like secrets are blocked, while recognised PII is replaced with entity-specific placeholders.\n- Readiness now requires the privacy model to initialise as well as valid service authentication and Redis.
 
-The chat route deliberately returns `CHAT_PIPELINE_NOT_CONFIGURED` after authentication and request validation. No prompt is sent to an LLM, no content is retrieved, no PII scanner is claimed to be active, and no request message is stored or logged. Do not connect the Next.js BFF to this route until the privacy pipeline and RAG workflow are implemented and tested.
+The chat route verifies service authentication, validates the request, sanitises the current message and all supplied history, emits metadata-only privacy audit events, and then deliberately returns `CHAT_PIPELINE_NOT_CONFIGURED`. High-risk credentials/secrets are blocked. Recognised personal data is replaced with typed placeholders and the sanitised text is rescanned before a future provider boundary. If detection, sanitisation verification or audit emission fails, the request is blocked. No LLM, embedding provider, Pinecone or CMS retrieval is connected yet; sanitised requests are not persisted.
 
 ## Requirements
 
@@ -37,7 +37,7 @@ From this directory:
 5. Set `INTERNAL_AUTH_KEYS` to a JSON object such as `{"local-dev":"<generated-secret>"}`.
 6. Start the API with `uvicorn app.main:app --reload --port 8000`.
 
-The API is not ready unless the service key configuration is valid and Redis is reachable. Liveness remains available when dependencies are unavailable.
+The API is not ready unless the service key configuration is valid, Redis is reachable and the Presidio/spaCy privacy pipeline initialises successfully. Liveness remains available when dependencies are unavailable.
 
 ## Endpoints
 
