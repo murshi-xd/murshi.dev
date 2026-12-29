@@ -27,7 +27,7 @@ The migration creates private tables and service-role-only SQL functions. It doe
 7. Upsert deterministic versioned vector IDs before deleting obsolete IDs. A failed upsert preserves the previous version; retries repeat the same IDs. The vector adapter also removes obsolete source versions and supports source-wide deletion for unpublish/archive/delete.
 8. Persist source version, lifecycle status and current vector IDs in private index state using the active source lease token.
 
-A content hash is computed from the sanitised text and the privacy/chunking policy versions. No raw content hash is logged. A repeated event for unchanged content is a no-op for embedding/upsert, but the current content is privacy-scanned again and orphan-version cleanup still runs. Updates create new vector IDs and remove old IDs after successful upsert. Unpublish, archive and delete remove previously indexed vectors.
+A content hash is computed from the sanitised text, privacy/chunking policy versions and the explicit embedding model version. Changing embedding models therefore forces a full re-embedding even when the CMS content is unchanged. No raw content hash is logged. A repeated event for unchanged content is a no-op for embedding/upsert, but the current content is privacy-scanned again and orphan-version cleanup still runs. Updates create new vector IDs and remove old IDs after successful upsert. Unpublish, archive and delete remove previously indexed vectors.
 
 ## Source routes and provenance
 

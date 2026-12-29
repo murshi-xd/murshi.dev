@@ -36,6 +36,8 @@ class PrivacyScanner(Protocol):
 
 
 class TextEmbedder(Protocol):
+    model_version: str
+
     async def embed_documents(self, texts: Sequence[str]) -> Sequence[Sequence[float]]: ...
 
 
@@ -77,6 +79,9 @@ class IngestionWorker:
             raise ValueError("expected_dimensions must be positive")
         if lease_seconds < 60:
             raise ValueError("lease_seconds must be at least 60")
+        model_version = getattr(embedder, "model_version", "")
+        if not isinstance(model_version, str) or not model_version.strip() or len(model_version) > 128:
+            raise ValueError("embedder must expose a stable, non-empty model_version")
         self._source = source
         self._privacy = privacy
         self._embedder = embedder
@@ -189,7 +194,7 @@ class IngestionWorker:
             return await self._purge(source_entry_id, previous, "empty", lease_token)
 
         version_material = "\n".join(
-            (safe_text, self._privacy.policy_version, CHUNKING_VERSION)
+            (safe_text, self._privacy.policy_version, CHUNKING_VERSION, self._embedder.model_version)
         ).encode("utf-8")
         source_version = hashlib.sha256(version_material).hexdigest()
 
@@ -252,6 +257,7 @@ class IngestionWorker:
                         "publication_status": "published",
                         "chunking_version": CHUNKING_VERSION,
                         "privacy_policy_version": self._privacy.policy_version,
+                        "embedding_model_version": self._embedder.model_version,
                         "text": chunk.text,
                     },
                 )

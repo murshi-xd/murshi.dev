@@ -86,6 +86,7 @@ class FakePrivacy:
 class FakeEmbedder:
     def __init__(self) -> None:
         self.calls = 0
+        self.model_version = "test-embedding-v1"
 
     async def embed_documents(self, texts):
         self.calls += 1
@@ -239,6 +240,24 @@ def test_worker_replaces_old_chunks_after_content_update():
     assert set(index.records) == new_ids
     assert old_ids.issubset(set(index.deleted))
 
+
+
+def test_embedding_model_version_change_forces_reindex():
+    source = FakeSource(make_record())
+    worker, _, embedder, index, states = make_worker(source)
+
+    first = asyncio.run(worker.process(ENTRY_ID))
+    embedder.model_version = "test-embedding-v2"
+    second = asyncio.run(worker.process(ENTRY_ID))
+
+    assert first.source_version != second.source_version
+    assert embedder.calls == 2
+    assert index.upsert_calls == 2
+    assert set(index.records) == set(states.states[ENTRY_ID].vector_ids)
+    assert all(
+        item.metadata["embedding_model_version"] == "test-embedding-v2"
+        for item in index.records.values()
+    )
 
 def test_unpublished_record_removes_existing_vectors():
     source = FakeSource(make_record())

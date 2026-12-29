@@ -212,26 +212,26 @@ create or replace function private.acquire_ai_index_lease(
   p_lease_seconds integer default 300
 )
 returns boolean
-language sql
+language plpgsql
 security definer
 set search_path = pg_catalog, private
 as $$
-  with seed as (
-    insert into private.ai_index_state (source_entry_id, status)
-    values (p_source_entry_id, 'empty')
-    on conflict (source_entry_id) do nothing
-    returning source_entry_id
-  ),
-  acquired as (
-    update private.ai_index_state
-    set lease_token = p_lease_token,
-        lease_expires_at = clock_timestamp()
-          + make_interval(secs => greatest(60, least(coalesce(p_lease_seconds, 300), 1800)))
-    where source_entry_id = p_source_entry_id
-      and (lease_token is null or lease_expires_at <= clock_timestamp())
-    returning source_entry_id
-  )
-  select exists(select 1 from acquired);
+begin
+  -- Use two SQL statements so a row created by INSERT is visible to UPDATE
+  -- under PostgreSQL READ COMMITTED statement snapshots.
+  insert into private.ai_index_state (source_entry_id, status)
+  values (p_source_entry_id, 'empty')
+  on conflict (source_entry_id) do nothing;
+
+  update private.ai_index_state
+  set lease_token = p_lease_token,
+      lease_expires_at = clock_timestamp()
+        + make_interval(secs => greatest(60, least(coalesce(p_lease_seconds, 300), 1800)))
+  where source_entry_id = p_source_entry_id
+    and (lease_token is null or lease_expires_at <= clock_timestamp());
+
+  return found;
+end;
 $$;
 
 create or replace function private.renew_ai_index_lease(
