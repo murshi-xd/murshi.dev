@@ -72,7 +72,7 @@ Use `in_development` for a course that is not yet published. A course must not b
 
 ### Lesson
 
-Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Lesson blocks support `lead`, `heading`, `paragraph`, `code`, `list`, `callout`, `image`, `diagram`, and `chart`. The visual blocks are validated by the Zod lesson schema before rendering. See [Lesson visuals](./lesson-visuals.md) for the block contracts and media workflow.
+Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Lesson blocks support `lead`, `heading`, `paragraph`, `code`, `list`, `callout`, `image`, `diagram`, `chart`, `architecture`, `interactive_diagram`, `process_flow`, `infographic`, `math`, `worked_example`, `knowledge_check`, and `practice`. The visual blocks are validated by the Zod lesson schema before rendering. See [Lesson visuals](./lesson-visuals.md) for the block contracts and media workflow.
 
 ### Project
 
