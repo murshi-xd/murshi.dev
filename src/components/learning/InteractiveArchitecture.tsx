@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import '@xyflow/react/style.css';
 import {
   Background,
@@ -43,6 +43,7 @@ function LessonFlowNode({ data, selected }: NodeProps<LessonNode>) {
 const nodeTypes = { lessonNode: LessonFlowNode };
 
 export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [selectedId, setSelectedId] = useState(block.nodes[0]?.id ?? '');
   const nodes = useMemo<LessonNode[]>(() => block.nodes.map((node) => ({
     id: node.id,
@@ -78,10 +79,10 @@ export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) 
   const selectedNode = nodes.find((node) => node.id === selectedId);
 
   return (
-    <figure className="lesson-interactive-architecture" aria-labelledby="interactive-architecture-title">
+    <figure className="lesson-interactive-architecture" aria-labelledby={`interactive-architecture-title-${id}`}>
       <figcaption className="lesson-visual-caption">
         <span className="lesson-visual-kicker">Explore the architecture</span>
-        <h3 id="interactive-architecture-title">{block.title}</h3>
+        <h3 id={`interactive-architecture-title-${id}`}>{block.title}</h3>
         <p>{block.description}</p>
       </figcaption>
       <div className="lesson-flow-canvas" role="group" aria-label={block.title}>
