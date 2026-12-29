@@ -2,92 +2,72 @@
 
 Private Python service for the Murshi.dev Intelligence Engine.
 
-## Phase 1 and Phase 2 status
+## Current implementation
 
-This milestone creates the service boundary only:
+### API and privacy foundation
 
-- FastAPI application and typed request/error contracts.
-- Readiness and liveness endpoints.
-- HMAC-SHA256 service-to-service authentication.
-- Timestamp validation and Redis-backed atomic nonce claims to reject replayed requests across service instances.
-- ASGI request-size guard for both declared and streamed request bodies.
-- Non-root Docker image and isolated API test workflow.\n- Presidio PII detection with the English spaCy NER model and UK-specific recognisers.\n- Seven-layer chat boundary: request minimisation, PII/secret detection, risk policy, typed replacement tokens, sanitised-only provider contract, output DLP and metadata-only privacy audit.\n- Every supplied history message is scanned again; credential-like secrets are blocked, while recognised PII is replaced with entity-specific placeholders.\n- Readiness now requires the privacy model to initialise as well as valid service authentication and Redis.
+- FastAPI application and strict typed request/error contracts.
+- HMAC-SHA256 service-to-service authentication, timestamp validation, Redis-backed atomic nonce replay protection and streamed request-size enforcement.
+- Liveness/readiness checks and a non-root Docker image.
+- Presidio PII detection with an English spaCy NER model and UK-specific recognisers.
+- Seven-layer chat privacy boundary with metadata-only audit events, sanitised-only provider capability and output DLP.
+- All supplied conversation history is scanned again. Credentials are blocked; recognised PII is replaced with entity-typed placeholders.
+- Chat remains deliberately disabled after the privacy boundary. No LLM, embeddings or vector retrieval is connected to the visitor route.
 
-The chat route verifies service authentication, validates the request, sanitises the current message and all supplied history, emits metadata-only privacy audit events, and then deliberately returns `CHAT_PIPELINE_NOT_CONFIGURED`. High-risk credentials/secrets are blocked. Recognised personal data is replaced with typed placeholders and the sanitised text is rescanned before a future provider boundary. If detection, sanitisation verification or audit emission fails, the request is blocked. No LLM, embedding provider, Pinecone or CMS retrieval is connected yet; sanitised requests are not persisted.
+### Public knowledge ingestion core
+
+- Strict projection of the CMS published-record contract; unknown fields and oversized records are rejected.
+- Supabase reader uses the publishable key and the existing public RLS policy, explicitly filters to published records and never reads revision history.
+- Deterministic conversion of structured CMS records into text, with internal/private field exclusions and canonical website paths.
+- Existing privacy output-DLP runs before embedding. Detected PII is redacted; secret findings quarantine the record; unavailable privacy controls fail closed and are retryable.
+- Section-aware chunking with bounded overlap and a versioned chunking policy.
+- Provider-neutral embedding, vector-index and index-state interfaces.
+- Deterministic versioned vector IDs, idempotent reprocessing, upsert-before-delete updates, stale-vector removal on unpublish/archive/delete and embedding dimension/value validation.
+- A private Supabase outbox migration captures content lifecycle events without storing content bodies. Jobs have bounded attempts, leases, fencing tokens and dead-letter state.
+
+The ingestion worker core is covered by deterministic tests. It is not yet connected to live Pinecone, an embedding model or a running queue consumer. The migration is committed for review but has not been applied to the Supabase project. No live credentials or production resources are changed.
 
 ## Requirements
 
 - Python 3.13
-- Redis 7.2 or newer
+- Redis 7.2 or newer for the private API replay store
 - Docker (optional)
 
-Python dependency versions are pinned in `requirements.txt` and `requirements-dev.txt`. Review and regenerate pins as part of dependency maintenance.
+Install from this directory:
 
-## Local development
+    python -m pip install -r requirements-dev.txt
 
-From this directory:
+Run the service locally:
 
-1. Create and activate a virtual environment.
-2. Install dependencies with `python -m pip install -r requirements-dev.txt`.
-3. Start a local Redis instance, for example with `docker run --rm --name murshi-intelligence-redis -p 6379:6379 redis:8.2.1`.
-4. Copy `.env.example` to `.env` and export its values in your shell. Generate a fresh local secret; never reuse a production key:
+    uvicorn app.main:app --reload --port 8000
 
-   `python -c "import secrets; print(secrets.token_urlsafe(48))"`
+Run checks:
 
-5. Set `INTERNAL_AUTH_KEYS` to a JSON object such as `{"local-dev":"<generated-secret>"}`.
-6. Start the API with `uvicorn app.main:app --reload --port 8000`.
+    python -m compileall -q app tests
+    python -m pytest -q
 
-The API is not ready unless the service key configuration is valid, Redis is reachable and the Presidio/spaCy privacy pipeline initialises successfully. Liveness remains available when dependencies are unavailable.
+## Privacy and source boundary
 
-## Privacy boundary
+The CMS remains the source of truth. Only records with status exactly published are eligible for the public knowledge index. Drafts, review records, in-development course outlines, archived records, revisions and visitor conversations are never indexed. Events contain source pointers only; the worker re-fetches current content before processing.
 
-All visitor text and supplied conversation history is processed by the privacy pipeline before any future model or retrieval provider boundary. The current release uses non-reversible, entity-typed replacement placeholders; it does not retain token-to-identity mappings. High-risk credential patterns are blocked. Audit records contain only trace/policy metadata and detected entity category counts.
+The initial PII detector is English-first and cannot guarantee detection of every personal or special-category data value. Entity placeholders are non-reversible redactions, not a claim of complete anonymisation. A labelled precision/recall benchmark and multilingual validation are still required. No legal compliance certification or complete PII-leakage guarantee is claimed.
 
-The configured detector currently targets English text using the pinned `en_core_web_sm` model and custom UK recognisers. It is not a guarantee that all personal or special-category data will be detected. Multilingual recognisers, labelled precision/recall measurement, durable protected audit storage, and a live provider adapter remain follow-up work. The chat route stays disabled until those subsequent controls are reviewed.
+The worker uses a narrow privacy scanner interface; detector/audit failures block indexing. The service must not send raw CMS text to an embedding provider, vector index, logs or traces. Any adapter must preserve this boundary and pass the ingestion canary suite before staging.
 
-## Verification
+## Supabase migration
 
-From this directory run:
+The migration under supabase/migrations creates private outbox and index-state tables plus service-role-only claim, completion and retry functions. It is not exposed to anonymous website clients. Review migration SQL and apply it through a controlled migration workflow; this branch does not apply it to a live database.
 
-```bash
-python -m compileall -q app tests
-python -m pytest -q
-```
+## Local environment
 
-The privacy tests include synthetic email, telephone, person-name, UK identifier, health-context and credential examples; they also assert sanitisation of conversation history, metadata-only audit output, provider-egress typing, output DLP and fail-closed detector/audit behaviour. Synthetic test inputs are not production quality metrics.
+Copy .env.example to .env and configure a fresh local signing key and Redis URL. Never reuse production secrets locally. The current readiness endpoint requires valid internal authentication, Redis availability and successful privacy-model initialisation.
 
-## Endpoints
+## Known limitations
 
-- `GET /health/live`: process liveness only; does not assert dependencies are healthy.
-- `GET /health/ready`: returns `200` only when service authentication is configured and the nonce store responds; otherwise returns a generic `503`.
-- `POST /v1/chat`: private, HMAC-authenticated contract. It intentionally returns `503 CHAT_PIPELINE_NOT_CONFIGURED` until privacy and retrieval are implemented.
+- No live LLM or embedding provider, Pinecone adapter, LangGraph runtime, visitor chat UI, Next.js BFF, durable privacy-audit database or public evidence panel is connected.
+- The indexing outbox migration is not applied and no queue polling process is configured.
+- The embedding model, Pinecone region, index dimension/metric, provider retention and deployment topology require staging validation and owner approval.
+- The current detector coverage is English-first. Synthetic tests are not a measured privacy precision/recall benchmark.
+- Structured application logs contain privacy metadata only; protected durable audit storage and an operator dashboard remain future work.
 
-Interactive API documentation is enabled outside the production environment and disabled when `APP_ENV=production`.
-
-## Internal request authentication
-
-Each BFF-to-service request must include:
-
-- `X-Service-Key-Id`
-- `X-Service-Timestamp` (Unix seconds)
-- `X-Service-Nonce` (16–128 URL-safe characters)
-- `X-Service-Signature` (`v1=<hex-sha256-hmac>`)
-
-The signature is HMAC-SHA256 over this canonical UTF-8 message, with newline separators:
-
-```text
-v1
-<timestamp>
-<nonce>
-<uppercase-method>
-<path-and-query>
-<lowercase-hex-sha256-of-raw-body>
-```
-
-The key ID selects a secret from `INTERNAL_AUTH_KEYS`. Secrets must contain at least 32 UTF-8 bytes. Use multiple key IDs during controlled rotation. Requests outside the configured clock-skew window, requests with an invalid signature, and previously claimed nonces are rejected. Redis stores nonce claims atomically with a TTL covering at least twice the accepted clock-skew window.
-
-Never log the canonical message, signature, secret, request body or visitor transcript. Do not expose the service key to browser code.
-
-## Tests
-
-Run `python -m pytest -q`. The test suite uses an in-memory nonce-store fake; production code uses Redis. The CI workflow runs compile checks and the API tests on Python 3.13.
+No production credentials, resources, secrets or deployment configuration are modified by this repository milestone.
