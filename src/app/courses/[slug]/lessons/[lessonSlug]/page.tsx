@@ -8,6 +8,12 @@ import { LessonChart } from '@/components/learning/LessonChart';
 import { LessonPractice } from '@/components/learning/LessonPractice';
 import { LessonWorkedExample } from '@/components/learning/LessonWorkedExample';
 import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
+import { ArchitectureInfographic } from '@/components/learning/ArchitectureInfographic';
+import { InteractiveArchitecture } from '@/components/learning/InteractiveArchitecture';
+import { ProcessFlow } from '@/components/learning/ProcessFlow';
+import { LessonInfographic } from '@/components/learning/LessonInfographic';
+import { LessonMath } from '@/components/learning/LessonMath';
+import { LessonCodeBlock } from '@/components/learning/LessonCodeBlock';
 import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
@@ -66,7 +72,7 @@ export async function generateMetadata({ params, searchParams }: LessonPageProps
   };
 }
 
-function LessonBlock({ block }: { block: LessonBlock }) {
+async function LessonBlock({ block }: { block: LessonBlock }) {
   switch (block.type) {
     case 'lead':
       return <p className="text-lg leading-8 text-slate-200">{block.text}</p>;
@@ -77,18 +83,7 @@ function LessonBlock({ block }: { block: LessonBlock }) {
     case 'paragraph':
       return <p className="text-sm leading-8 text-slate-300 sm:text-base">{block.text}</p>;
     case 'code':
-      return (
-        <figure className="overflow-hidden rounded-sm border border-white/10 bg-[#0b111a]">
-          <figcaption className="border-b border-white/10 px-4 py-3 text-xs font-medium text-slate-400">
-            {block.label}
-          </figcaption>
-          <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm">
-            <code className={block.language === 'json' ? 'language-json' : block.language === 'python' ? 'language-python' : 'language-typescript'}>
-              {block.code}
-            </code>
-          </pre>
-        </figure>
-      );
+      return <LessonCodeBlock block={block} />;
     case 'list': {
       const items = block.items.map((item) => (
         <li key={item} className="pl-1 text-sm leading-7 text-slate-300 sm:text-base">{item}</li>
@@ -97,6 +92,16 @@ function LessonBlock({ block }: { block: LessonBlock }) {
         ? <ol className="list-decimal space-y-3 pl-6 marker:text-blue-300">{items}</ol>
         : <ul className="list-disc space-y-3 pl-6 marker:text-blue-300">{items}</ul>;
     }
+    case 'architecture':
+      return <ArchitectureInfographic block={block} />;
+    case 'interactive_diagram':
+      return <InteractiveArchitecture block={block} />;
+    case 'process_flow':
+      return <ProcessFlow block={block} />;
+    case 'infographic':
+      return <LessonInfographic block={block} />;
+    case 'math':
+      return <LessonMath block={block} />;
     case 'image': {
       const storageBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
       const encodedAssetPath = block.assetPath.split('/').map(encodeURIComponent).join('/');
