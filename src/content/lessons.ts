@@ -17,6 +17,102 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     items: z.array(z.string().min(1)).min(1),
   }),
   z.object({
+    type: z.literal('architecture'),
+    variant: z.enum(['layered', 'pipeline']),
+    title: z.string().min(1).max(140),
+    subtitle: z.string().max(180).optional(),
+    description: z.string().min(1).max(1200),
+    layers: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      number: z.number().int().positive().optional(),
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(240),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      components: z.array(z.object({
+        id: z.string().regex(/^[a-z0-9_-]+$/),
+        title: z.string().min(1).max(80),
+        description: z.string().min(1).max(180),
+        icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      })).min(1).max(5),
+    })).min(2).max(7),
+    sidePanels: z.array(z.object({
+      title: z.string().min(1).max(90),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      items: z.array(z.object({
+        title: z.string().min(1).max(80),
+        description: z.string().min(1).max(180),
+        icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      })).min(1).max(5),
+    })).max(2).optional(),
+    legend: z.array(z.object({
+      style: z.enum(['solid', 'dashed', 'boundary']),
+      label: z.string().min(1).max(100),
+    })).min(1).max(4),
+  }).superRefine((diagram, context) => {
+    const layerIds = diagram.layers.map((layer) => layer.id);
+    if (new Set(layerIds).size !== layerIds.length) {
+      context.addIssue({ code: 'custom', message: 'Architecture layer IDs must be unique.', path: ['layers'] });
+    }
+    const componentIds = diagram.layers.flatMap((layer) => layer.components.map((component) => component.id));
+    if (new Set(componentIds).size !== componentIds.length) {
+      context.addIssue({ code: 'custom', message: 'Architecture component IDs must be unique.', path: ['layers'] });
+    }
+  }),
+  z.object({
+    type: z.literal('interactive_diagram'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    nodes: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      title: z.string().min(1).max(90),
+      description: z.string().min(1).max(220),
+      detail: z.string().max(700).optional(),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      x: z.number().finite().min(0).max(2000),
+      y: z.number().finite().min(0).max(1600),
+    })).min(2).max(12),
+    edges: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      source: z.string().regex(/^[a-z0-9_-]+$/),
+      target: z.string().regex(/^[a-z0-9_-]+$/),
+      label: z.string().max(80).optional(),
+      style: z.enum(['solid', 'dashed']),
+      animated: z.boolean().optional(),
+    })).min(1).max(24),
+  }).superRefine((diagram, context) => {
+    const ids = diagram.nodes.map((node) => node.id);
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({ code: 'custom', message: 'Interactive diagram node IDs must be unique.', path: ['nodes'] });
+    }
+    const edgeIds = diagram.edges.map((edge) => edge.id);
+    if (new Set(edgeIds).size !== edgeIds.length) {
+      context.addIssue({ code: 'custom', message: 'Interactive diagram edge IDs must be unique.', path: ['edges'] });
+    }
+    diagram.edges.forEach((edge, index) => {
+      if (!ids.includes(edge.source) || !ids.includes(edge.target)) {
+        context.addIssue({ code: 'custom', message: 'Interactive diagram edges must reference existing nodes.', path: ['edges', index] });
+      }
+    });
+  }),
+  z.object({
+    type: z.literal('process_flow'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    steps: z.array(z.object({
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(400),
+      detail: z.string().max(800).optional(),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+    })).min(2).max(8),
+  }),
+  z.object({
+    type: z.literal('math'),
+    latex: z.string().min(1).max(1800),
+    description: z.string().min(1).max(500),
+    display: z.boolean().default(true),
+  }),
+  z.object({
     type: z.literal('image'),
     assetPath: z.string().min(1).max(500).regex(/^[A-Za-z0-9][A-Za-z0-9/_.-]*$/).refine(
       (path) => path.split('/').every((segment) => segment.length > 0 && segment !== '.' && segment !== '..'),
