@@ -49,3 +49,18 @@ The lesson schema supports these first-class teaching blocks:
 The two foundation lessons have preview-only teaching revisions. On a Vercel Preview deployment, append `?review=teaching-v2` to either lesson URL to inspect them. The preview revision is noindex and is guarded by `VERCEL_ENV === 'preview'`. It is composed from the existing published CMS lesson at render time; it does not modify Supabase.
 
 The standard lesson URL continues to use the unchanged CMS content. Once the owner approves the revised teaching content, the approved block arrays can be written to the two Supabase lesson records. Do not change publication status or replace CMS content before review approval.
+
+
+## Visual design standard
+
+Use the reusable Murshi.dev visual engine rather than authoring one-off HTML or embedding screenshots of diagrams.
+
+- **Architecture infographics** show responsibility layers, component cards, side panels, governance boundaries and a legend.
+- **Interactive diagrams** are for relationships worth exploring. Every node needs a concise description and a useful detail. Keep node counts manageable and provide the mobile tap-to-inspect fallback.
+- **Process flows** explain temporal order and failure paths. Do not autoplay; learners control the step progression.
+- **Educational infographics** summarise a small set of related concepts. Avoid dense cards that simply repeat surrounding paragraphs.
+- **Charts** need trustworthy source data or an explicit illustrative label, with a readable table alternative.
+- **Maths** must include a plain-language description of the equation.
+- **Code** is syntax-highlighted but does not run automatically. Use a separate sandbox/exercise when execution is pedagogically useful.
+
+Visuals must answer a learning question. Do not add motion or decorative connectors when they do not communicate order, relationship, state or feedback. Respect reduced-motion preferences and preserve a meaningful static/text fallback.
