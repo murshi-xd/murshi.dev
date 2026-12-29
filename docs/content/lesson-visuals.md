@@ -103,3 +103,104 @@ CMS changes use the existing 60-second content revalidation window. Adding a new
 - **Next.js Image**: used for asset sizing, lazy loading and image optimisation. No additional image component dependency is needed.
 
 All three visual content types are validated before rendering. Mermaid does not execute arbitrary lesson JavaScript, and chart blocks cannot supply component names, callbacks or external data URLs.
+
+
+### Architecture infographic
+
+Use the `architecture` block for the layered, editorial-style architecture visuals used in enterprise and AI engineering courses. Each layer has its own accent, components, icon, descriptions and optional number. Optional side panels hold cross-cutting concerns such as governance and observability. A legend explains flow and boundaries.
+
+```json
+{
+  "type": "architecture",
+  "variant": "layered",
+  "title": "Core LLM application architecture",
+  "subtitle": "From request to controlled response",
+  "description": "The application coordinates identity, context, model work, data and validation.",
+  "layers": [
+    {
+      "id": "application",
+      "number": 1,
+      "title": "Application layer",
+      "description": "Accepts and routes requests.",
+      "accent": "blue",
+      "components": [
+        {
+          "id": "api",
+          "title": "Backend API",
+          "description": "Applies application rules.",
+          "icon": "server"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "number": 2,
+      "title": "Model layer",
+      "description": "Generates responses.",
+      "accent": "violet",
+      "components": [
+        {
+          "id": "llm",
+          "title": "LLM provider",
+          "description": "Processes supplied context.",
+          "icon": "brain"
+        }
+      ]
+    }
+  ],
+  "sidePanels": [
+    {
+      "title": "Governance",
+      "accent": "rose",
+      "items": [
+        {
+          "title": "Access control",
+          "description": "Checks caller permissions.",
+          "icon": "shield"
+        }
+      ]
+    }
+  ],
+  "legend": [
+    { "style": "solid", "label": "Primary request flow" },
+    { "style": "dashed", "label": "Feedback flow" },
+    { "style": "boundary", "label": "Cross-cutting boundary" }
+  ]
+}
+```
+
+Supported variants are `layered` and `pipeline`. Layer count is bounded from two to seven; component IDs and layer IDs must be unique. Supported icons and accent colours are a closed enum, not arbitrary HTML or icon component names.
+
+### Interactive architecture
+
+Use `interactive_diagram` for node-based system maps. Nodes include their own positions, descriptions, detail text and accent. Edges must reference existing node IDs and use either solid or dashed styles.
+
+The renderer uses `@xyflow/react` for pan, zoom, fit-to-view, minimap, controls and node selection. Selecting a node opens a text inspector below the canvas. Nodes are intentionally not draggable or editable by learners; the graph is an explanatory model, not a diagram editor. React Flow attribution remains visible.
+
+Keep the node count small enough to remain readable on mobile. Provide short node descriptions and a useful detail for each node. The surrounding text description remains visible even if the interactive canvas cannot load.
+
+### Process flow
+
+Use `process_flow` for step-by-step execution walkthroughs. Each step has a title, description, icon and optional detail. Learners move through steps with Previous/Next controls or select a stage directly. Motion transitions respect reduced-motion preferences and no autoplay is used.
+
+### Educational infographic
+
+Use `infographic` for a concise set of two to eight related concepts, principles or stages. Each card includes a number, title, description, icon and accent. Add a short takeaway where it helps synthesise the concepts.
+
+### Mathematics
+
+Use `math` for a single KaTeX expression with an accessible plain-language description. KaTeX is rendered on the server with HTML and MathML output, `trust: false` and strict parsing. If rendering fails, the raw expression is displayed rather than hiding the content.
+
+### Code highlighting
+
+All lesson code blocks are rendered with Shiki on the server. The supported lesson languages are JSON, TypeScript and Python. If highlighting fails, the original code is rendered as plain text. Code examples remain copyable/selectable and do not execute in the lesson page.
+
+## Visual content authoring principles
+
+- Use an architecture infographic when the learner needs a complete system overview; use an interactive diagram when inspecting relationships is valuable.
+- Use process flows to show temporal order and important branch outcomes.
+- Use charts only when the data carries meaning. Label simulated or illustrative data explicitly.
+- Avoid putting every concept into one dense diagram. Split large architectures into layers and use side panels for cross-cutting concerns.
+- Include at least one accessible description and explanatory prose for each complex visual.
+- Don't use animation as decoration; it should reveal sequence, relationship or state.
+- Static architecture and infographic blocks render responsively without requiring a canvas. Interactive graphs are an enhancement, not the sole source of information.
