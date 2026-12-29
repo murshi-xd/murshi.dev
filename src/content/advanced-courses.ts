@@ -9,6 +9,7 @@ export const additionalCourses: Course[] = [
     status: 'in-development',
     publishedAt: '2026-12-27T00:00:00.000Z',
     updatedAt: '2026-12-27T00:00:00.000Z',
+    phases: [],
     outcomes: [
       'Design an LLM request pipeline with clear application and model responsibilities.',
       'Validate tool arguments and enforce permissions before execution.',
