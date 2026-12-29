@@ -1,0 +1,4 @@
+-r requirements.txt
+boto3==1.45.8
+botocore==1.45.8
+s3transfer==0.19.5
