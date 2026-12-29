@@ -96,7 +96,6 @@ export function InteractiveArchitecture({ block }: { block: InteractiveBlock }) 
           nodesConnectable={false}
           elementsSelectable
           onNodeClick={(_, node) => setSelectedId(node.id)}
-          proOptions={{ hideAttribution: true }}
           ariaLabel={block.title}
         >
           <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#34445a"/>
