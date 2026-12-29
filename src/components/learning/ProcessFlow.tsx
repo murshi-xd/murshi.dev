@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { LessonBlock } from '@/content/lessons';
@@ -9,15 +9,16 @@ import { VisualIcon } from './visual-icons';
 type ProcessFlowBlock = Extract<LessonBlock, { type: 'process_flow' }>;
 
 export function ProcessFlow({ block }: { block: ProcessFlowBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const [activeStep, setActiveStep] = useState(0);
   const reduceMotion = useReducedMotion();
   const step = block.steps[activeStep];
 
   return (
-    <figure className="lesson-process-flow" aria-labelledby="process-flow-title">
+    <figure className="lesson-process-flow" aria-labelledby={`process-flow-title-${id}`}>
       <figcaption className="lesson-visual-caption">
         <span className="lesson-visual-kicker">Step-by-step walkthrough</span>
-        <h3 id="process-flow-title">{block.title}</h3>
+        <h3 id={`process-flow-title-${id}`}>{block.title}</h3>
         <p>{block.description}</p>
       </figcaption>
 
