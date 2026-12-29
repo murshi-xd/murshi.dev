@@ -240,3 +240,13 @@ def test_declared_oversized_request_is_rejected_before_body_parsing(
     )
 
     assert response.status_code == 413
+
+def test_chunked_oversized_request_cannot_bypass_body_limit(client: TestClient) -> None:
+    body_chunks = iter((b"x" * 40_000, b"x" * 40_000))
+    response = client.post(
+        "/v1/chat",
+        content=body_chunks,
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 413
