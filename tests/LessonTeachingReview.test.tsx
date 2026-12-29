@@ -9,7 +9,7 @@ import { generateMetadata as generateLessonMetadata } from '@/app/courses/[slug]
 
 afterEach(cleanup);
 
-const courseSlug = 'ai-engineering-foundations';
+const courseSlug = 'ai-engineering';
 
 describe('teaching revisions for published foundation lessons', () => {
   it('adds a layered architecture, interactive flow, process walkthrough, worked example and practice to lesson one', () => {
@@ -77,7 +77,7 @@ describe('teaching revisions for published foundation lessons', () => {
 });
 
 describe('review preview publishing guard', () => {
-  it('marks teaching-review query URLs noindex on Vercel Preview', async () => {
+  it('does not revive an archived lesson through a teaching-review query URL', async () => {
     const previous = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = 'preview';
     try {
@@ -89,14 +89,14 @@ describe('review preview publishing guard', () => {
         searchParams: Promise.resolve({ review: 'teaching-v2' }),
       });
       expect(metadata.robots).toEqual({ index: false, follow: false });
-      expect(metadata.title).toContain('Teaching review preview');
+      expect(metadata.title).toContain('Lesson not found');
     } finally {
       if (previous === undefined) delete process.env.VERCEL_ENV;
       else process.env.VERCEL_ENV = previous;
     }
   });
 
-  it('does not activate the review revision outside Vercel Preview', async () => {
+  it('keeps archived lesson URLs unavailable outside Vercel Preview as well', async () => {
     const previous = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = 'production';
     try {
@@ -107,8 +107,8 @@ describe('review preview publishing guard', () => {
         }),
         searchParams: Promise.resolve({ review: 'teaching-v2' }),
       });
-      expect(metadata.robots).toEqual({ index: true, follow: true });
-      expect(metadata.title).not.toContain('Teaching review preview');
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+      expect(metadata.title).toContain('Lesson not found');
     } finally {
       if (previous === undefined) delete process.env.VERCEL_ENV;
       else process.env.VERCEL_ENV = previous;
