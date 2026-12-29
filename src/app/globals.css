@@ -2626,6 +2626,31 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .lesson-flow-inspector h4 { margin: 0; color: #eff6ff; font-size: 13px; font-weight: 750; }
 .lesson-flow-inspector p { margin: 0; color: #aebed0; font-size: 11px; line-height: 1.7; }
 .lesson-flow-hint { margin: 0; padding: 10px 18px 13px; color: #73869d; font-size: 10px; }
+.lesson-flow-mobile-list { display: none; }
+.lesson-flow-mobile-item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--layer-accent) 42%, transparent);
+  border-radius: 9px;
+  color: var(--layer-accent);
+  background: color-mix(in srgb, var(--layer-accent) 7%, #111a28);
+  text-align: left;
+}
+.lesson-flow-mobile-item[data-accent="blue"] { --layer-accent:#60a5fa; }
+.lesson-flow-mobile-item[data-accent="teal"] { --layer-accent:#2dd4bf; }
+.lesson-flow-mobile-item[data-accent="green"] { --layer-accent:#4ade80; }
+.lesson-flow-mobile-item[data-accent="violet"] { --layer-accent:#c084fc; }
+.lesson-flow-mobile-item[data-accent="amber"] { --layer-accent:#fbbf24; }
+.lesson-flow-mobile-item[data-accent="rose"] { --layer-accent:#fb7185; }
+.lesson-flow-mobile-item[aria-pressed="true"] { outline: 2px solid var(--layer-accent); outline-offset: 2px; }
+.lesson-flow-mobile-item > span:first-child { display:grid; width:34px; height:34px; place-items:center; border-radius:9px; background:color-mix(in srgb, var(--layer-accent) 12%, transparent); }
+.lesson-flow-mobile-item strong { display:block; color:#f1f5f9; font-size:11px; }
+.lesson-flow-mobile-item small { display:block; margin-top:3px; color:#93a5ba; font-size:10px; line-height:1.5; }
 
 .lesson-process-track {
   display: grid;
@@ -2758,7 +2783,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .lesson-architecture-number { width: 29px; height: 29px; font-size: 10px; }
   .lesson-architecture-components { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 7px; }
   .lesson-architecture-component { min-height: 120px; padding: 10px 7px; }
-  .lesson-flow-canvas { height: 450px; }
+  .lesson-flow-canvas { display: none; }
+  .lesson-flow-mobile-list { display: grid; gap: 8px; padding: 13px; }
+  .lesson-flow-hint { padding-right: 13px; padding-left: 13px; }
   .lesson-flow-node { width: 150px; min-height: 108px; padding: 10px; }
   .lesson-process-track { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
   .lesson-process-stage { margin: 0 12px; }
