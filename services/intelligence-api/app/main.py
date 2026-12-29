@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Request
@@ -11,6 +12,11 @@ from app.middleware import MaxRequestBodySizeMiddleware
 from app.privacy.pipeline import PrivacyPipeline
 from app.schemas import ChatRequest, ErrorResponse, HealthResponse
 from app.security import NonceStore, RedisNonceStore, require_internal_request
+
+
+@lru_cache(maxsize=1)
+def _default_privacy_pipeline() -> PrivacyPipeline:
+    return PrivacyPipeline.create_default()
 
 
 def create_app(
