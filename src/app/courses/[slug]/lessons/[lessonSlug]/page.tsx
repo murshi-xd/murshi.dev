@@ -125,16 +125,6 @@ function LessonBlock({ block }: { block: LessonBlock }) {
         </figure>
       );
     }
-    case 'diagram':
-      return <LessonDiagram title={block.title} description={block.description} source={block.source} />;
-    case 'chart':
-      return <LessonChart block={block} />;
-    case 'worked_example':
-      return <LessonWorkedExample block={block} />;
-    case 'knowledge_check':
-      return <LessonKnowledgeCheck block={block} />;
-    case 'practice':
-      return <LessonPractice block={block} />;
     case 'callout':
       return (
         <aside className={block.tone === 'warning'
