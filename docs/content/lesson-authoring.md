@@ -63,4 +63,4 @@ Use the reusable Murshi.dev visual engine rather than authoring one-off HTML or 
 - **Maths** must include a plain-language description of the equation.
 - **Code** is syntax-highlighted but does not run automatically. Use a separate sandbox/exercise when execution is pedagogically useful.
 
-Visuals must answer a learning question. Do not add motion or decorative connectors when they do not communicate order, relationship, state or feedback. Respect reduced-motion preferences and preserve a meaningful static/text fallback.
+Visuals must answer a learning question. Do not add motion or decorative connectors when they do not communicate order, relationship, state or feedback. Respect reduced-motion preferences and preserve a meaningful static/text fallback. See [Lesson visuals](./lesson-visuals.md) for complete Supabase JSON contracts, supported icons, media handling and package choices.
