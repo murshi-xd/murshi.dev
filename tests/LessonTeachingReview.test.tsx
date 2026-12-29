@@ -11,7 +11,7 @@ afterEach(cleanup);
 const courseSlug = 'ai-engineering-foundations';
 
 describe('teaching revisions for published foundation lessons', () => {
-  it('adds a complete tool-calling cycle, worked example, checks and practice to lesson one', () => {
+  it('adds a layered architecture, interactive flow, process walkthrough, worked example and practice to lesson one', () => {
     const original = getLessonBySlug(courseSlug, 'llm-application-landscape');
     expect(original).toBeDefined();
 
@@ -21,7 +21,9 @@ describe('teaching revisions for published foundation lessons', () => {
     expect(revised.status).toBe('published');
     expect(revised.durationMinutes).toBe(30);
     expect(revised.outcomes).toContain('Trace a request through a complete model and tool cycle.');
-    expect(revised.blocks.some((block) => block.type === 'diagram' && block.title === 'Trace a complete tool-calling cycle')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'architecture' && block.title === 'Core LLM application architecture')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'interactive_diagram' && block.title === 'Explore the model and tool boundary')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'process_flow')).toBe(true);
     expect(types).toContain('worked_example');
     expect(types).toContain('knowledge_check');
     expect(types).toContain('practice');
@@ -29,7 +31,7 @@ describe('teaching revisions for published foundation lessons', () => {
     expect(original?.blocks.some((block) => block.type === 'worked_example')).toBe(false);
   });
 
-  it('adds a three-layer validation diagram, API example, worked example and practice to lesson two', () => {
+  it('adds context and validation architecture, interactive graph, math, API example and practice to lesson two', () => {
     const original = getLessonBySlug(courseSlug, 'context-and-structured-outputs');
     expect(original).toBeDefined();
 
@@ -41,8 +43,12 @@ describe('teaching revisions for published foundation lessons', () => {
 
     expect(revised.status).toBe('published');
     expect(revised.durationMinutes).toBe(35);
-    expect(revised.blocks.some((block) => block.type === 'diagram' && block.title === 'Assemble only the context this request needs')).toBe(true);
-    expect(revised.blocks.some((block) => block.type === 'diagram' && block.title === 'Three layers between model output and a business operation')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'architecture' && block.title === 'Assemble only the context this request needs')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'architecture' && block.title === 'Three validation layers between model output and action')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'interactive_diagram' && block.title === 'Explore the structured-output validation path')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'infographic')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'math')).toBe(true);
+    expect(revised.blocks.some((block) => block.type === 'process_flow')).toBe(true);
     expect(revised.blocks.some((block) => block.type === 'knowledge_check' && block.question.startsWith('Why is sending the entire conversation history'))).toBe(true);
     expect(providerExample?.type).toBe('code');
     expect(providerExample?.type === 'code' && providerExample.code).toContain('zodTextFormat');
