@@ -72,7 +72,7 @@ export async function generateMetadata({ params, searchParams }: LessonPageProps
   };
 }
 
-async function LessonBlock({ block }: { block: LessonBlock }) {
+function LessonBlock({ block }: { block: LessonBlock }) {
   switch (block.type) {
     case 'lead':
       return <p className="text-lg leading-8 text-slate-200">{block.text}</p>;
