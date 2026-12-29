@@ -11,6 +11,142 @@ import { profileSchema, profile, type Profile } from '@/content/profile';
 type JsonObject = Record<string, unknown>;
 const body = (entry: CmsEntry): JsonObject => entry.content;
 
+const curriculumStatusSchema = z.enum(['not_started', 'draft', 'review', 'published', 'archived']);
+
+const curriculumChapterRowSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string().default(''),
+  status: curriculumStatusSchema,
+  sequence_order: z.number().int(),
+  source_label: z.string().nullable().optional(),
+});
+
+const curriculumModuleRowSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string().default(''),
+  status: curriculumStatusSchema,
+  sequence_order: z.number().int(),
+  source_label: z.string().nullable().optional(),
+  curriculum_chapters: z.array(curriculumChapterRowSchema).default([]),
+});
+
+const curriculumPhaseRowSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string().default(''),
+  status: curriculumStatusSchema,
+  sequence_order: z.number().int(),
+  source_label: z.string().nullable().optional(),
+  curriculum_modules: z.array(curriculumModuleRowSchema).default([]),
+});
+
+const curriculumCourseRowSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  level: z.string(),
+  status: z.enum(['in_development', 'published', 'archived']),
+  updated_at: z.string(),
+  sort_order: z.number().int(),
+  curriculum_phases: z.array(curriculumPhaseRowSchema).default([]),
+});
+
+async function fetchPublicCurriculumCourses() {
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, '');
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+
+  if (!projectUrl && !publishableKey) return null;
+  if (!projectUrl || !publishableKey) {
+    throw new Error('Supabase curriculum configuration is incomplete.');
+  }
+
+  const endpoint = new URL('/rest/v1/curriculum_courses', projectUrl);
+  endpoint.searchParams.set(
+    'select',
+    'id,slug,title,summary,level,status,updated_at,sort_order,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label)))',
+  );
+  endpoint.searchParams.set('status', 'in.(in_development,published)');
+  endpoint.searchParams.set('order', 'sort_order.asc');
+  endpoint.searchParams.set('curriculum_phases.order', 'sequence_order.asc');
+  endpoint.searchParams.set('curriculum_phases.curriculum_modules.order', 'sequence_order.asc');
+  endpoint.searchParams.set('curriculum_phases.curriculum_modules.curriculum_chapters.order', 'sequence_order.asc');
+
+  const response = await fetch(endpoint, {
+    headers: { apikey: publishableKey, Accept: 'application/json' },
+    next: { revalidate: 60, tags: ['curriculum-content', 'curriculum-courses'] },
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase curriculum read failed with status ${response.status}.`);
+  }
+  return curriculumCourseRowSchema.array().parse(await response.json());
+}
+
+async function fetchPublicCurriculumLessons(): Promise<Lesson[]> {
+  const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\\/+$/, '');
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+
+  if (!projectUrl && !publishableKey) return [];
+  if (!projectUrl || !publishableKey) {
+    throw new Error('Supabase curriculum configuration is incomplete.');
+  }
+
+  const lessonRowSchema = z.object({
+    slug: z.string(),
+    title: z.string(),
+    summary: z.string().default(''),
+    status: z.literal('published'),
+    updated_at: z.string(),
+    lesson_content: z.record(z.string(), z.unknown()),
+    curriculum_modules: z.object({
+      slug: z.string(),
+      curriculum_phases: z.object({
+        curriculum_courses: z.object({ slug: z.string() }),
+      }),
+    }),
+  });
+
+  const endpoint = new URL('/rest/v1/curriculum_chapters', projectUrl);
+  endpoint.searchParams.set(
+    'select',
+    'slug,title,summary,status,updated_at,lesson_content,curriculum_modules!inner(slug,curriculum_phases!inner(curriculum_courses!inner(slug)))',
+  );
+  endpoint.searchParams.set('status', 'eq.published');
+  endpoint.searchParams.set('order', 'sequence_order.asc');
+
+  const response = await fetch(endpoint, {
+    headers: { apikey: publishableKey, Accept: 'application/json' },
+    next: { revalidate: 60, tags: ['curriculum-content', 'curriculum-lessons'] },
+  });
+  if (!response.ok) {
+    throw new Error(`Supabase curriculum lesson read failed with status ${response.status}.`);
+  }
+
+  return lessonRowSchema.array().parse(await response.json()).map((row) => {
+    const body = row.lesson_content;
+    return lessonSchema.parse({
+      courseSlug: row.curriculum_modules.curriculum_phases.curriculum_courses.slug,
+      moduleSlug: row.curriculum_modules.slug,
+      slug: row.slug,
+      title: row.title,
+      summary: row.summary,
+      status: 'published',
+      updatedAt: row.updated_at,
+      ...(typeof body.publishedAt === 'string' ? { publishedAt: body.publishedAt } : {}),
+      durationMinutes: body.durationMinutes,
+      outcomes: body.outcomes,
+      blocks: body.blocks,
+      sources: body.sources,
+    });
+  });
+}
+
+
 export async function loadPublicArticles(): Promise<Article[]> {
   const entries = await getPublicCmsEntries('article');
   if (entries === null) return getArticlesForReview();
@@ -40,25 +176,58 @@ export async function loadPublicArticleBySlug(slug: string): Promise<Article | u
 }
 
 export async function loadPublicCourses(): Promise<Course[]> {
-  const entries = await getPublicCmsEntries('course');
-  if (entries === null) return getCourses();
+  const rows = await fetchPublicCurriculumCourses();
+  if (rows === null) return getCourses();
 
-  return entries.map((entry) => {
-    const content = body(entry);
+  return rows.map((row) => {
+    const phases = row.curriculum_phases
+      .filter((phase) => phase.status !== 'archived')
+      .sort((a, b) => a.sequence_order - b.sequence_order)
+      .map((phase) => ({
+        slug: phase.slug,
+        title: phase.title,
+        summary: phase.summary,
+        sequenceOrder: phase.sequence_order,
+        ...(phase.source_label ? { sourceLabel: phase.source_label } : {}),
+        modules: phase.curriculum_modules
+          .filter((module) => module.status !== 'archived')
+          .sort((a, b) => a.sequence_order - b.sequence_order)
+          .map((module) => ({
+            slug: module.slug,
+            title: module.title,
+            summary: module.summary,
+            sequenceOrder: module.sequence_order,
+            ...(module.source_label ? { sourceLabel: module.source_label } : {}),
+            lessons: module.curriculum_chapters
+              .filter((chapter) => chapter.status !== 'archived')
+              .sort((a, b) => a.sequence_order - b.sequence_order)
+              .map((chapter) => ({
+                slug: chapter.slug,
+                title: chapter.title,
+                summary: chapter.summary,
+                status: chapter.status === 'published'
+                  ? 'published' as const
+                  : chapter.status === 'draft'
+                    ? 'draft' as const
+                    : 'planned' as const,
+              })),
+          })),
+      }));
+    const modules = phases.flatMap((phase) => phase.modules);
+
     return courseSchema.parse({
-      slug: entry.slug,
-      title: entry.title,
-      description: entry.description ?? entry.summary,
-      level: content.level,
-      status: entry.status === 'published' ? 'published' : 'in-development',
-      ...(entry.published_at ? { publishedAt: entry.published_at } : {}),
-      updatedAt: entry.updated_at,
-      outcomes: content.outcomes,
-      modules: content.modules,
+      slug: row.slug,
+      title: row.title,
+      description: row.summary,
+      level: row.level,
+      status: row.status === 'published' ? 'published' : 'in-development',
+      updatedAt: row.updated_at,
+      outcomes: [],
+      phases,
+      modules,
     });
   });
 }
-
 export async function loadPublicCourseBySlug(slug: string): Promise<Course | undefined> {
   return (await loadPublicCourses()).find((course) => course.slug === slug);
 }
@@ -67,7 +236,7 @@ export async function loadPublicLessons(): Promise<Lesson[]> {
   const entries = await getPublicCmsEntries('lesson');
   if (entries === null) return getLessons();
 
-  return entries.map((entry) => {
+  const legacyLessons = entries.map((entry) => {
     const content = body(entry);
     return lessonSchema.parse({
       courseSlug: content.courseSlug,
@@ -84,8 +253,10 @@ export async function loadPublicLessons(): Promise<Lesson[]> {
       sources: content.sources,
     });
   });
-}
 
+  const curriculumLessons = await fetchPublicCurriculumLessons();
+  return [...legacyLessons, ...curriculumLessons];
+}
 export async function loadPublicLessonBySlug(
   courseSlug: string,
   lessonSlug: string,
