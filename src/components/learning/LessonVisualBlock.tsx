@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { LessonBlock } from '@/content/lessons';
+import './LessonVisuals.module.css';
 
 type VisualBlock = Extract<LessonBlock, {
   type:
