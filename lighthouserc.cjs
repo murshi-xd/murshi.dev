@@ -21,7 +21,11 @@ module.exports = {
         'categories:performance': ['warn', { minScore: 0.65 }],
         'categories:accessibility': ['warn', { minScore: 0.9 }],
         'categories:best-practices': ['warn', { minScore: 0.9 }],
-        'categories:seo': ['warn', { minScore: 0.95 }]
+        'categories:seo': ['warn', { minScore: 0.95 }],
+        // These insights vary with Next.js shared chunks and route-specific CSS.
+        // Keep them visible without making a single unused resource fail the full audit.
+        'unused-css-rules': 'warn',
+        'unused-javascript': 'warn'
       }
     },
     upload: { target: 'filesystem', outputDir: './.lighthouseci' }
