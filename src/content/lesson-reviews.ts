@@ -465,6 +465,79 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
 
   blocks = insertAfter(
     blocks,
+    (block) => block.type === 'architecture' && block.title === 'Three validation layers between model output and action',
+    [{
+      type: 'interactive_diagram',
+      title: 'Explore the structured-output validation path',
+      description: 'Select each stage to understand what it checks. Failure branches stop untrusted data before it reaches a database or external side effect.',
+      nodes: [
+        { id: 'response', title: 'Provider response', description: 'Inspect completion and refusal state.', detail: 'Check response.status and classify refusals, incomplete output and provider errors separately.', icon: 'brain', accent: 'blue', x: 0, y: 100 },
+        { id: 'parse', title: 'JSON parsing', description: 'Convert the completed output into data.', detail: 'Parsing verifies JSON syntax only. It does not verify required fields, business meaning or permission.', icon: 'code', accent: 'teal', x: 240, y: 100 },
+        { id: 'schema', title: 'Schema validation', description: 'Verify types, required fields and constraints.', detail: 'Use a strict schema where appropriate. Reject or deliberately handle unexpected fields.', icon: 'file', accent: 'violet', x: 480, y: 100 },
+        { id: 'business', title: 'Business rules', description: 'Check the data against trusted application state.', detail: 'Check real calendar dates, policy windows, resource ownership, duplicates and operation-specific rules.', icon: 'shield', accent: 'amber', x: 720, y: 100 },
+        { id: 'action', title: 'Controlled operation', description: 'Save or execute only after all checks pass.', detail: 'The domain service remains authoritative and should record the outcome of any side effect.', icon: 'database', accent: 'green', x: 960, y: 100 },
+        { id: 'refusal', title: 'Refusal or incomplete', description: 'Handle as a distinct response state.', detail: 'Do not pass a refusal or incomplete response into the normal data-processing path.', icon: 'user', accent: 'rose', x: 0, y: 340 },
+        { id: 'invalid', title: 'Invalid structure', description: 'Reject and report validation issues.', detail: 'Do not silently repair unknown fields or invent missing data. Apply an explicit retry or clarification policy.', icon: 'shield', accent: 'rose', x: 480, y: 340 },
+        { id: 'denied', title: 'Business denial', description: 'Return a safe result without a side effect.', detail: 'A schema-valid object can still be disallowed by trusted business rules or caller permissions.', icon: 'shield', accent: 'rose', x: 960, y: 340 },
+      ],
+      edges: [
+        { id: 'response-parse', source: 'response', target: 'parse', style: 'solid', label: 'completed' },
+        { id: 'parse-schema', source: 'parse', target: 'schema', style: 'solid', label: 'parsed object' },
+        { id: 'schema-business', source: 'schema', target: 'business', style: 'solid', label: 'schema-valid' },
+        { id: 'business-action', source: 'business', target: 'action', style: 'solid', label: 'allowed' },
+        { id: 'response-refusal', source: 'response', target: 'refusal', style: 'dashed', label: 'refused / incomplete' },
+        { id: 'schema-invalid', source: 'schema', target: 'invalid', style: 'dashed', label: 'invalid shape' },
+        { id: 'business-denied', source: 'business', target: 'denied', style: 'dashed', label: 'policy denial' },
+      ],
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'interactive_diagram' && block.title === 'Explore the structured-output validation path',
+    [{
+      type: 'infographic',
+      title: 'Three different meanings of “valid”',
+      subtitle: 'A reliable application checks all three before it trusts generated data.',
+      items: [
+        { number: '01', title: 'Syntactically valid', description: 'The output can be parsed as JSON. The format is readable, but the values may still be wrong.', icon: 'code', accent: 'blue' },
+        { number: '02', title: 'Structurally valid', description: 'The object matches the schema: expected fields, types and constraints are present.', icon: 'file', accent: 'violet' },
+        { number: '03', title: 'Business-valid', description: 'The values comply with trusted policy, current application state and caller permissions.', icon: 'shield', accent: 'green' },
+      ],
+      takeaway: 'Passing a formatting or schema check never proves that a requested operation is true, permitted or safe.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'architecture' && block.title === 'Assemble only the context this request needs',
+    [{
+      type: 'math',
+      display: true,
+      latex: 'B_{remaining}=C_{window}-T_{instructions}-T_{history}-T_{evidence}-T_{output}',
+      description: 'A simplified context-budget model. The application must reserve tokens for instructions, selected history, retrieved evidence and the expected response; the remaining budget is not a substitute for relevance.',
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
+    (block) => block.type === 'practice' && block.title === 'Build a reliable meeting extractor contract',
+    [{
+      type: 'process_flow',
+      title: 'From model output to trusted application data',
+      description: 'Use this sequence whenever generated data may be saved, shared or used to trigger an operation.',
+      steps: [
+        { title: 'Classify response', description: 'Check provider status, completion and refusal before consuming output.', detail: 'Handle provider errors, refusals and incomplete responses as distinct outcomes.', icon: 'brain' },
+        { title: 'Parse and extract', description: 'Read the completed structured response using the provider response contract.', detail: 'Do not infer that a parsed value has business meaning merely because the API returned it.', icon: 'code' },
+        { title: 'Validate schema', description: 'Check required fields, value types, strictness and domain-level format constraints.', detail: 'Use strict object validation when unexpected fields should be rejected, and make the behaviour explicit.', icon: 'file' },
+        { title: 'Apply business rules', description: 'Check policy, current records, duplicates and the caller’s permission.', detail: 'Use trusted application state and services; never ask the model to authorise its own request.', icon: 'shield' },
+        { title: 'Perform and observe', description: 'Save or execute through the domain service, then capture the outcome.', detail: 'Keep audit events and evaluation examples for denied, failed and successful cases.', icon: 'chart' },
+      ],
+    }],
+  );
+
+  blocks = insertAfter(
+    blocks,
     (block) => block.type === 'worked_example' && block.title === 'A response can pass one check and still be wrong',
     [{
       type: 'knowledge_check',
