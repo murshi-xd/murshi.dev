@@ -1,0 +1,242 @@
+from __future__ import annotations
+
+import json
+import secrets
+import time
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
+from app.security import create_signature
+
+
+class MemoryNonceStore:
+    def __init__(self) -> None:
+        self._seen: set[tuple[str, str]] = set()
+
+    async def claim(self, key_id: str, nonce: str, ttl_seconds: int) -> bool:
+        del ttl_seconds
+        identity = (key_id, nonce)
+        if identity in self._seen:
+            return False
+        self._seen.add(identity)
+        return True
+
+    async def ping(self) -> bool:
+        return True
+
+    async def close(self) -> None:
+        return None
+
+
+@pytest.fixture
+def test_settings() -> Settings:
+    return Settings(
+        environment="test",
+        service_name="murshi-intelligence-api-test",
+        internal_auth_keys={"test-key": b"t" * 48},
+        redis_url="redis://unused-in-tests",
+        clock_skew_seconds=60,
+        nonce_ttl_seconds=180,
+        max_request_bytes=65_536,
+    )
+
+
+@pytest.fixture
+def nonce_store() -> MemoryNonceStore:
+    return MemoryNonceStore()
+
+
+@pytest.fixture
+def client(
+    test_settings: Settings,
+    nonce_store: MemoryNonceStore,
+) -> Generator[TestClient, None, None]:
+    test_app = create_app(settings=test_settings, nonce_store=nonce_store)
+    with TestClient(test_app) as test_client:
+        yield test_client
+
+
+def valid_payload() -> dict[str, object]:
+    return {
+        "conversation_id": "conversation-test-0001",
+        "page_path": "/projects/saha",
+        "mode": "recruiter",
+        "message": "How was the retrieval pipeline designed?",
+        "history": [],
+    }
+
+
+def signed_headers(
+    payload_bytes: bytes,
+    *,
+    timestamp: str | None = None,
+    nonce: str | None = None,
+) -> dict[str, str]:
+    issued_at = timestamp or str(int(time.time()))
+    request_nonce = nonce or secrets.token_urlsafe(24)
+    signature = create_signature(
+        b"t" * 48,
+        timestamp=issued_at,
+        nonce=request_nonce,
+        method="POST",
+        path_and_query="/v1/chat",
+        body=payload_bytes,
+    )
+    return {
+        "Content-Type": "application/json",
+        "X-Service-Key-Id": "test-key",
+        "X-Service-Timestamp": issued_at,
+        "X-Service-Nonce": request_nonce,
+        "X-Service-Signature": signature,
+    }
+
+
+def send_signed(
+    client: TestClient,
+    payload: dict[str, object],
+    *,
+    timestamp: str | None = None,
+    nonce: str | None = None,
+):
+    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return client.post(
+        "/v1/chat",
+        content=body,
+        headers=signed_headers(body, timestamp=timestamp, nonce=nonce),
+    )
+
+
+def test_liveness_is_available_without_external_dependencies() -> None:
+    app = create_app(
+        settings=Settings(
+            environment="test",
+            service_name="test",
+            internal_auth_keys={},
+            redis_url=None,
+            auth_configuration_valid=False,
+        ),
+    )
+    with TestClient(app) as client:
+        response = client.get("/health/live")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_readiness_requires_configured_auth_and_nonce_store(
+    test_settings: Settings,
+    nonce_store: MemoryNonceStore,
+) -> None:
+    with TestClient(create_app(test_settings, nonce_store)) as client:
+        ready = client.get("/health/ready")
+
+    assert ready.status_code == 200
+    assert ready.json() == {"status": "ok"}
+
+
+def test_readiness_fails_closed_without_nonce_store(test_settings: Settings) -> None:
+    with TestClient(create_app(test_settings)) as client:
+        response = client.get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "not_ready"}
+
+
+def test_internal_route_rejects_missing_authentication(client: TestClient) -> None:
+    response = client.post("/v1/chat", json=valid_payload())
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "UNAUTHENTICATED"
+
+
+def test_valid_signature_reaches_disabled_pipeline_without_echoing_input(
+    client: TestClient,
+) -> None:
+    payload = valid_payload()
+    response = send_signed(client, payload)
+
+    assert response.status_code == 503
+    assert response.json()["code"] == "CHAT_PIPELINE_NOT_CONFIGURED"
+    assert payload["message"] not in response.text
+
+
+def test_signature_is_bound_to_the_exact_request_body(client: TestClient) -> None:
+    signed_body = json.dumps(valid_payload(), separators=(",", ":")).encode("utf-8")
+    changed_payload = valid_payload()
+    changed_payload["message"] = "Tampered message"
+    changed_body = json.dumps(changed_payload, separators=(",", ":")).encode("utf-8")
+
+    response = client.post(
+        "/v1/chat",
+        content=changed_body,
+        headers=signed_headers(signed_body),
+    )
+
+    assert response.status_code == 401
+
+
+def test_replayed_nonce_is_rejected(client: TestClient) -> None:
+    payload = valid_payload()
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    nonce = secrets.token_urlsafe(24)
+    headers = signed_headers(body, nonce=nonce)
+
+    first = client.post("/v1/chat", content=body, headers=headers)
+    second = client.post("/v1/chat", content=body, headers=headers)
+
+    assert first.status_code == 503
+    assert second.status_code == 401
+
+
+def test_expired_signature_is_rejected(client: TestClient) -> None:
+    payload = valid_payload()
+    old_timestamp = str(int(time.time()) - 600)
+
+    response = send_signed(client, payload, timestamp=old_timestamp)
+
+    assert response.status_code == 401
+
+
+def test_unknown_key_id_is_rejected(client: TestClient) -> None:
+    payload = valid_payload()
+    body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    headers = signed_headers(body)
+    headers["X-Service-Key-Id"] = "unknown-key"
+
+    response = client.post("/v1/chat", content=body, headers=headers)
+
+    assert response.status_code == 401
+
+
+def test_extra_request_fields_are_rejected(client: TestClient) -> None:
+    payload = valid_payload()
+    payload["index_name"] = "attacker-selected-index"
+
+    response = send_signed(client, payload)
+
+    assert response.status_code == 422
+
+
+def test_unsafe_page_path_is_rejected_by_contract(client: TestClient) -> None:
+    payload = valid_payload()
+    payload["page_path"] = "//example.com/steal"
+
+    response = send_signed(client, payload)
+
+    assert response.status_code == 422
+
+
+def test_declared_oversized_request_is_rejected_before_body_parsing(
+    client: TestClient,
+) -> None:
+    response = client.post(
+        "/v1/chat",
+        content=b"x" * 70_000,
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 413
