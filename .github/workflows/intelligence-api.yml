@@ -1,0 +1,45 @@
+name: Intelligence API
+
+on:
+  pull_request:
+    branches:
+      - feat/seo-aeo-production
+    paths:
+      - "services/intelligence-api/**"
+      - ".github/workflows/intelligence-api.yml"
+  push:
+    branches:
+      - feat/intelligence-engine
+    paths:
+      - "services/intelligence-api/**"
+      - ".github/workflows/intelligence-api.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python API checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/intelligence-api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: services/intelligence-api/requirements-dev.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-dev.txt
+
+      - name: Compile service and tests
+        run: python -m compileall -q app tests
+
+      - name: Run API tests
+        run: python -m pytest -q
