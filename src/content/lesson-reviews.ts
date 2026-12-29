@@ -231,21 +231,38 @@ function reviewContextAndOutputs(lesson: Lesson): Lesson {
   let blocks = lesson.blocks.map((block): LessonBlock => {
     if (block.type === 'chart') {
       return {
-        type: 'diagram',
-        title: 'Three layers between model output and a business operation',
-        description: 'A response must be complete and not a refusal. Its JSON must parse. Its structure must satisfy the schema. Finally, trusted application data must confirm business rules and permissions before a side effect is allowed.',
-        source: [
-          'flowchart TD',
-          '  A[Model response] --> B{Completed and not refused?}',
-          '  B -- No --> X[Handle refusal or incomplete response]',
-          '  B -- Yes --> C[Parse JSON]',
-          '  C --> D{Schema valid?}',
-          '  D -- No --> Y[Reject and report validation error]',
-          '  D -- Yes --> E[Check domain rules and permissions]',
-          '  E --> F{Operation allowed?}',
-          '  F -- No --> Z[Safe business-rule denial]',
-          '  F -- Yes --> G[Proceed with controlled operation]',
-        ].join('\n'),
+        type: 'architecture',
+        variant: 'layered',
+        title: 'Three validation layers between model output and action',
+        subtitle: 'Valid JSON is not the same as a valid or authorised business operation',
+        description: 'Each layer answers a different question. First confirm the response is complete and not a refusal. Then validate the required data shape. Finally check trusted application rules and permissions before saving or acting.',
+        layers: [
+          { id: 'response', number: 1, title: 'Response state', description: 'Classify the model outcome before reading it as a record.', accent: 'blue', components: [
+            { id: 'completed', title: 'Completion', description: 'Was generation completed rather than interrupted?', icon: 'workflow' },
+            { id: 'refusal', title: 'Refusal handling', description: 'Treat a refusal as a distinct application outcome.', icon: 'shield' },
+          ]},
+          { id: 'schema', number: 2, title: 'Structural validation', description: 'Check whether the output follows the required contract.', accent: 'violet', components: [
+            { id: 'parse', title: 'JSON parsing', description: 'Can the response be parsed as JSON?', icon: 'code' },
+            { id: 'shape', title: 'Schema validation', description: 'Are required fields, types and constraints satisfied?', icon: 'file' },
+            { id: 'unknown', title: 'Unknown properties', description: 'Reject or handle unexpected fields deliberately.', icon: 'shield' },
+          ]},
+          { id: 'business', number: 3, title: 'Business validation', description: 'Use trusted application state to decide whether an operation is allowed.', accent: 'green', components: [
+            { id: 'date', title: 'Domain constraints', description: 'Is the date or value valid in the business context?', icon: 'chart' },
+            { id: 'permission', title: 'Authorisation', description: 'May this caller perform this action on this resource?', icon: 'user' },
+            { id: 'sideeffect', title: 'Controlled side effect', description: 'Only now may the application save or execute.', icon: 'database' },
+          ]},
+        ],
+        sidePanels: [
+          { title: 'Failure outcomes', accent: 'amber', items: [
+            { title: 'Incomplete', description: 'Resume, retry or ask for clarification.', icon: 'workflow' },
+            { title: 'Invalid shape', description: 'Reject and report a structured validation error.', icon: 'shield' },
+            { title: 'Business denial', description: 'Return a safe explanation without changing state.', icon: 'user' },
+          ]},
+        ],
+        legend: [
+          { style: 'solid', label: 'Validation proceeds in order' },
+          { style: 'boundary', label: 'Do not cross into side effects before all checks pass' },
+        ],
       };
     }
     if (block.type === 'code' && block.label === 'Validate shape and a domain constraint with Zod') {
