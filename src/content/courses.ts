@@ -1,20 +1,30 @@
 import { z } from 'zod';
-import { additionalCourses } from './advanced-courses';
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 const lessonSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1),
-  summary: z.string().min(1),
+  summary: z.string().default(''),
   status: z.enum(['planned', 'draft', 'published']),
 });
 
 const moduleSchema = z.object({
   slug: slugSchema,
   title: z.string().min(1),
-  summary: z.string().min(1),
-  lessons: z.array(lessonSchema).min(1),
+  summary: z.string().default(''),
+  sequenceOrder: z.number().int().optional(),
+  sourceLabel: z.string().optional(),
+  lessons: z.array(lessonSchema).default([]),
+});
+
+const phaseSchema = z.object({
+  slug: slugSchema,
+  title: z.string().min(1),
+  summary: z.string().default(''),
+  sequenceOrder: z.number().int(),
+  sourceLabel: z.string().optional(),
+  modules: z.array(moduleSchema).default([]),
 });
 
 export const courseSchema = z.object({
@@ -25,8 +35,10 @@ export const courseSchema = z.object({
   status: z.enum(['in-development', 'published']),
   publishedAt: z.string().optional(),
   updatedAt: z.string().optional(),
-  outcomes: z.array(z.string().min(1)).min(1),
-  modules: z.array(moduleSchema).min(1),
+  outcomes: z.array(z.string().min(1)).default([]),
+  phases: z.array(phaseSchema).default([]),
+  // Flattened for existing course summaries and lesson-count components.
+  modules: z.array(moduleSchema).default([]),
 }).superRefine((course, context) => {
   if (course.status !== 'published') return;
 
@@ -46,106 +58,110 @@ export const courseSchema = z.object({
 export type Course = z.infer<typeof courseSchema>;
 
 /**
- * Local-first course content. Keep this public shape stable so the future
- * content service can map database records to the same validated contract.
+ * The database is the curriculum source of truth. These light local fallbacks
+ * keep the four course paths identifiable when Supabase is not configured.
+ * Detailed phases, modules and chapter outlines are loaded from Supabase.
  */
-export const courses: Course[] = z.array(courseSchema).parse([
+const fallbackOutlines: Record<string, string[]> = {
+  'ai-assisted-software-engineering': [
+    'Foundations of AI-assisted software engineering',
+    'Claude Code and the Claude ecosystem',
+    'Context engineering and project instructions',
+    'Reusable Skills and workflow capabilities',
+    'MCP and developer-agent integrations',
+    'Agentic coding workflows and orchestration',
+    'The modern AI-assisted development ecosystem',
+    'Requirements, specification and architecture',
+    'AI-assisted testing and software quality',
+    'Debugging, code review and verification',
+    'Engineering productivity and automation',
+    'Hooks, plugins and extensibility',
+    'Security, privacy and governance',
+    'Team workflows and collaboration',
+    'End-to-end AI-assisted engineering',
+  ],
+  'ai-engineering': [
+    'Computer and Programming Fundamentals',
+    'Computer Science and Software Engineering',
+    'Mathematics, Statistics and Data Engineering',
+    'Artificial Intelligence and Machine Learning',
+    'Deep Learning and Foundation Models',
+    'Generative AI and LLM Application Engineering',
+    'Agentic AI and Multi-Agent Engineering',
+    'AI Evaluations and Quality Assurance',
+    'Cybersecurity and AI Security',
+    'AI Safety, Governance and Compliance',
+    'Enterprise AI platform architecture',
+  ],
+  'system-design-architecture': [
+    'System Design Foundations',
+    'Database Design and Internals',
+    'Distributed Systems Fundamentals',
+    'Messaging and Event-Driven Architecture',
+    'Core Architecture Components',
+    'Scalable Architecture Patterns',
+    'Reliability, Availability, and Disaster Recovery',
+    'Security, Privacy, and Multi-Tenancy',
+    'Advanced Distributed Architecture',
+    'Complete System Design Interview Problem Bank',
+    'Senior-Level Mock Interviews and Architectural Judgment',
+    'Enterprise architecture and principal engineering',
+    'Cross-cutting topics and mastery tracker',
+  ],
+  'cloud-production-engineering': [
+    'Cloud, Infrastructure and Model Serving',
+    'DevOps, MLOps, LLMOps and AgentOps',
+    'Observability, Monitoring and Reliability Engineering',
+    'Infrastructure, Deployment, and Production Operations',
+    'Scalable multi-tenant architecture and FinOps',
+  ],
+};
+
+const fallbackCourseRows = [
   {
-    slug: 'ai-engineering-foundations',
-    title: 'AI Engineering Foundations',
-    description:
-      'An applied introduction to designing LLM-powered software: how models connect to context, retrieval, tools, workflows and evaluation.',
-    level: 'Foundational',
-    status: 'in-development',
-    outcomes: [
-      'Describe the main components of an LLM-powered application.',
-      'Explain how context, embeddings and retrieval support grounded responses.',
-      'Design clear tool contracts and controlled agent workflows.',
-      'Plan evaluations for quality, reliability and safe behaviour.',
-    ],
-    modules: [
-      {
-        slug: 'llm-application-foundations',
-        title: 'LLM application foundations',
-        summary: 'Understand the building blocks and boundaries of an LLM application.',
-        lessons: [
-          {
-            slug: 'llm-application-landscape',
-            title: 'The LLM application landscape',
-            summary: 'Models, application code, context, tools and the systems around them.',
-            status: 'published',
-          },
-          {
-            slug: 'context-and-structured-outputs',
-            title: 'Context and structured outputs',
-            summary: 'Shape inputs and validate model outputs at application boundaries.',
-            status: 'published',
-          },
-        ],
-      },
-      {
-        slug: 'retrieval-and-knowledge',
-        title: 'Retrieval and knowledge',
-        summary: 'Explore how external knowledge can support relevant, source-grounded responses.',
-        lessons: [
-          {
-            slug: 'embeddings-and-semantic-search',
-            title: 'Embeddings and semantic search',
-            summary: 'Build an intuition for vector representations and similarity search.',
-            status: 'draft',
-          },
-          {
-            slug: 'retrieval-augmented-generation',
-            title: 'Retrieval-augmented generation',
-            summary: 'Connect chunking, metadata, retrieval and answer generation.',
-            status: 'draft',
-          },
-        ],
-      },
-      {
-        slug: 'tools-and-agent-workflows',
-        title: 'Tools and agent workflows',
-        summary: 'Connect model decisions to bounded actions and controlled workflows.',
-        lessons: [
-          {
-            slug: 'tool-contracts',
-            title: 'Tool contracts and validation',
-            summary: 'Define inputs, outputs, permissions and failure behaviour for tools.',
-            status: 'draft',
-          },
-          {
-            slug: 'agent-orchestration',
-            title: 'Agent orchestration and state',
-            summary: 'Understand workflow state, routing, retries and human approval.',
-            status: 'draft',
-          },
-        ],
-      },
-      {
-        slug: 'evaluation-and-trust',
-        title: 'Evaluation and trust',
-        summary: 'Treat quality, safety and operational visibility as core engineering work.',
-        lessons: [
-          {
-            slug: 'evaluating-llm-systems',
-            title: 'Evaluating LLM systems',
-            summary: 'Create representative test cases and assess retrieval and response quality.',
-            status: 'draft',
-          },
-          {
-            slug: 'safety-privacy-and-observability',
-            title: 'Safety, privacy and observability',
-            summary: 'Plan safeguards, privacy boundaries, auditability and monitoring.',
-            status: 'draft',
-          },
-        ],
-      },
-    ],
+    slug: 'ai-assisted-software-engineering',
+    title: 'AI-Assisted Software Engineering',
+    description: 'A practical programme for engineering with coding agents, context, skills, MCP, agentic workflows, verification, automation and team practices.',
+    level: 'Foundational to advanced',
   },
-]);
+  {
+    slug: 'ai-engineering',
+    title: 'AI Engineering',
+    description: 'The complete AI engineering programme, from computer science and data foundations through machine learning, deep learning, LLMs, RAG, agents, evaluation, security, governance and AI platform architecture.',
+    level: 'Absolute beginner to expert',
+  },
+  {
+    slug: 'system-design-architecture',
+    title: 'System Design & Architecture',
+    description: 'A full system design roadmap covering foundations, databases, distributed systems, messaging, architecture patterns, reliability, security, advanced distributed design, interview problem solving and senior-level architectural judgment.',
+    level: 'Foundational to senior',
+  },
+  {
+    slug: 'cloud-production-engineering',
+    title: 'Cloud & Production Engineering',
+    description: 'Cloud infrastructure and production operations across containers, distributed systems, messaging, model serving, DevOps, MLOps, LLMOps, observability, SRE, resilience, infrastructure security and FinOps.',
+    level: 'Intermediate to expert',
+  },
+];
+
+export const courses: Course[] = z.array(courseSchema).parse(
+  fallbackCourseRows.map((course) => ({
+    ...course,
+    status: 'in-development',
+    outcomes: [],
+    modules: [],
+    phases: (fallbackOutlines[course.slug] ?? []).map((title, index) => ({
+      slug: `phase-${String(index + 1).padStart(2, '0')}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
+      title,
+      summary: '',
+      sequenceOrder: index + 1,
+      modules: [],
+    })),
+  })),
+);
 
 export function getCourses(): Course[] {
-  return [...courses, ...additionalCourses];
+  return [...courses];
 }
 
 export function getCourseBySlug(slug: string): Course | undefined {
