@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowRight, ShieldCheck } from 'lucide-react';
 import type { LessonBlock } from '@/content/lessons';
@@ -8,13 +9,14 @@ import { VisualIcon } from './visual-icons';
 type ArchitectureBlock = Extract<LessonBlock, { type: 'architecture' }>;
 
 export function ArchitectureInfographic({ block }: { block: ArchitectureBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const reduceMotion = useReducedMotion();
 
   return (
-    <figure className="lesson-architecture" aria-labelledby="architecture-title">
+    <figure className="lesson-architecture" aria-labelledby={`architecture-title-${id}`}>
       <figcaption className="lesson-architecture-heading">
         <span className="lesson-visual-kicker">Architecture blueprint</span>
-        <h3 id="architecture-title">{block.title}</h3>
+        <h3 id={`architecture-title-${id}`}>{block.title}</h3>
         {block.subtitle ? <p className="lesson-architecture-subtitle">{block.subtitle}</p> : null}
         <p className="lesson-architecture-description">{block.description}</p>
       </figcaption>
@@ -30,12 +32,12 @@ export function ArchitectureInfographic({ block }: { block: ArchitectureBlock })
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : Math.min(index * 0.055, 0.22) }}
-                aria-labelledby={`architecture-layer-${layer.id}`}
+                aria-labelledby={`architecture-layer-${id}-${layer.id}`}
               >
                 <header className="lesson-architecture-layer-heading">
                   {layer.number ? <span className="lesson-architecture-number">{String(layer.number).padStart(2, '0')}</span> : null}
                   <div className="lesson-architecture-layer-title">
-                    <h4 id={`architecture-layer-${layer.id}`}>{layer.title}</h4>
+                    <h4 id={`architecture-layer-${id}-${layer.id}`}>{layer.title}</h4>
                     <p>{layer.description}</p>
                   </div>
                 </header>
