@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { LessonBlock } from '@/content/lessons';
 import { VisualIcon } from './visual-icons';
@@ -7,12 +8,13 @@ import { VisualIcon } from './visual-icons';
 type InfographicBlock = Extract<LessonBlock, { type: 'infographic' }>;
 
 export function LessonInfographic({ block }: { block: InfographicBlock }) {
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const reduceMotion = useReducedMotion();
   return (
-    <figure className="lesson-infographic" aria-labelledby="lesson-infographic-title">
+    <figure className="lesson-infographic" aria-labelledby={`lesson-infographic-title-${id}`}>
       <figcaption className="lesson-visual-caption">
         <span className="lesson-visual-kicker">Concept overview</span>
-        <h3 id="lesson-infographic-title">{block.title}</h3>
+        <h3 id={`lesson-infographic-title-${id}`}>{block.title}</h3>
         {block.subtitle ? <p>{block.subtitle}</p> : null}
       </figcaption>
       <div className="lesson-infographic-grid">
