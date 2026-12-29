@@ -305,3 +305,15 @@ def test_chat_endpoint_blocks_credentials_before_chat_pipeline(
     assert response.status_code == 422
     assert response.json()["code"] == "HIGH_RISK_SECRET_DETECTED"
     assert fake_token not in response.text
+
+
+def test_validation_errors_do_not_echo_raw_personal_data(client: TestClient) -> None:
+    payload = valid_payload()
+    raw_email = "validation.private@example.com"
+    payload["message"] = f"{raw_email} " + ("x" * 4_100)
+
+    response = send_signed(client, payload)
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "INVALID_REQUEST"
+    assert raw_email not in response.text
