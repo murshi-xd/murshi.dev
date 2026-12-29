@@ -4,6 +4,8 @@ import logging
 
 import pytest
 from presidio_anonymizer import AnonymizerEngine
+from presidio_anonymizer.entities import OperatorConfig
+from presidio_analyzer import RecognizerResult
 
 from app.privacy.audit import PrivacyAuditEvent
 from app.privacy.detectors import PresidioDetectionEngine
@@ -282,7 +284,7 @@ def test_residual_detector_does_not_flag_clean_email_phone_sentence(
     safe_text = AnonymizerEngine().anonymize(
         text=text,
         analyzer_results=[
-            __import__("presidio_analyzer").RecognizerResult(
+            RecognizerResult(
                 entity_type=item.entity_type,
                 start=item.start,
                 end=item.end,
@@ -291,9 +293,7 @@ def test_residual_detector_does_not_flag_clean_email_phone_sentence(
             for item in findings
         ],
         operators={
-            item.entity_type: __import__(
-                "presidio_anonymizer.entities", fromlist=["OperatorConfig"]
-            ).OperatorConfig("replace", {"new_value": f"[{item.entity_type}]"})
+            item.entity_type: OperatorConfig("replace", {"new_value": f"[{item.entity_type}]"})
             for item in findings
         },
     ).text
