@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import Settings
+from app.middleware import MaxRequestBodySizeMiddleware
 from app.schemas import ChatRequest, ErrorResponse, HealthResponse
 from app.security import NonceStore, RedisNonceStore, require_internal_request
 
@@ -43,25 +44,17 @@ def create_app(
 
     @app.middleware("http")
     async def request_safety_headers(request: Request, call_next):
-        if request.method in {"POST", "PUT", "PATCH"}:
-            content_length = request.headers.get("content-length")
-            if content_length is not None:
-                if not content_length.isdecimal():
-                    return JSONResponse(
-                        status_code=400,
-                        content={"detail": "INVALID_CONTENT_LENGTH"},
-                    )
-                if int(content_length) > resolved_settings.max_request_bytes:
-                    return JSONResponse(
-                        status_code=413,
-                        content={"detail": "REQUEST_TOO_LARGE"},
-                    )
-
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Request-ID"] = str(uuid4())
         return response
+
+    # Added after the HTTP middleware so this ASGI guard wraps request-body parsing.
+    app.add_middleware(
+        MaxRequestBodySizeMiddleware,
+        max_body_size=resolved_settings.max_request_bytes,
+    )
 
     @app.get("/health/live", response_model=HealthResponse, include_in_schema=False)
     async def liveness() -> HealthResponse:
