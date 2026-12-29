@@ -4,6 +4,7 @@ import { getLessonBySlug } from '@/content/lessons';
 import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { LessonKnowledgeCheck } from '@/components/learning/LessonKnowledgeCheck';
 import { LessonPractice } from '@/components/learning/LessonPractice';
+import { ProcessFlow } from '@/components/learning/ProcessFlow';
 import { generateMetadata as generateLessonMetadata } from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 
 afterEach(cleanup);
@@ -133,6 +134,20 @@ describe('interactive lesson learning blocks', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+  });
+
+  it('lets learners move through a process flow one step at a time', () => {
+    const original = getLessonBySlug(courseSlug, 'context-and-structured-outputs');
+    const revised = applyLessonTeachingReview(original!);
+    const flow = revised.blocks.find((block) => block.type === 'process_flow');
+
+    expect(flow?.type).toBe('process_flow');
+    if (flow?.type !== 'process_flow') return;
+
+    render(<ProcessFlow block={flow} />);
+    expect(screen.getByText('Classify response')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Next/i }));
+    expect(screen.getByText('Parse and extract')).toBeInTheDocument();
   });
 
   it('reveals hints and a model solution only when requested', () => {
