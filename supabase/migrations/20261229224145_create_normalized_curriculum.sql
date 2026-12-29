@@ -120,7 +120,10 @@ create table public.curriculum_supporting_items (
   item_kind public.curriculum_item_kind not null,
   title text not null,
   exact_text text not null,
-  sequence_order integer not null default 0
+  sequence_order integer not null default 0,
+  constraint curriculum_supporting_items_target_check check (
+    (phase_id is not null)::integer + (module_id is not null)::integer + (chapter_id is not null)::integer <= 1
+  )
 );
 
 create table public.curriculum_mappings (
@@ -133,6 +136,9 @@ create table public.curriculum_mappings (
   mapping_status public.curriculum_mapping_status not null,
   mapping_note text not null default '',
   created_at timestamptz not null default now(),
+  constraint curriculum_mappings_target_check check (
+    (target_phase_id is not null)::integer + (target_module_id is not null)::integer + (target_chapter_id is not null)::integer <= 1
+  ),
   constraint curriculum_mappings_unique unique(source_item_id,target_course_id,target_phase_id,target_module_id,target_chapter_id)
 );
 create index curriculum_mappings_source_idx on public.curriculum_mappings(source_item_id);
