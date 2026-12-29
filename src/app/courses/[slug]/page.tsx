@@ -196,7 +196,6 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 </Card>
               ))}
             </div>
-            </div>
           </div>
         </Container>
       </section>
