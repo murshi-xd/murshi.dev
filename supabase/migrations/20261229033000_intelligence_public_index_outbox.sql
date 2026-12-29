@@ -116,6 +116,7 @@ as $$
 declare
   source_id uuid;
   next_operation text;
+  violated_constraint text;
 begin
   if tg_op = 'DELETE' then
     source_id := old.id;
@@ -128,11 +129,18 @@ begin
     end if;
   end if;
 
-  -- The row is pointer-only. Coalesce rapid changes per source without hashing
-  -- content or retaining a content-derived fingerprint in the operational queue.
-  insert into private.ai_index_jobs (source_entry_id, operation)
-  values (source_id, next_operation)
-  on conflict (source_entry_id) where status = 'pending' do nothing;
+  -- Use INSERT + a named unique-conflict handler rather than ON CONFLICT:
+  -- the trigger's caller only needs INSERT privilege and never needs SELECT on queue rows.
+  begin
+    insert into private.ai_index_jobs (source_entry_id, operation)
+    values (source_id, next_operation);
+  exception when unique_violation then
+    get stacked diagnostics violated_constraint = constraint_name;
+    if violated_constraint is distinct from 'ai_index_jobs_one_pending_per_source_idx' then
+      raise;
+    end if;
+    -- An existing pending pointer will cause the worker to re-fetch current CMS state.
+  end;
 
   if tg_op = 'DELETE' then
     return old;
