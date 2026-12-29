@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.middleware import MaxRequestBodySizeMiddleware
+from app.privacy.pipeline import PrivacyPipeline
 from app.schemas import ChatRequest, ErrorResponse, HealthResponse
 from app.security import NonceStore, RedisNonceStore, require_internal_request
 
@@ -15,6 +16,7 @@ from app.security import NonceStore, RedisNonceStore, require_internal_request
 def create_app(
     settings: Settings | None = None,
     nonce_store: NonceStore | None = None,
+    privacy_pipeline: PrivacyPipeline | None = None,
 ) -> FastAPI:
     resolved_settings = settings or Settings.from_env()
     owns_nonce_store = nonce_store is None and resolved_settings.redis_url is not None
@@ -25,7 +27,14 @@ def create_app(
     )
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
+    async def lifespan(application: FastAPI):
+        # Load the PII/NLP model during startup, never on the request path.
+        # Failure leaves the process live but not ready; chat remains fail-closed.
+        if application.state.privacy_pipeline is None:
+            try:
+                application.state.privacy_pipeline = PrivacyPipeline.create_default()
+            except Exception:
+                application.state.privacy_pipeline = None
         yield
         if owns_nonce_store and isinstance(resolved_nonce_store, RedisNonceStore):
             await resolved_nonce_store.close()
@@ -33,7 +42,7 @@ def create_app(
     docs_enabled = resolved_settings.environment != "production"
     app = FastAPI(
         title="Murshi.dev Intelligence API",
-        version="0.1.0",
+        version="0.2.0",
         docs_url="/docs" if docs_enabled else None,
         redoc_url="/redoc" if docs_enabled else None,
         openapi_url="/openapi.json" if docs_enabled else None,
@@ -41,6 +50,7 @@ def create_app(
     )
     app.state.settings = resolved_settings
     app.state.nonce_store = resolved_nonce_store
+    app.state.privacy_pipeline = privacy_pipeline
 
     @app.middleware("http")
     async def request_safety_headers(request: Request, call_next):
@@ -62,7 +72,10 @@ def create_app(
 
     @app.get("/health/ready", response_model=HealthResponse, include_in_schema=False)
     async def readiness(request: Request):
-        if not resolved_settings.readiness_configured:
+        if (
+            not resolved_settings.readiness_configured
+            or request.app.state.privacy_pipeline is None
+        ):
             return JSONResponse(
                 status_code=503,
                 content=HealthResponse(status="not_ready").model_dump(),
@@ -95,13 +108,32 @@ def create_app(
         dependencies=[Depends(require_internal_request)],
         include_in_schema=docs_enabled,
     )
-    async def chat(_: ChatRequest) -> JSONResponse:
-        # Deliberately unavailable until privacy and retrieval stages are implemented.
-        # The validated request is not logged, stored, embedded or forwarded.
+    async def chat(payload: ChatRequest, request: Request) -> JSONResponse:
+        trace_id = str(uuid4())
+        pipeline: PrivacyPipeline | None = request.app.state.privacy_pipeline
+        if pipeline is None:
+            error = ErrorResponse(
+                code="PRIVACY_PIPELINE_UNAVAILABLE",
+                message="Privacy controls are unavailable; the request was not processed.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=503, content=error.model_dump())
+
+        decision = pipeline.sanitize_chat_request(payload, trace_id=trace_id)
+        if not decision.allowed:
+            error = ErrorResponse(
+                code=decision.code or "PRIVACY_POLICY_BLOCKED",
+                message="The request could not pass privacy validation.",
+                trace_id=trace_id,
+            )
+            return JSONResponse(status_code=422, content=error.model_dump())
+
+        # The PII shield is now active, but no LLM or retrieval provider is
+        # connected in this milestone. Sanitised content is not persisted.
         error = ErrorResponse(
             code="CHAT_PIPELINE_NOT_CONFIGURED",
             message="The assistant pipeline is not enabled yet.",
-            trace_id=str(uuid4()),
+            trace_id=trace_id,
         )
         return JSONResponse(status_code=503, content=error.model_dump())
 
