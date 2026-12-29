@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -102,6 +102,23 @@ class FakeVectorIndex:
         self.upsert_calls += 1
         self.records.update({record.id: record for record in records})
 
+    async def delete_obsolete(self, source_entry_id, keep_source_version):
+        obsolete = [
+            vector_id
+            for vector_id, record in self.records.items()
+            if record.metadata["source_entry_id"] == str(source_entry_id)
+            and record.metadata["source_version"] != keep_source_version
+        ]
+        await self.delete(obsolete)
+
+    async def delete_source(self, source_entry_id):
+        matching = [
+            vector_id
+            for vector_id, record in self.records.items()
+            if record.metadata["source_entry_id"] == str(source_entry_id)
+        ]
+        await self.delete(matching)
+
     async def delete(self, vector_ids):
         self.deleted.extend(vector_ids)
         for vector_id in vector_ids:
@@ -111,11 +128,29 @@ class FakeVectorIndex:
 class FakeStates:
     def __init__(self) -> None:
         self.states = {}
+        self.leases = {}
+
+    async def acquire_lease(self, source_entry_id, lease_token, lease_seconds):
+        del lease_seconds
+        if source_entry_id in self.leases:
+            return False
+        self.leases[source_entry_id] = lease_token
+        return True
+
+    async def renew_lease(self, source_entry_id, lease_token, lease_seconds):
+        del lease_seconds
+        return self.leases.get(source_entry_id) == lease_token
+
+    async def release_lease(self, source_entry_id, lease_token):
+        if self.leases.get(source_entry_id) == lease_token:
+            self.leases.pop(source_entry_id, None)
 
     async def get(self, source_entry_id):
         return self.states.get(source_entry_id)
 
-    async def save(self, state):
+    async def save(self, state, lease_token):
+        if self.leases.get(state.source_entry_id) != lease_token:
+            raise RuntimeError("stale index lease")
         self.states[state.source_entry_id] = state
 
 
@@ -181,7 +216,8 @@ def test_worker_indexes_only_public_content_and_is_idempotent():
     assert second.changed is False
     assert embedder.calls == 1
     assert index.upsert_calls == 1
-    assert privacy.calls == 1
+    # Every CMS event triggers a fresh privacy scan; idempotency skips embeddings/upserts.
+    assert privacy.calls == 2
     assert states.states[ENTRY_ID].status == "indexed"
     assert all(item.metadata["publication_status"] == "published" for item in index.records.values())
     assert all("private@example.com" not in item.metadata["text"] for item in index.records.values())
@@ -254,6 +290,19 @@ def test_privacy_pipeline_unavailability_is_retryable_and_does_not_embed():
     assert embedder.calls == 0
     assert index.upsert_calls == 0
     assert ENTRY_ID not in states.states
+    assert not states.leases
+
+
+def test_concurrent_job_for_same_source_cannot_acquire_second_lease():
+    source = FakeSource(make_record())
+    worker, _, _, _, states = make_worker(source)
+    first_token = uuid4()
+    assert asyncio.run(states.acquire_lease(ENTRY_ID, first_token, 300))
+
+    with pytest.raises(IngestionRetryableError):
+        asyncio.run(worker.process(ENTRY_ID))
+
+    assert states.leases[ENTRY_ID] == first_token
 
 
 def test_embedding_dimension_mismatch_fails_closed_before_vector_upsert():
@@ -261,13 +310,14 @@ def test_embedding_dimension_mismatch_fails_closed_before_vector_upsert():
         async def embed_documents(self, texts):
             return [[0.1, 0.2] for _ in texts]
 
-    worker, _, _, index, _ = make_worker(
+    worker, _, _, index, states = make_worker(
         FakeSource(make_record()),
         embedder=BadEmbedder(),
     )
     with pytest.raises(IngestionRetryableError):
         asyncio.run(worker.process(ENTRY_ID))
     assert index.upsert_calls == 0
+    assert not states.leases
 
 
 def test_supabase_source_requests_published_projection_only():

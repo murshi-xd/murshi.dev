@@ -17,12 +17,13 @@ Private Python service for the Murshi.dev Intelligence Engine.
 ### Public knowledge ingestion core
 
 - Strict projection of the CMS published-record contract; unknown fields and oversized records are rejected.
-- Supabase reader uses the publishable key and the existing public RLS policy, explicitly filters to published records and never reads revision history.
+- Supabase reader uses the publishable key, existing public RLS policy and explicit published-only filter. It never reads revision history or uses a service-role key for content.
 - Deterministic conversion of structured CMS records into text, with internal/private field exclusions and canonical website paths.
 - Existing privacy output-DLP runs before embedding. Detected PII is redacted; secret findings quarantine the record; unavailable privacy controls fail closed and are retryable.
-- Section-aware chunking with bounded overlap and a versioned chunking policy.
+- Section-aware chunking uses bounded overlap and a versioned chunking policy.
 - Provider-neutral embedding, vector-index and index-state interfaces.
-- Deterministic versioned vector IDs, idempotent reprocessing, upsert-before-delete updates, stale-vector removal on unpublish/archive/delete and embedding dimension/value validation.
+- Deterministic versioned vector IDs, policy-aware content hashing and per-source leases.
+- Upsert-before-delete updates, filter-based orphan cleanup, and source-wide vector removal on unpublish/archive/delete.
 - A private Supabase outbox migration captures content lifecycle events without storing content bodies. Jobs have bounded attempts, leases, fencing tokens and dead-letter state.
 
 The ingestion worker core is covered by deterministic tests. It is not yet connected to live Pinecone, an embedding model or a running queue consumer. The migration is committed for review but has not been applied to the Supabase project. No live credentials or production resources are changed.
@@ -56,7 +57,7 @@ The worker uses a narrow privacy scanner interface; detector/audit failures bloc
 
 ## Supabase migration
 
-The migration under supabase/migrations creates private outbox and index-state tables plus service-role-only claim, completion and retry functions. It is not exposed to anonymous website clients. Review migration SQL and apply it through a controlled migration workflow; this branch does not apply it to a live database.
+The migration under supabase/migrations creates private outbox and index-state tables plus service-role-only claim, completion, retry and per-source lease functions. It is not exposed to anonymous website clients. Review migration SQL and apply it through a controlled migration workflow; this branch does not apply it to a live database.
 
 ## Local environment
 

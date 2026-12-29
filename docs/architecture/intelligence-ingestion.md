@@ -12,6 +12,8 @@ A database trigger writes a pointer-only event to the private outbox when a CMS 
 
 Workers claim jobs with row locking and skip-locked semantics. Each claim receives a fencing token and lease. Completion and retry operations require the current token, so an expired worker cannot acknowledge a job after another worker has reclaimed it. Retries are bounded and exhausted jobs enter a dead-letter state.
 
+A second, per-source lease serialises different events for the same CMS record. The worker renews its lease while processing and state writes require the current lease token. This prevents an older job from committing index state over a newer job. The vector adapter must implement source-filter deletion and obsolete-version cleanup; this also removes orphan vectors left by a process interruption after upsert but before state persistence.
+
 The migration creates private tables and service-role-only SQL functions. It does not expose the private schema to anonymous or authenticated website clients. Review and apply the migration through the normal migration process; it has not been applied to a live database by this code change.
 
 ## Processing contract
@@ -22,10 +24,10 @@ The migration creates private tables and service-role-only SQL functions. It doe
 4. Run the existing output-DLP/privacy boundary over the complete canonical document. PII is replaced before embedding. Secret findings quarantine the record and remove its prior vectors. Privacy-service failures are retryable and fail closed.
 5. Split text on section and paragraph boundaries with a versioned chunking policy and bounded overlap.
 6. Generate embeddings through an injected provider interface. The worker validates result count, dimensions and finite numeric values.
-7. Upsert versioned deterministic vector IDs before deleting obsolete IDs. This preserves the last known good index when an upsert fails and makes retries idempotent.
-8. Persist source version, lifecycle status and current vector IDs in private index state.
+7. Upsert deterministic versioned vector IDs before deleting obsolete IDs. A failed upsert preserves the previous version; retries repeat the same IDs. The vector adapter also removes obsolete source versions and supports source-wide deletion for unpublish/archive/delete.
+8. Persist source version, lifecycle status and current vector IDs in private index state using the active source lease token.
 
-A content hash is computed from the sanitised text and the privacy/chunking policy versions. No raw content hash is logged. A repeated event for unchanged content is a no-op. Updates create new vector IDs and remove old IDs after successful upsert. Unpublish, archive and delete remove previously indexed vectors.
+A content hash is computed from the sanitised text and the privacy/chunking policy versions. No raw content hash is logged. A repeated event for unchanged content is a no-op for embedding/upsert, but the current content is privacy-scanned again and orphan-version cleanup still runs. Updates create new vector IDs and remove old IDs after successful upsert. Unpublish, archive and delete remove previously indexed vectors.
 
 ## Source routes and provenance
 

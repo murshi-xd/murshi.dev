@@ -41,11 +41,19 @@ create index ai_index_jobs_expired_lease_idx
 create table private.ai_index_state (
   source_entry_id uuid primary key,
   source_version text,
-  status text not null check (status in ('indexed', 'excluded', 'quarantined', 'empty', 'deleted')),
+  status text not null check (
+    status in ('empty', 'indexed', 'excluded', 'quarantined', 'deleted')
+  ),
   vector_ids text[] not null default '{}',
+  lease_token uuid,
+  lease_expires_at timestamptz,
   updated_at timestamptz not null default clock_timestamp(),
   constraint ai_index_state_version_format check (
     source_version is null or source_version ~ '^[a-f0-9]{64}$'
+  ),
+  constraint ai_index_state_lease_consistency check (
+    (lease_token is null and lease_expires_at is null)
+    or (lease_token is not null and lease_expires_at is not null)
   )
 );
 
@@ -196,12 +204,119 @@ as $$
   select status from updated;
 $$;
 
+-- A source-level lease serialises distinct outbox events for the same CMS entry.
+-- The token fences stale workers from committing index state after lease expiry.
+create or replace function private.acquire_ai_index_lease(
+  p_source_entry_id uuid,
+  p_lease_token uuid,
+  p_lease_seconds integer default 300
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private
+as $$
+  with seed as (
+    insert into private.ai_index_state (source_entry_id, status)
+    values (p_source_entry_id, 'empty')
+    on conflict (source_entry_id) do nothing
+    returning source_entry_id
+  ),
+  acquired as (
+    update private.ai_index_state
+    set lease_token = p_lease_token,
+        lease_expires_at = clock_timestamp()
+          + make_interval(secs => greatest(60, least(coalesce(p_lease_seconds, 300), 1800)))
+    where source_entry_id = p_source_entry_id
+      and (lease_token is null or lease_expires_at <= clock_timestamp())
+    returning source_entry_id
+  )
+  select exists(select 1 from acquired);
+$$;
+
+create or replace function private.renew_ai_index_lease(
+  p_source_entry_id uuid,
+  p_lease_token uuid,
+  p_lease_seconds integer default 300
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private
+as $$
+  with renewed as (
+    update private.ai_index_state
+    set lease_expires_at = clock_timestamp()
+      + make_interval(secs => greatest(60, least(coalesce(p_lease_seconds, 300), 1800)))
+    where source_entry_id = p_source_entry_id
+      and lease_token = p_lease_token
+      and lease_expires_at > clock_timestamp()
+    returning source_entry_id
+  )
+  select exists(select 1 from renewed);
+$$;
+
+create or replace function private.release_ai_index_lease(
+  p_source_entry_id uuid,
+  p_lease_token uuid
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private
+as $$
+  with released as (
+    update private.ai_index_state
+    set lease_token = null,
+        lease_expires_at = null
+    where source_entry_id = p_source_entry_id
+      and lease_token = p_lease_token
+    returning source_entry_id
+  )
+  select exists(select 1 from released);
+$$;
+
+create or replace function private.save_ai_index_state(
+  p_source_entry_id uuid,
+  p_lease_token uuid,
+  p_source_version text,
+  p_status text,
+  p_vector_ids text[]
+)
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, private
+as $$
+  with saved as (
+    update private.ai_index_state
+    set source_version = p_source_version,
+        status = p_status,
+        vector_ids = coalesce(p_vector_ids, '{}'),
+        updated_at = clock_timestamp()
+    where source_entry_id = p_source_entry_id
+      and lease_token = p_lease_token
+      and lease_expires_at > clock_timestamp()
+    returning source_entry_id
+  )
+  select exists(select 1 from saved);
+$$;
+
 revoke all on function private.claim_ai_index_jobs(integer, integer) from public, anon, authenticated;
 revoke all on function private.complete_ai_index_job(uuid, uuid) from public, anon, authenticated;
 revoke all on function private.retry_ai_index_job(uuid, uuid, text, integer, integer) from public, anon, authenticated;
+revoke all on function private.acquire_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated;
+revoke all on function private.renew_ai_index_lease(uuid, uuid, integer) from public, anon, authenticated;
+revoke all on function private.release_ai_index_lease(uuid, uuid) from public, anon, authenticated;
+revoke all on function private.save_ai_index_state(uuid, uuid, text, text, text[]) from public, anon, authenticated;
+
 grant execute on function private.claim_ai_index_jobs(integer, integer) to service_role;
 grant execute on function private.complete_ai_index_job(uuid, uuid) to service_role;
 grant execute on function private.retry_ai_index_job(uuid, uuid, text, integer, integer) to service_role;
+grant execute on function private.acquire_ai_index_lease(uuid, uuid, integer) to service_role;
+grant execute on function private.renew_ai_index_lease(uuid, uuid, integer) to service_role;
+grant execute on function private.release_ai_index_lease(uuid, uuid) to service_role;
+grant execute on function private.save_ai_index_state(uuid, uuid, text, text, text[]) to service_role;
 
 -- Backfill only currently published rows. The worker re-fetches them before indexing.
 insert into private.ai_index_jobs (event_key, source_entry_id, operation)
@@ -216,4 +331,4 @@ on conflict (event_key) do nothing;
 comment on table private.ai_index_jobs is
   'Private pointer-only outbox for published CMS indexing. No content bodies or visitor text.';
 comment on table private.ai_index_state is
-  'Private index lifecycle state. Stores versions and vector IDs, never source text or embeddings.';
+  'Private index lifecycle state. Stores versions, vector IDs and short-lived source leases; never source text or embeddings.';
