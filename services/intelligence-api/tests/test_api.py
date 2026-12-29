@@ -277,3 +277,31 @@ def test_chunked_oversized_request_cannot_bypass_body_limit() -> None:
 
     assert messages[0]["type"] == "http.response.start"
     assert messages[0]["status"] == 413
+
+
+def test_chat_endpoint_sanitises_pii_before_returning_disabled_status(
+    client: TestClient,
+) -> None:
+    payload = valid_payload()
+    raw_email = "visitor.private@example.com"
+    payload["message"] = f"Please remember my email {raw_email}."
+
+    response = send_signed(client, payload)
+
+    assert response.status_code == 503
+    assert response.json()["code"] == "CHAT_PIPELINE_NOT_CONFIGURED"
+    assert raw_email not in response.text
+
+
+def test_chat_endpoint_blocks_credentials_before_chat_pipeline(
+    client: TestClient,
+) -> None:
+    fake_token = "ghp_" + ("Z" * 36)
+    payload = valid_payload()
+    payload["message"] = f"My test API token is {fake_token}."
+
+    response = send_signed(client, payload)
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "HIGH_RISK_SECRET_DETECTED"
+    assert fake_token not in response.text
