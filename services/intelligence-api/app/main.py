@@ -32,7 +32,7 @@ def create_app(
         # Failure leaves the process live but not ready; chat remains fail-closed.
         if application.state.privacy_pipeline is None:
             try:
-                application.state.privacy_pipeline = PrivacyPipeline.create_default()
+                application.state.privacy_pipeline = _default_privacy_pipeline()
             except Exception:
                 application.state.privacy_pipeline = None
         yield
