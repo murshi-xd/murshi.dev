@@ -104,3 +104,18 @@ where e.content_type = 'learning_path'
   and e.slug = v.slug;
 
 -- Keep the migration re-runnable during preview setup.
+
+-- Complete the phase-title style pass for the AI-assisted engineering roadmap.
+update public.curriculum_phases p
+set metadata = coalesce(p.metadata, '{}'::jsonb) || jsonb_build_object('display_title', v.display_title),
+    updated_at = now()
+from public.curriculum_courses c,
+(values
+  ('ai-assisted-software-engineering', 2, 'Claude Code and the Claude Ecosystem'),
+  ('ai-assisted-software-engineering', 3, 'Context Engineering and Project Instructions'),
+  ('ai-assisted-software-engineering', 5, 'MCP and Developer-Agent Integrations'),
+  ('ai-assisted-software-engineering', 6, 'Agentic Coding Workflows and Orchestration'),
+  ('ai-assisted-software-engineering', 9, 'AI-Assisted Testing and Software Quality'),
+  ('ai-assisted-software-engineering', 11, 'Engineering Productivity and Automation')
+) as v(course_slug, sequence_order, display_title)
+where c.slug = v.course_slug and p.course_id = c.id and p.sequence_order = v.sequence_order;
