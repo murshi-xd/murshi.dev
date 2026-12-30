@@ -19,7 +19,7 @@ import { loadPublicLearningPaths, loadPublicCourses } from '@/content/cms-reader
 
 export const metadata = createPageMetadata({
   title: 'Learn',
-  description: 'Four practical learning paths across AI engineering, system design, AI-assisted development and cloud production engineering.',
+  description: 'Explore four practical programmes covering AI Engineering, System Design & Architecture, AI-Assisted Software Engineering, and Cloud & Production Engineering.',
   path: '/learn',
 });
 
