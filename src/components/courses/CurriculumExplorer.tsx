@@ -130,12 +130,14 @@ function ModulePanel({
   courseSlug,
   expanded,
   onToggle,
+  disableToggle,
 }: {
   module: Module;
   moduleIndex: number;
   courseSlug: string;
   expanded: boolean;
   onToggle: () => void;
+  disableToggle: boolean;
 }) {
   const availableCount = module.lessons.filter((chapter) => chapter.status === 'published').length;
   const chapterCount = module.lessons.length;
@@ -146,6 +148,7 @@ function ModulePanel({
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
+        disabled={disableToggle}
         className="flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.035] focus-visible:outline-offset-[-3px]"
       >
         <span className="font-mono text-[11px] text-slate-500">
@@ -202,69 +205,86 @@ function PhaseContents({
   phase,
   phaseIndex,
   courseSlug,
+  expanded,
   expandedModules,
+  onTogglePhase,
   onToggleModule,
-  query,
+  searchActive,
 }: {
   phase: Phase;
   phaseIndex: number;
   courseSlug: string;
+  expanded: boolean;
   expandedModules: string[];
+  onTogglePhase: () => void;
   onToggleModule: (slug: string) => void;
-  query: string;
+  searchActive: boolean;
 }) {
   return (
-    <section
-      id={`phase-${phase.slug}`}
-      className="scroll-mt-28 overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]"
-    >
-      <div className="flex items-start gap-3 p-4 sm:gap-4 sm:p-5">
+    <section className="overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
+      <button
+        type="button"
+        onClick={onTogglePhase}
+        aria-expanded={expanded}
+        disabled={searchActive}
+        className="flex min-h-[88px] w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.025] focus-visible:outline-offset-[-3px] disabled:cursor-default sm:gap-4 sm:px-5"
+      >
         <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-blue-300/20 bg-blue-400/[0.08] font-mono text-xs font-semibold text-blue-200">
           {String(phase.sequenceOrder ?? phaseIndex + 1).padStart(2, '0')}
         </span>
-        <div className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1">
           {phase.sourceLabel ? (
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-300">
+            <span className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-300">
               {phase.sourceLabel}
-            </p>
+            </span>
           ) : null}
-          <h3 className="mt-0.5 font-heading text-base font-semibold leading-6 text-white sm:text-lg">
+          <span className="block font-heading text-base font-semibold leading-6 text-white sm:text-lg">
             {phase.title}
-          </h3>
+          </span>
           {phase.summary ? (
-            <p className="mt-1.5 max-w-3xl text-xs leading-6 text-slate-400">{phase.summary}</p>
+            <span className="mt-1.5 block max-w-3xl text-xs leading-6 text-slate-400">{phase.summary}</span>
           ) : null}
-          <p className="mt-2 text-[11px] text-slate-500">
+          <span className="mt-2 block text-[11px] text-slate-500">
             {phase.modules.length} {phase.modules.length === 1 ? 'module' : 'modules'} · {countChapters(phase)} chapters
-          </p>
-        </div>
-      </div>
+          </span>
+        </span>
+        {expanded ? (
+          <ChevronDown size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
+        ) : (
+          <ChevronRight size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
+        )}
+      </button>
 
-      {phase.modules.length > 0 ? (
-        <div className="space-y-2 border-t border-white/[0.07] p-3 sm:p-4">
-          {phase.modules.map((module, moduleIndex) => (
-            <ModulePanel
-              key={module.slug}
-              module={module}
-              moduleIndex={moduleIndex}
-              courseSlug={courseSlug}
-              expanded={query.length > 0 || expandedModules.includes(module.slug)}
-              onToggle={() => onToggleModule(module.slug)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="border-t border-white/[0.07] px-4 py-4 text-xs leading-6 text-slate-400 sm:px-5">
-          The phase outline is in place. Its module and chapter structure will be developed progressively.
-        </div>
-      )}
+      {expanded ? (
+        phase.modules.length > 0 ? (
+          <div className="space-y-2 border-t border-white/[0.07] p-3 sm:p-4">
+            {phase.modules.map((module, moduleIndex) => (
+              <ModulePanel
+                key={module.slug}
+                module={module}
+                moduleIndex={moduleIndex}
+                courseSlug={courseSlug}
+                expanded={searchActive || expandedModules.includes(module.slug)}
+                onToggle={() => onToggleModule(module.slug)}
+                disableToggle={searchActive}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="border-t border-white/[0.07] px-4 py-4 text-xs leading-6 text-slate-400 sm:px-5">
+            The phase outline is in place. Its module and chapter structure will be developed progressively.
+          </div>
+        )
+      ) : null}
 
-      <div className="px-4 pb-4 sm:px-5">
-        <SupportingItemsDisclosure
-          items={phase.supportingItems ?? []}
-          label="Phase projects and practical work"
-        />
-      </div>
+      {expanded ? (
+        <div className="px-4 pb-4 sm:px-5">
+          <SupportingItemsDisclosure
+            items={phase.supportingItems ?? []}
+            label="Phase projects and practical work"
+          />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -294,47 +314,53 @@ export function CurriculumExplorer({ course }: { course: Course }) {
   const filteredPhases = useMemo(() => {
     return course.phases
       .map((phase) => {
-        const phaseMatches = matchesText(
-          `${phase.title} ${phase.summary} ${phase.sourceLabel ?? ''}`,
+        const phaseTextMatches = normalizedQuery.length > 0 && matchesText(
+          \`\${phase.title} \${phase.summary} \${phase.sourceLabel ?? ''}\`,
           normalizedQuery,
         );
+        const includeWholePhase = !normalizedQuery && chapterFilter === 'all';
         const modules = phase.modules
           .map((module) => {
-            const moduleMatches = phaseMatches || matchesText(
-              `${module.title} ${module.summary} ${module.sourceLabel ?? ''}`,
+            const moduleTextMatches = normalizedQuery.length > 0 && matchesText(
+              \`\${module.title} \${module.summary} \${module.sourceLabel ?? ''}\`,
               normalizedQuery,
             );
+            const includeWholeModule = includeWholePhase || phaseTextMatches || moduleTextMatches;
             const lessons = module.lessons.filter((chapter) => {
               const statusMatches =
                 chapterFilter === 'all' ||
                 (chapterFilter === 'available' && chapter.status === 'published') ||
                 (chapterFilter === 'planned' && chapter.status !== 'published');
-              const chapterMatches = moduleMatches || matchesText(
-                `${chapter.title} ${chapter.summary}`,
+              const chapterTextMatches = !normalizedQuery || matchesText(
+                \`\${chapter.title} \${chapter.summary}\`,
                 normalizedQuery,
               ) || (chapter.supportingItems ?? []).some((item) => itemMatches(item, normalizedQuery));
-              return statusMatches && chapterMatches;
+              return statusMatches && (includeWholeModule || chapterTextMatches);
             });
             const supportingItems = (module.supportingItems ?? []).filter((item) =>
-              moduleMatches || itemMatches(item, normalizedQuery),
+              includeWholeModule || itemMatches(item, normalizedQuery),
             );
-            return { ...module, lessons, supportingItems, isIncluded: moduleMatches || lessons.length > 0 || supportingItems.length > 0 };
+            return {
+              ...module,
+              lessons,
+              supportingItems,
+              isIncluded: includeWholeModule || lessons.length > 0 || supportingItems.length > 0,
+            };
           })
           .filter((module) => module.isIncluded);
 
         const supportingItems = (phase.supportingItems ?? []).filter((item) =>
-          phaseMatches || itemMatches(item, normalizedQuery),
+          phaseTextMatches || !normalizedQuery || itemMatches(item, normalizedQuery),
         );
         return {
           ...phase,
           modules,
           supportingItems,
-          isIncluded: phaseMatches || modules.length > 0 || supportingItems.length > 0,
+          isIncluded: phaseTextMatches || includeWholePhase || modules.length > 0 || supportingItems.length > 0,
         };
       })
       .filter((phase) => phase.isIncluded);
   }, [chapterFilter, course.phases, normalizedQuery]);
-
   const visibleModules = filteredPhases.reduce((total, phase) => total + phase.modules.length, 0);
   const visibleChapters = countChaptersInModules(filteredPhases.flatMap((phase) => phase.modules));
   const allExpanded = expandedPhases.length === course.phases.length &&
@@ -421,13 +447,28 @@ export function CurriculumExplorer({ course }: { course: Course }) {
         </div>
       </section>
 
+      <nav aria-label="Curriculum phases" className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+        {course.phases.map((phase, index) => (
+          <a
+            key={phase.slug}
+            href={\`#phase-\${phase.slug}\`}
+            className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/[0.1] bg-[#131d2b] px-3 text-[11px] text-slate-300 transition hover:border-blue-300/30 hover:text-white"
+          >
+            <span className="font-mono text-[10px] text-blue-300">
+              {String(phase.sequenceOrder ?? index + 1).padStart(2, '0')}
+            </span>
+            <span className="max-w-[180px] truncate">{phase.title}</span>
+          </a>
+        ))}
+      </nav>
+
       <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
         <aside className="hidden lg:sticky lg:top-28 lg:block">
           <div className="rounded-xl border border-white/[0.09] bg-[#131d2b]/90 p-3">
             <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">
               Jump to phase
             </p>
-            <nav aria-label="Curriculum phases" className="max-h-[65vh] space-y-1 overflow-y-auto">
+            <nav aria-label="Curriculum phase navigation" className="max-h-[65vh] space-y-1 overflow-y-auto">
               {course.phases.map((phase, index) => (
                 <a
                   key={phase.slug}
@@ -508,52 +549,19 @@ export function CurriculumExplorer({ course }: { course: Course }) {
           {filteredPhases.length > 0 ? (
             <div className="space-y-3">
               {filteredPhases.map((phase) => {
-                const originalPhase = course.phases.find((item) => item.slug === phase.slug);
                 const phaseOpen = normalizedQuery.length > 0 || expandedPhases.includes(phase.slug);
                 return (
-                  <div key={phase.slug} className="space-y-0">
-                    <div className="sr-only">
-                      {originalPhase ? countChapters(originalPhase) : 0} chapters in {phase.title}
-                    </div>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        aria-label={`${phaseOpen ? 'Collapse' : 'Expand'} phase ${phase.title}`}
-                        aria-expanded={phaseOpen}
-                        onClick={() => togglePhase(phase.slug)}
-                        disabled={Boolean(normalizedQuery)}
-                        className="absolute right-3 top-3 z-10 grid size-8 place-items-center rounded-lg border border-white/10 bg-[#0f1926]/85 text-slate-400 transition hover:text-white disabled:cursor-default"
-                      >
-                        {phaseOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                      </button>
-                      {phaseOpen ? (
-                        <PhaseContents
-                          phase={phase}
-                          phaseIndex={course.phases.findIndex((item) => item.slug === phase.slug)}
-                          courseSlug={course.slug}
-                          expandedModules={expandedModules}
-                          onToggleModule={toggleModule}
-                          query={normalizedQuery}
-                        />
-                      ) : (
-                        <a
-                          href={`#phase-${phase.slug}`}
-                          onClick={(event) => {
-                            event.preventDefault();
-                            togglePhase(phase.slug);
-                          }}
-                          className="flex min-h-[74px] items-center gap-3 rounded-xl border border-white/[0.1] bg-[#192638] px-4 py-3 pr-14 transition hover:border-blue-300/30"
-                        >
-                          <span className="font-mono text-xs text-blue-300">
-                            {String(phase.sequenceOrder).padStart(2, '0')}
-                          </span>
-                          <span className="min-w-0 flex-1 text-sm font-semibold text-slate-100">{phase.title}</span>
-                          <span className="text-[10px] text-slate-500">
-                            {phase.modules.length} modules · {countChapters(phase)} chapters
-                          </span>
-                        </a>
-                      )}
-                    </div>
+                  <div key={phase.slug} id={\`phase-\${phase.slug}\`} className="scroll-mt-28">
+                    <PhaseContents
+                      phase={phase}
+                      phaseIndex={course.phases.findIndex((item) => item.slug === phase.slug)}
+                      courseSlug={course.slug}
+                      expanded={phaseOpen}
+                      expandedModules={expandedModules}
+                      onTogglePhase={() => togglePhase(phase.slug)}
+                      onToggleModule={toggleModule}
+                      searchActive={Boolean(normalizedQuery)}
+                    />
                   </div>
                 );
               })}
