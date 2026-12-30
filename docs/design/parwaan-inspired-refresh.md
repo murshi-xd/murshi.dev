@@ -73,9 +73,19 @@ The platform is not a personal portfolio alone. Learning remains the primary pro
 
 This refresh is presentation-only. Do not change course data, lesson content, database state, authentication, payments, AI services, production environment variables, or deployment configuration. Keep work on a feature branch and submit it for review; do not merge or deploy without explicit approval.
 
-## Current first-pass changes
+## Implemented in the current PR branch
 
 - Add the reference-informed visual direction as a documented implementation decision.
-- Refine the existing shared navigation into a floating pill while retaining its current routes and labels.
-- Apply quieter, more editorial surface treatments to shared cards and section bands.
-- Preserve the current homepage content and learning information architecture.
+- Refine the shared navigation into a floating pill while retaining its current routes and labels.
+- Apply quieter editorial surface treatments to shared cards, section bands, page heroes and course curriculum panels.
+- Align the shared section-heading, button, card and page-hero compositions through the existing design primitives and stylesheet.
+- Improve muted-text contrast by mapping Tailwind slate-500 labels to the documented brand slate token.
+- Constrain the lesson reading column and keep its supporting sidebar in view on wide layouts, while returning it to normal flow on narrower screens.
+- Preserve the current homepage content, learning information architecture, curriculum source data and lesson blocks.
+
+## Verification status
+
+- Production application build completed successfully in the latest Lighthouse workflow.
+- Lighthouse currently fails the colour-contrast assertion on slate-500 text. The current branch includes a shared token correction; a new audit is required to confirm it.
+- The workflow also reports unused JavaScript and several performance insights as warnings, not as the failing assertion.
+- Local browser screenshots, keyboard walkthrough and visual regression checks are still outstanding.
