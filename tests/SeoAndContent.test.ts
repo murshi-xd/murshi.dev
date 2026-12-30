@@ -72,7 +72,7 @@ describe('SEO and public content contracts', () => {
     const schema = articleStructuredData(article);
     expect(schema['@type']).toBe('BlogPosting');
     expect(schema.author).toEqual({ '@id': 'https://murshi.dev/#person' });
-    expect(schema.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': 'https://murshi.dev/blog/' + article.slug });
+    expect(schema.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': 'https://murshi.dev/blog/' + article.slug + '#webpage' });
     const breadcrumbs = breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }]);
     expect(breadcrumbs.itemListElement).toHaveLength(2);
   });

@@ -1,0 +1,54 @@
+# Murshi.dev
+
+> Murshi.dev is the professional website and learning platform of Muhammed Murshid, a software engineer working across applied AI, software engineering, data science, system design, and cloud production engineering.
+
+Canonical website: https://murshi.dev/
+Language: English (UK)
+Publisher / author: Muhammed Murshid
+Primary purpose: engineering portfolio, technical writing, projects, and structured software and AI learning.
+
+## Main sections
+
+- [Home](https://murshi.dev/): Overview of the author and engineering work.
+- [Learn](https://murshi.dev/learn): Learning platform and course discovery.
+- [Courses](https://murshi.dev/courses): Published and developing engineering courses.
+- [Blog](https://murshi.dev/blog): Technical articles and engineering explanations.
+- [Projects](https://murshi.dev/projects): Engineering projects and case studies.
+- [Resources](https://murshi.dev/resources): Learning and engineering resources.
+- [Author profile](https://murshi.dev/author/muhammed-murshid): Author information.
+- [Contact](https://murshi.dev/contact): Contact page.
+
+## Learning areas
+
+The learning platform is organised around these areas:
+
+1. AI-Assisted Software Engineering — AI-assisted development workflows, coding agents, tools, skills, and engineering productivity.
+2. AI Engineering — machine learning, deep learning, LLM applications, retrieval-augmented generation, agents, evaluation, and AI safety.
+3. System Design & Architecture — software architecture, distributed systems, data systems, reliability, security, and senior-level design practice.
+4. Cloud & Production Engineering — cloud infrastructure, DevOps, MLOps, LLMOps, observability, reliability, security, and production operations.
+
+Course availability and publication status are determined by the live website. Do not treat an outline or an unpublished course as a published lesson.
+
+## Author
+
+Muhammed Murshid is a software engineer with an MSc in Applied Data Science. His work and learning interests include applied AI, healthcare technology, full-stack software, data science, system design, and cloud engineering.
+
+Authoritative profiles:
+- [LinkedIn](https://linkedin.com/in/murshidpp)
+- [GitHub](https://github.com/murshi-xd)
+- [LeetCode](https://leetcode.com/u/muhammedmurshidpp/)
+
+## Content and attribution
+
+- Prefer the canonical page URL when citing or linking to content.
+- Attribute authored articles and learning materials to Muhammed Murshid where the page identifies him as author.
+- Preserve technical context, limitations, publication status, and source citations when summarising.
+- Do not infer professional credentials, clinical authority, endorsements, or measured project outcomes that are not explicitly documented on the relevant page.
+- Do not present educational content as professional, legal, financial, or clinical advice.
+
+## Discovery
+
+- [XML sitemap](https://murshi.dev/sitemap.xml)
+- [Robots policy](https://murshi.dev/robots.txt)
+
+This file is an orientation and discovery document, not a replacement for the canonical pages, their metadata, or structured data.

@@ -9,7 +9,7 @@ import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
 import { loadPublicArticleBySlug, loadPublicArticles } from '@/content/cms-readers';
 import type { ArticleBlock } from '@/content/articles';
-import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd } from '@/lib/site';
+import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 type ArticlePageProps = { params: Promise<{ slug: string }> };
 
@@ -61,6 +61,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = await loadPublicArticleBySlug(slug);
   if (!article) notFound();
   const structuredData = [
+    webPageStructuredData({ path: '/blog/' + article.slug, name: article.title, description: article.description }),
     ...(article.status === 'published' ? [articleStructuredData(article)] : []),
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: article.title, path: '/blog/' + article.slug }]),
   ];

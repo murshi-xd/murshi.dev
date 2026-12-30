@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { loadPublicResources, type CmsResource } from '@/content/cms-readers';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata = createPageMetadata({
   title: 'Resources',
@@ -86,6 +87,7 @@ export default async function ResourcesPage() {
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/resources', name: 'Resources', description: 'A curated starting point for official engineering, AI, data, cloud and security documentation.' })) }} />
       <PageHero
         eyebrow="Resources"
         title="Start with the source."

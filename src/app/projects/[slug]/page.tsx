@@ -9,7 +9,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
 import { loadPublicCaseStudyProjects, loadPublicProjectBySlug } from '@/content/cms-readers';
-import { breadcrumbStructuredData, serializeJsonLd, techArticleStructuredData } from '@/lib/site';
+import { breadcrumbStructuredData, serializeJsonLd, techArticleStructuredData, webPageStructuredData } from '@/lib/site';
 
 type ProjectDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -49,6 +49,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
 
   const study = project.caseStudy;
   const structuredData = [
+    webPageStructuredData({ path: '/projects/' + project.slug, name: project.title, description: study.introduction }),
     techArticleStructuredData({ slug: project.slug, title: project.title, description: study.introduction, tags: project.tags }),
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: project.title, path: '/projects/' + project.slug }]),
   ];
