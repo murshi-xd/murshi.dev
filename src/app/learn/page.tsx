@@ -65,7 +65,6 @@ export default async function LearnPage() {
                   <Link
                     id={path.slug}
                     href={courseHref}
-                    aria-label={`Open ${path.title} course`}
                     className="path-card-link scroll-mt-24"
                   >
                     <Card className="learning-path-card learn-path-card">
