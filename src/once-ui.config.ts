@@ -2,19 +2,19 @@ import { defineConfig } from "@once-ui-system/core/config";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 
 const heading = Space_Grotesk({
-  variable: "--font-space-grotesk",
+  variable: "--font-heading",
   subsets: ["latin"],
   display: "swap",
 });
 
 const body = Inter({
-  variable: "--font-inter",
+  variable: "--font-body",
   subsets: ["latin"],
   display: "swap",
 });
 
 const label = Inter({
-  variable: "--font-inter",
+  variable: "--font-label",
   subsets: ["latin"],
   display: "swap",
 });
@@ -49,7 +49,7 @@ export const { baseURL, fonts, style, dataStyle } = defineConfig({
   dataStyle: {
     variant: "flat",
     mode: "categorical",
-    height: 24,
+    height: "24rem",
     axis: { stroke: "var(--neutral-alpha-weak)" },
     tick: {
       fill: "var(--neutral-on-background-weak)",
