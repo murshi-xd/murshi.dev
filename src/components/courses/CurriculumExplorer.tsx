@@ -97,13 +97,8 @@ function ChapterRow({
           ) : (
             <span className="text-sm font-medium text-slate-300">{chapter.title}</span>
           )}
-              <span
-            role="img"
-            aria-label={available ? 'Lesson available' : 'Lesson content not yet available'}
-            title={available ? 'Lesson available' : 'Lesson content not yet available'}
-            className="sr-only"
-          >
-            {available ? 'Available' : 'Not yet available'}
+              <span className="sr-only">
+            {available ? 'Lesson available' : 'Lesson content not yet available'}
           </span>
         </div>
         {chapter.summary ? (
@@ -238,9 +233,11 @@ function PhaseContents({
           {phase.summary ? (
             <span className="mt-1.5 block max-w-3xl text-xs leading-6 text-slate-400">{phase.summary}</span>
           ) : null}
-          <span className="mt-2 block text-[11px] text-slate-500">
-            {phase.modules.length} {phase.modules.length === 1 ? 'module' : 'modules'} · {countChapters(phase)} chapters
-          </span>
+          {phase.modules.length > 0 ? (
+            <span className="mt-2 block text-[11px] text-slate-500">
+              {phase.modules.length} {phase.modules.length === 1 ? 'module' : 'modules'} · {countChapters(phase)} chapters
+            </span>
+          ) : null}
         </span>
         {expanded ? (
           <ChevronDown size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
@@ -560,10 +557,6 @@ export function CurriculumExplorer({ course }: { course: Course }) {
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-2 pb-2 text-[10px] text-slate-600">
-        <BookOpen size={12} aria-hidden="true" />
-        The curriculum outline remains separate from lesson publication.
-      </div>
     </div>
   );
 }
