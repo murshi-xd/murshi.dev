@@ -303,14 +303,14 @@ export function CurriculumExplorer({ course }: { course: Course }) {
     return course.phases
       .map((phase) => {
         const phaseTextMatches = normalizedQuery.length > 0 && matchesText(
-          `${phase.title} ${phase.summary} ${phase.sourceLabel ?? ''}`,
+          `${phase.title} ${phase.summary}`,
           normalizedQuery,
         );
         const includeWholePhase = !normalizedQuery && chapterFilter === 'all';
         const modules = phase.modules
           .map((module) => {
             const moduleTextMatches = normalizedQuery.length > 0 && matchesText(
-              `${module.title} ${module.summary} ${module.sourceLabel ?? ''}`,
+              `${module.title} ${module.summary}`,
               normalizedQuery,
             );
             const includeWholeModule = includeWholePhase || phaseTextMatches || moduleTextMatches;
