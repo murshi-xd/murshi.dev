@@ -13,5 +13,10 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     clearMocks: true,
     css: true,
+    server: {
+      deps: {
+        inline: ['@once-ui-system/core'],
+      },
+    },
   },
 });
