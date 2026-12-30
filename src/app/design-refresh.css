@@ -1,0 +1,235 @@
+/*
+ * Parwaan-inspired visual refinement for Murshi.dev.
+ * Adapt the reference's compact navigation and editorial restraint without copying its identity.
+ */
+
+:root {
+  --layout-content: 1160px;
+  --layout-reading: 720px;
+  --space-section-desktop: 100px;
+  --space-section-mobile: 72px;
+  --motion-ui: 200ms cubic-bezier(.2, .7, .2, 1);
+  --border-editorial: rgb(148 163 184 / 22%);
+  --surface-editorial: #151E2B;
+  --surface-editorial-raised: #1B2636;
+}
+
+/* Compact floating navigation: keeps the brand mark and labels visible. */
+body .site-header {
+  top: 10px;
+  padding: 12px clamp(12px, 2.5vw, 28px) 0;
+  border: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body .site-header .site-nav {
+  min-height: 68px;
+  gap: clamp(14px, 2vw, 24px);
+  padding-inline: clamp(16px, 2.3vw, 28px);
+  border: 1px solid var(--border-editorial);
+  border-radius: 999px;
+  background: rgb(21 30 43 / 90%);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 24%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+body .site-nav .site-nav-links {
+  gap: clamp(14px, 1.7vw, 24px);
+  font-size: 13px;
+}
+
+body .site-nav .site-nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #D4DEEA;
+  transition: color var(--motion-ui);
+}
+
+body .site-nav .site-nav-link:hover,
+body .site-nav .site-nav-link:focus-visible {
+  color: var(--color-brand-off-white);
+}
+
+body .site-nav .site-nav-link::after {
+  bottom: 5px;
+  height: 1px;
+  background: var(--color-brand-blue-bright);
+  transition: right var(--motion-ui);
+}
+
+body .site-nav .site-nav-cta {
+  min-height: 42px;
+  padding-inline: 15px;
+  background: var(--color-brand-blue);
+  box-shadow: none;
+  transition: background var(--motion-ui), transform var(--motion-ui);
+}
+
+body .site-nav .site-nav-cta:hover {
+  background: #3474F0;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+body .mobile-menu summary {
+  min-height: 44px;
+  border-color: var(--border-editorial);
+  background: rgb(255 255 255 / 3%);
+}
+
+body .mobile-menu-panel {
+  border-color: var(--border-editorial);
+  background: rgb(21 30 43 / 97%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* Editorial surface treatment: quiet frames, less dashboard-like depth. */
+body .brand-card {
+  border-color: var(--border-editorial);
+  border-radius: 3px;
+  background: var(--surface-editorial);
+  box-shadow: none;
+  transition:
+    transform var(--motion-ui),
+    border-color var(--motion-ui),
+    background var(--motion-ui);
+}
+
+body .brand-card:hover {
+  transform: translateY(-2px);
+  border-color: rgb(96 165 250 / 42%);
+  background: var(--surface-editorial-raised);
+  box-shadow: none;
+}
+
+body .portfolio-section--alternate {
+  background: #131B27;
+}
+
+body .portfolio-section {
+  padding-block: var(--space-section-desktop);
+}
+
+body .section-heading h2 {
+  max-width: 13ch;
+  text-wrap: balance;
+}
+
+body .section-heading-description {
+  max-width: 54ch;
+  line-height: 1.85;
+}
+
+body .hero-title {
+  max-width: 12ch;
+  line-height: 1.01;
+  text-wrap: balance;
+}
+
+body .hero-lead {
+  max-width: 58ch;
+  line-height: 1.85;
+}
+
+body .hero-architecture {
+  border-color: var(--border-editorial);
+  border-radius: 3px;
+  background: var(--surface-editorial);
+  box-shadow: 0 22px 56px rgb(0 0 0 / 28%);
+}
+
+body .architecture-layer {
+  border-radius: 3px;
+  background: rgb(27 38 54 / 82%);
+}
+
+body .architecture-layer--orchestration {
+  background: rgb(33 70 101 / 65%);
+}
+
+body .architecture-layer--trust {
+  background: rgb(34 211 238 / 5%);
+}
+
+body .brand-button {
+  transition:
+    transform var(--motion-ui),
+    background var(--motion-ui),
+    border-color var(--motion-ui);
+}
+
+body .brand-button:hover {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+body .brand-button--primary {
+  box-shadow: none;
+}
+
+body .brand-button--primary:hover {
+  box-shadow: none;
+}
+
+/* Reading-focused width for article and lesson prose. */
+body .prose,
+body .lesson-content,
+body .article-content {
+  max-width: var(--layout-reading);
+}
+
+@media (max-width: 960px) {
+  body .site-header .site-nav {
+    min-height: 64px;
+  }
+
+  body .portfolio-section {
+    padding-block: 84px;
+  }
+}
+
+@media (max-width: 760px) {
+  body .site-header {
+    top: 6px;
+    padding: 8px 10px 0;
+  }
+
+  body .site-header .site-nav {
+    min-height: 60px;
+    padding-inline: 14px;
+    border-radius: 999px;
+  }
+
+  body .portfolio-section {
+    padding-block: var(--space-section-mobile);
+  }
+
+  body .section-heading {
+    margin-bottom: 30px;
+  }
+
+  body .section-heading h2 {
+    max-width: 15ch;
+  }
+
+  body .brand-card:hover,
+  body .brand-button:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .site-nav *,
+  body .brand-card,
+  body .brand-button {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
