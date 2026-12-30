@@ -20,7 +20,7 @@ const label = Inter({
 });
 
 const code = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
+  variable: "--font-code",
   subsets: ["latin"],
   display: "swap",
 });
