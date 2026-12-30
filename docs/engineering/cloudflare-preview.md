@@ -61,6 +61,6 @@ The local preview runs through Wrangler/Workers rather than `next start`. The no
 
 ## Cache behaviour
 
-The preview uses an R2-backed incremental cache so cached Next.js data can persist between Worker isolates. It uses the OpenNext memory queue because this is a low-traffic staging target. Do not reuse this queue configuration for production; a production Cloudflare deployment should use a Durable Object-backed queue and a separately reviewed cache/tag-revalidation design.
+The preview uses an R2-backed incremental cache so cached Next.js data can persist between Worker isolates. The Worker has a `WORKER_SELF_REFERENCE` service binding pointing to itself; the OpenNext memory queue uses it to trigger time-based ISR revalidation. The memory queue is appropriate only for this low-traffic staging target. Do not reuse this queue configuration for production; a production Cloudflare deployment should use a Durable Object-backed queue and a separately reviewed cache/tag-revalidation design.
 
 The adapter supports App Router, Server Components, SSR, SSG and ISR on Next.js 16. Confirm the actual deployed build with the application's Supabase-backed course and lesson routes before treating the preview runtime as fully verified.
