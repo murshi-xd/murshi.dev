@@ -44,6 +44,7 @@ export default async function HomePage() {
 
   return (
     <PageLayout>
+      <div className="home-page">
       <Container>
         <section className="home-hero">
           <div className="hero-copy">
@@ -80,10 +81,7 @@ export default async function HomePage() {
 
           <div className="hero-architecture" role="group" aria-label="Four layers of a dependable AI system">
             <div className="architecture-header">
-              <span className="terminal-dot" />
-              <span className="terminal-dot" />
-              <span className="terminal-dot" />
-              <span className="architecture-label">A dependable AI system</span>
+              <span className="architecture-label">SYSTEM MAP / 01 — A DEPENDABLE AI SYSTEM</span>
             </div>
             <div className="architecture-stack">
               <div className="architecture-layer architecture-layer--orchestration">
@@ -129,6 +127,14 @@ export default async function HomePage() {
           </div>
         </section>
       </Container>
+
+      <nav className="home-index" aria-label="Explore this page">
+        <span className="home-index-label">On this page</span>
+        <Link href="#about"><span>01</span> About</Link>
+        <Link href="#learning-paths"><span>02</span> Learning paths</Link>
+        <Link href="#projects"><span>03</span> Selected work</Link>
+        <Link href="#approach"><span>04</span> Approach</Link>
+      </nav>
 
       <section id="about" className="portfolio-section portfolio-section--alternate scroll-mt-24">
         <Container>
@@ -438,6 +444,7 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </div>
     </PageLayout>
   );
 }
