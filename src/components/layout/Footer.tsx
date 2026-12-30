@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Container } from '@/components/ui/Container';
 import { CookieSettingsButton } from '@/components/analytics/CookieSettingsButton';
+import styles from './Footer.module.css';
 
 const footerLinks = [
   { href: '/learn', label: 'Learn' },
@@ -14,28 +15,28 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="site-footer">
-      <Container className="site-footer-inner">
-        <div className="site-footer-brand">
-          <Link href="/" className="brand-link" aria-label="Murshi.dev home">
+    <footer className={styles.siteFooter}>
+      <Container className={styles.siteFooterInner}>
+        <div className={styles.siteFooterBrand}>
+          <Link href="/" className={styles.brandLink} aria-label="Murshi.dev home">
             <Image
               src="/portfolio/murshi-mark.png"
               width={36}
               height={25}
               alt=""
               aria-hidden="true"
-              className="brand-mark"
+              className={styles.brandMark}
             />
-            <span className="brand-wordmark">
+            <span className={styles.brandWordmark}>
               murshi<span>.dev</span>
             </span>
           </Link>
           <p>Think like an engineer. Build with AI.</p>
-          <p className="site-footer-copyright">
+          <p className={styles.siteFooterCopyright}>
             © {new Date().getFullYear()} Muhammed Murshid
           </p>
         </div>
-        <nav aria-label="Footer navigation" className="site-footer-links">
+        <nav aria-label="Footer navigation" className={styles.siteFooterLinks}>
           {footerLinks.map((link) => (
             <Link key={link.href} href={link.href}>
               {link.label}
