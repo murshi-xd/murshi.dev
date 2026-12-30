@@ -21,7 +21,6 @@ const curriculumChapterRowSchema = z.object({
   summary: z.string().default(''),
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
-  source_label: z.string().nullable().optional(),
   display_title: z.string().nullable().optional(),
 });
 
@@ -90,7 +89,7 @@ async function fetchPublicCurriculumCourses() {
   const endpoint = new URL('/rest/v1/curriculum_courses', projectUrl);
   endpoint.searchParams.set(
     'select',
-    'id,slug,title,summary,level,status,updated_at,sort_order,display_summary:metadata->>display_summary,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,display_title:metadata->>display_title,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,display_title:metadata->>display_title,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label,display_title:metadata->>display_title))),curriculum_supporting_items(id,phase_id,module_id,chapter_id,item_kind,title,exact_text,sequence_order)',
+    'id,slug,title,summary,level,status,updated_at,sort_order,display_summary:metadata->>display_summary,curriculum_phases(id,slug,title,summary,status,sequence_order,display_title:metadata->>display_title,curriculum_modules(id,slug,title,summary,status,sequence_order,display_title:metadata->>display_title,curriculum_chapters(id,slug,title,summary,status,sequence_order,display_title:metadata->>display_title))),curriculum_supporting_items(id,phase_id,module_id,chapter_id,item_kind,title,exact_text,sequence_order)',
   );
   endpoint.searchParams.set('status', 'in.(in_development,published)');
   endpoint.searchParams.set('order', 'sort_order.asc');
@@ -215,7 +214,6 @@ export async function loadPublicCourses(): Promise<Course[]> {
         title: editorialTitle(phase.title, phase.display_title),
         summary: phase.summary,
         sequenceOrder: phase.sequence_order,
-        ...(phase.source_label ? { sourceLabel: phase.source_label } : {}),
         supportingItems: row.curriculum_supporting_items
           .filter((item) => item.phase_id === phase.id && item.module_id === null && item.chapter_id === null)
           .sort((a, b) => a.sequence_order - b.sequence_order)
@@ -228,7 +226,6 @@ export async function loadPublicCourses(): Promise<Course[]> {
             title: editorialTitle(module.title, module.display_title),
             summary: module.summary,
             sequenceOrder: module.sequence_order,
-            ...(module.source_label ? { sourceLabel: module.source_label } : {}),
             supportingItems: row.curriculum_supporting_items
               .filter((item) => item.module_id === module.id && item.chapter_id === null)
               .sort((a, b) => a.sequence_order - b.sequence_order)
