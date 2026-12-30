@@ -160,7 +160,7 @@ function ModulePanel({
               {module.sourceLabel}
             </span>
           ) : null}
-          <span className="block text-sm font-semibold leading-5 text-slate-100">
+          <span role="heading" aria-level={4} className="block text-sm font-semibold leading-5 text-slate-100">
             {module.title}
           </span>
           <span className="mt-1 block text-[11px] text-slate-500">
@@ -238,7 +238,7 @@ function PhaseContents({
               {phase.sourceLabel}
             </span>
           ) : null}
-          <span className="block font-heading text-base font-semibold leading-6 text-white sm:text-lg">
+          <span role="heading" aria-level={3} className="block font-heading text-base font-semibold leading-6 text-white sm:text-lg">
             {phase.title}
           </span>
           {phase.summary ? (
