@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "murshi-dev-preview",
+  "main": ".open-next/worker.js",
+  "upload_source_maps": true,
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "murshi-dev-preview-cache"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "__SET_BY_PREVIEW_WORKFLOW__",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "__SET_BY_PREVIEW_WORKFLOW__"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
