@@ -1,4 +1,7 @@
-import { Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Column } from "@once-ui-system/core/components/Column";
+import { Heading } from "@once-ui-system/core/components/Heading";
+import { Row } from "@once-ui-system/core/components/Row";
+import { Text } from "@once-ui-system/core/components/Text";
 import type { ReactNode } from "react";
 
 type Props = {
