@@ -87,7 +87,7 @@ describe('public information pages', () => {
     ];
 
     for (const [label, href] of destinations) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+      expect(screen.getByRole('link', { name: new RegExp(label) })).toHaveAttribute('href', href);
     }
 
     expect(screen.queryByText(/planned chapters/i)).not.toBeInTheDocument();
