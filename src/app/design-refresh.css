@@ -176,11 +176,61 @@ body .brand-button--primary:hover {
   box-shadow: none;
 }
 
-/* Reading-focused width for article and lesson prose. */
-body .prose,
-body .lesson-content,
-body .article-content {
+/* Page headers and long-form learning layouts. */
+body .page-hero {
+  border-bottom-color: var(--border-editorial);
+  background: linear-gradient(180deg, rgb(21 30 43 / 42%), rgb(16 21 31 / 0%) 78%);
+}
+
+body .page-hero h1 {
+  max-width: 17ch;
+  line-height: 1.04;
+}
+
+body .page-hero-description {
+  max-width: 62ch;
+  color: #C4CFDD;
+  line-height: 1.9;
+}
+
+body .page-hero--compact {
+  padding-top: clamp(42px, 5vw, 64px);
+  padding-bottom: clamp(42px, 5vw, 64px);
+}
+
+/* Use the documented slate token for muted text on dark surfaces.
+   This also clears the 4.5:1 normal-text contrast threshold. */
+body .text-slate-500 {
+  color: var(--color-brand-slate);
+}
+
+/* Keep lesson prose readable while its supporting context stays nearby. */
+body article[aria-labelledby="lesson-content-title"] {
+  width: 100%;
   max-width: var(--layout-reading);
+}
+
+body .lesson-sidebar {
+  position: sticky;
+  top: 108px;
+}
+
+/* Curriculum surfaces use the same restrained editorial framing. */
+body .curriculum-phase {
+  border-color: var(--border-editorial);
+  border-radius: 4px;
+  background: var(--surface-editorial);
+}
+
+body .curriculum-module {
+  border-color: var(--border-editorial);
+  border-radius: 3px;
+  background: #111A27;
+}
+
+body .curriculum-phase > button,
+body .curriculum-module > button {
+  transition: background var(--motion-ui), border-color var(--motion-ui);
 }
 
 @media (max-width: 960px) {
