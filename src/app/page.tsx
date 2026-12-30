@@ -13,6 +13,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -44,6 +45,7 @@ export default async function HomePage() {
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/', name: 'Muhammed Murshid | Software Engineer · Applied AI', description: 'Software engineer building intelligent systems for real-world workflows across applied AI, full-stack software and cloud systems.' })) }} />
       <Container>
         <section className="home-hero">
           <div className="hero-copy">
@@ -189,7 +191,6 @@ export default async function HomePage() {
                 <Reveal key={path.slug} delay={index * 65}>
                   <Link
                     href={`/courses/${path.courseSlugs[0]}`}
-                    aria-label={`Open ${path.title} course`}
                     className="path-card-link"
                   >
                     <Card className="learning-path-card home-learning-path-card">

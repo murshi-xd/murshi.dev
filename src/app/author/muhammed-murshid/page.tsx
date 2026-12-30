@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
 import { loadPublicProfile } from '@/content/cms-readers';
-import { personStructuredData, serializeJsonLd } from '@/lib/site';
+import { personStructuredData, serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata: Metadata = createPageMetadata({
   title: 'About Muhammed Murshid',
@@ -19,7 +19,7 @@ export default async function AuthorPage() {
 
   return (
     <PageLayout>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', ...personStructuredData, mainEntityOfPage: 'https://murshi.dev/author/muhammed-murshid' }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd([webPageStructuredData({ path: '/author/muhammed-murshid', name: 'About Muhammed Murshid', description: 'Author profile for Muhammed Murshid, a software engineer working across applied AI, software architecture, data and cloud systems.', type: 'ProfilePage', about: 'https://murshi.dev/#person' }), { '@context': 'https://schema.org', ...personStructuredData, mainEntityOfPage: { '@id': 'https://murshi.dev/author/muhammed-murshid#webpage' } }]) }} />
       <PageHero eyebrow="Author · Muhammed Murshid" title="Engineering, applied AI and practical learning." description="I am a software engineer with a background in computer science and applied data science. I write about the design, implementation and evaluation of software systems, with a particular interest in applied AI and healthcare technology." />
       <section className="portfolio-section">
         <Container className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">

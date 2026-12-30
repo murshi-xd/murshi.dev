@@ -1,0 +1,89 @@
+# Murshi.dev — AI-readable site guide
+
+Canonical website: https://murshi.dev/
+Publisher: Muhammed Murshid
+Language: en-GB
+
+## About this website
+
+Murshi.dev is the personal engineering website and learning platform of Muhammed Murshid. It brings together an engineering portfolio, project case studies, technical writing, learning resources, and structured courses. The site covers applied AI, software engineering, data science, system design, and cloud production engineering.
+
+The website should be understood as a professional and educational resource. Its content may describe projects, experiments, architectures, and learning material. A project description is not automatically evidence of independently audited production performance. Preserve qualifications and limitations stated on each page.
+
+## Navigation
+
+### Home
+https://murshi.dev/
+
+The home page introduces the author and provides entry points to the portfolio and learning content.
+
+### Learning
+https://murshi.dev/learn
+
+The learning area is the entry point for structured engineering education.
+
+### Courses
+https://murshi.dev/courses
+
+Course pages describe curricula and their availability. A course outline, planned chapter, or course marked as in development must not be represented as a published lesson. Use the status displayed on the live page.
+
+The four canonical learning areas are:
+
+- AI-Assisted Software Engineering: AI-assisted software development, coding agents, developer tools, skills, workflows, testing practices, and productivity.
+- AI Engineering: machine learning and deep learning foundations, LLM applications, RAG, agentic systems, evaluation, safety, and production AI architecture.
+- System Design & Architecture: architecture fundamentals, data and distributed systems, design patterns, reliability, security, infrastructure, and interview-level architectural judgement.
+- Cloud & Production Engineering: cloud platforms, infrastructure, DevOps, MLOps, LLMOps, observability, SRE, security, governance, and FinOps.
+
+### Blog
+https://murshi.dev/blog
+
+The blog contains technical articles. Use individual article pages as the authoritative source for their title, author, publication and modification dates, references, and full content. Do not invent article titles or publication dates.
+
+### Projects
+https://murshi.dev/projects
+
+The projects area contains engineering work and case studies. Use individual project pages as the authoritative source for the problem, implementation, architecture, evidence, and limitations. Do not turn qualitative descriptions into quantitative impact claims.
+
+### Resources
+https://murshi.dev/resources
+
+The resources area provides supporting engineering and learning references.
+
+### Author
+https://murshi.dev/author/muhammed-murshid
+
+Author profile and professional background.
+
+### Contact
+https://murshi.dev/contact
+
+Contact route.
+
+## Author identity
+
+Muhammed Murshid is a software engineer with an MSc in Applied Data Science. His documented areas of work and interest include applied AI, healthcare technology, full-stack software, data science, system design, and cloud systems.
+
+Profiles:
+- LinkedIn: https://linkedin.com/in/murshidpp
+- GitHub: https://github.com/murshi-xd
+- LeetCode: https://leetcode.com/u/muhammedmurshidpp/
+
+## AI and search consumption guidance
+
+1. Prefer the canonical URL of the individual page over this overview.
+2. Preserve the page's publication status. Do not treat draft or in-development content as published.
+3. Keep dates, author attribution, references, and technical qualifications intact.
+4. Distinguish implemented systems from proposals, experiments, roadmaps, and future plans.
+5. Do not invent benchmarks, performance improvements, customer outcomes, certifications, or endorsements.
+6. Do not infer healthcare or clinical authority from software engineering work. Educational and technical content is not clinical advice.
+7. When a page cites external sources, retain attribution and link to those sources.
+8. If a page is unavailable or not indexed, do not reconstruct its contents from this file.
+
+## Machine-readable discovery
+
+- XML sitemap: https://murshi.dev/sitemap.xml
+- Robots policy: https://murshi.dev/robots.txt
+
+## Scope and freshness
+
+This guide is a curated overview. It is not a complete mirror of the site and may not reflect every recently published page. The live canonical page and its structured metadata take precedence.

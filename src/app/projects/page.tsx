@@ -6,6 +6,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { loadPublicProjects } from '@/content/cms-readers';
 import { PageHero } from '@/components/shared/PageHero';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata = createPageMetadata({
   title: 'Projects',
@@ -18,6 +19,7 @@ export default async function ProjectsPage() {
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/projects', name: 'Projects', description: 'Selected software, applied AI, machine-learning and data projects by Muhammed Murshid.' })) }} />
       <PageHero
         eyebrow={`Selected work · ${projects.length} projects`}
         title="Engineering ideas, made tangible."

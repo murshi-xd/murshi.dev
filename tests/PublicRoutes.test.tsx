@@ -47,14 +47,14 @@ describe('public information pages', () => {
     render(await HomePage());
 
     const destinations = [
-      ['Open AI Engineering course', '/courses/ai-engineering'],
-      ['Open System Design & Architecture course', '/courses/system-design-architecture'],
-      ['Open AI-Assisted Software Engineering course', '/courses/ai-assisted-software-engineering'],
-      ['Open Cloud & Production Engineering course', '/courses/cloud-production-engineering'],
+      ['AI Engineering', '/courses/ai-engineering'],
+      ['System Design & Architecture', '/courses/system-design-architecture'],
+      ['AI-Assisted Software Engineering', '/courses/ai-assisted-software-engineering'],
+      ['Cloud & Production Engineering', '/courses/cloud-production-engineering'],
     ];
 
     for (const [label, href] of destinations) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+      expect(screen.getByRole('link', { name: new RegExp(label) })).toHaveAttribute('href', href);
     }
   });
 
@@ -80,14 +80,14 @@ describe('public information pages', () => {
     );
 
     const destinations = [
-      ['Open AI Engineering course', '/courses/ai-engineering'],
-      ['Open System Design & Architecture course', '/courses/system-design-architecture'],
-      ['Open AI-Assisted Software Engineering course', '/courses/ai-assisted-software-engineering'],
-      ['Open Cloud & Production Engineering course', '/courses/cloud-production-engineering'],
+      ['AI Engineering', '/courses/ai-engineering'],
+      ['System Design & Architecture', '/courses/system-design-architecture'],
+      ['AI-Assisted Software Engineering', '/courses/ai-assisted-software-engineering'],
+      ['Cloud & Production Engineering', '/courses/cloud-production-engineering'],
     ];
 
     for (const [label, href] of destinations) {
-      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+      expect(screen.getByRole('link', { name: new RegExp(label) })).toHaveAttribute('href', href);
     }
 
     expect(screen.queryByText(/planned chapters/i)).not.toBeInTheDocument();
@@ -185,10 +185,25 @@ describe('public information pages', () => {
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering');
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering/lessons/llm-application-landscape');
 
-    expect(robots()).toEqual({
-      rules: { userAgent: '*', allow: '/' },
-      sitemap: 'https://murshi.dev/sitemap.xml',
-    });
+    const robotsConfig = robots();
+    expect(robotsConfig.sitemap).toBe('https://murshi.dev/sitemap.xml');
+    expect(robotsConfig.host).toBe('https://murshi.dev');
+    expect(robotsConfig.rules).toEqual([
+      { userAgent: '*', allow: '/', disallow: ['/api/'] },
+      {
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'ClaudeBot',
+          'Claude-User',
+          'PerplexityBot',
+          'Applebot-Extended',
+        ],
+        allow: '/',
+        disallow: ['/api/'],
+      },
+    ]);
   });
 
   it('lists curated resources with safe external-link attributes', async () => {
