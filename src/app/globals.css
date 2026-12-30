@@ -24,6 +24,8 @@
   --color-brand-off-white: var(--color-brand-off-white);
   --color-brand-slate: var(--color-brand-slate);
   --color-brand-blue-bright: var(--color-brand-blue-bright);
+  /* Keep Tailwind's secondary text utility on Murshi's AA-readable slate. */
+  --color-slate-500: #94A3B8;
 }
 
 * { box-sizing: border-box; }
