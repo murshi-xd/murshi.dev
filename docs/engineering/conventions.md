@@ -29,7 +29,7 @@
 
 ## Visual language and interaction
 
-Murshi.dev follows the documented personal-brand system: official navy and electric-blue palette, the original `murshi-mark.png` symbol, pill-shaped primary actions, a full-width blurred sticky navigation, animated link underlines, editorial section bands and restrained card hover treatments. Use the exact tokens and component variants rather than inventing new colours or treatments.
+Murshi.dev follows the documented personal-brand system: official navy and electric-blue palette, the original `murshi-mark.png` symbol, pill-shaped primary actions, a compact floating blurred pill navigation, animated link underlines, editorial section bands and restrained card hover treatments. Use the exact tokens and component variants rather than inventing new colours or treatments.
 
 Keep shared styling in `src/app/globals.css` and reusable primitives in `src/components/ui/` and `src/components/layout/`. Use the original symbol asset rather than recreating the mark with text or a generic icon. Keep card and section treatments consistent across Home, Learn, Blog and Projects.
 
