@@ -52,6 +52,20 @@ The source-item inventory contains 2,425 items in total: 1,101 from the AI Engin
 
 The `source_item_id` fields connect curriculum rows back to their original source item. The source mapping table records additional cross-course links without requiring duplicate lesson content.
 
+## Editorial presentation and provenance
+
+Learner-facing wording can be improved without changing the imported curriculum:
+
+- `curriculum_phases.metadata.display_title`, `curriculum_modules.metadata.display_title` and `curriculum_chapters.metadata.display_title` hold optional display-title overrides.
+- `curriculum_courses.metadata.display_summary` holds the learner-facing course description.
+- The original `title`, `summary`, `source_label`, `source_item_id`, source documents, exact source-item text and mapping records remain intact.
+- The public course reader uses a display override when present and falls back to the imported title when it is absent.
+- Source locator labels are retained for provenance and internal search, but are not shown as headings in the learner-facing course outline.
+
+For a wording correction, update only the corresponding `metadata` key. Do not edit `curriculum_sources.original_text` or `curriculum_source_items.exact_text` to improve presentation. This keeps original wording auditable while allowing the course interface to use clear, consistent language.
+
+The editorial pass standardises course-card names and descriptions, shortens redundant System Design headings, corrects the imported Module 75 display title, and uses British English (for example, “judgement” and “modelling”). It does not remove or combine curriculum items.
+
 ## Content authoring rule
 
 All 1,877 current chapter rows are set to `not_started` and have an empty `lesson_content` object. The curriculum import has added titles and structure only. It has not generated lesson explanations, examples, diagrams, code, exercises or other lesson body content.
@@ -76,7 +90,7 @@ Until an application authoring dashboard is built, use the Supabase Dashboard Ta
 2. Add or reorder phase rows in `curriculum_phases`.
 3. Add or reorder module rows in `curriculum_modules`, keeping each module's `phase_id` correct.
 4. Add or reorder chapter rows in `curriculum_chapters`, keeping each chapter's `module_id` correct.
-5. Keep the `source_item_id` relation when an item originated in an uploaded source. Do not rewrite the original source tables to change a public title.
+5. Keep the `source_item_id` relation when an item originated in an uploaded source. Set an optional `metadata.display_title` for a learner-facing title correction; do not rewrite the original title or source tables.
 6. Add lesson body content only when authoring that specific lesson. Do not mark incomplete content published.
 
 Use the source mapping tables to understand whether an item was retained, moved, shared, cross-referenced or newly proposed. Avoid duplicating a canonical explanation in a second course; link back to its canonical location instead.
