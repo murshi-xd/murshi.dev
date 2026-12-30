@@ -31,7 +31,6 @@ const curriculumModuleRowSchema = z.object({
   summary: z.string().default(''),
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
-  source_label: z.string().nullable().optional(),
   display_title: z.string().nullable().optional(),
   curriculum_chapters: z.array(curriculumChapterRowSchema).default([]),
 });
@@ -43,7 +42,6 @@ const curriculumPhaseRowSchema = z.object({
   summary: z.string().default(''),
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
-  source_label: z.string().nullable().optional(),
   display_title: z.string().nullable().optional(),
   curriculum_modules: z.array(curriculumModuleRowSchema).default([]),
 });
