@@ -1,5 +1,5 @@
-import { Button as OnceButton } from "@once-ui-system/core";
-import type { AnchorProps as OnceAnchorProps, ButtonProps as OnceButtonProps } from "@once-ui-system/core";
+import { Button as OnceButton } from "@once-ui-system/core/components/Button";
+import type { AnchorProps as OnceAnchorProps, ButtonProps as OnceButtonProps } from "@once-ui-system/core/components/Button";
 import type { ReactNode } from "react";
 
 type MurshiVariant = "primary" | "secondary" | "ghost";
