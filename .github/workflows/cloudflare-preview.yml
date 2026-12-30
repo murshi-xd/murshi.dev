@@ -1,0 +1,98 @@
+name: Cloudflare preview
+
+on:
+  push:
+    branches:
+      - feat/parwaan-inspired-visual-refresh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: murshi-dev-cloudflare-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy preview Worker
+    # Deliberately opt-in: add [preview] to a commit message to deploy.
+    # No other feature branch or production branch can trigger this workflow.
+    if: contains(github.event.head_commit.message, '[preview]') && github.ref == 'refs/heads/feat/parwaan-inspired-visual-refresh'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.PREVIEW_NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.PREVIEW_NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: murshi-dev-preview-cache
+
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check deployment secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing GitHub Actions secret for ${name}. See docs/engineering/cloudflare-preview.md."
+              exit 1
+            fi
+          done
+
+      - name: Install application dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install isolated preview toolchain
+        run: npm install --no-save --no-package-lock --ignore-scripts @opennextjs/cloudflare@1.21.2 wrangler@4.177.0
+
+      - name: Inject preview-only public CMS configuration
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = 'wrangler.jsonc';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          config.vars = {
+            ...config.vars,
+            NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+          };
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          NODE
+
+      - name: Ensure preview cache bucket exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! npx wrangler r2 bucket list 2>&1 | grep -Fq "$R2_BUCKET"; then
+            npx wrangler r2 bucket create "$R2_BUCKET"
+          fi
+
+      - name: Build for Cloudflare Workers
+        run: npx opennextjs-cloudflare build
+
+      - name: Deploy preview Worker
+        run: npx opennextjs-cloudflare deploy
+
+      - name: Publish preview details
+        if: success()
+        run: |
+          {
+            echo "### Murshi.dev preview deployed"
+            echo
+            echo "- Worker: `murshi-dev-preview`"
+            echo "- Branch: `${GITHUB_REF_NAME}`"
+            echo "- Commit: `${GITHUB_SHA}`"
+            echo "- The workers.dev URL is printed in the Deploy preview Worker step."
+            echo "- This deployment is isolated from Vercel production and `main`."
+          } >> "$GITHUB_STEP_SUMMARY"
