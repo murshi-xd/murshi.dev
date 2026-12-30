@@ -1,30 +1,33 @@
-import type { ReactNode } from 'react';
-import { Container } from '@/components/ui/Container';
+import { Column } from "@once-ui-system/core";
+import type { ReactNode } from "react";
+import { Container } from "@/components/ui/Container";
 
 type Props = {
   id?: string;
   children: ReactNode;
   className?: string;
   labelledBy?: string;
-  tone?: 'default' | 'alternate';
+  tone?: "default" | "alternate";
 };
 
 export function Section({
   id,
   children,
-  className = '',
+  className = "",
   labelledBy,
-  tone = 'default',
+  tone = "default",
 }: Props) {
-  const toneClass = tone === 'alternate' ? 'portfolio-section--alternate' : '';
+  const toneClass = tone === "alternate" ? "portfolio-section--alternate" : "";
 
   return (
-    <section
+    <Column
+      as="section"
       id={id}
       aria-labelledby={labelledBy}
+      fillWidth
       className={`portfolio-section ${toneClass} ${className}`}
     >
       <Container>{children}</Container>
-    </section>
+    </Column>
   );
 }
