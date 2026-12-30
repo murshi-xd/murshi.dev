@@ -191,7 +191,6 @@ export default async function HomePage() {
                 <Reveal key={path.slug} delay={index * 65}>
                   <Link
                     href={`/courses/${path.courseSlugs[0]}`}
-                    aria-label={`Open ${path.title} course`}
                     className="path-card-link"
                   >
                     <Card className="learning-path-card home-learning-path-card">
