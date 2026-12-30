@@ -31,6 +31,23 @@ function itemMatches(item: SupportingItem, query: string) {
   return matchesText(`${item.kind} ${item.title} ${item.text}`, query);
 }
 
+function formatSupportingItemKind(kind: SupportingItem['kind']) {
+  const labels: Partial<Record<SupportingItem['kind'], string>> = {
+    completion_criterion: 'Completion criteria',
+    interview_question: 'Interview questions',
+    checklist_item: 'Checklist items',
+    tool_reference: 'Tools and technologies',
+    specialisation: 'Specialisation tracks',
+    reference: 'References',
+    appendix: 'Appendices',
+    exercise: 'Exercises',
+    project: 'Projects',
+    capstone: 'Capstone project',
+    assessment: 'Assessments',
+  };
+  return labels[kind] ?? kind.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function SupportingItemsDisclosure({
   items,
   label,
@@ -55,7 +72,7 @@ function SupportingItemsDisclosure({
         {items.map((item, index) => (
           <li key={`${item.kind}-${item.sequenceOrder}-${index}`} className="text-sm">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-300">
-              {item.kind.replaceAll('_', ' ')}
+              {formatSupportingItemKind(item.kind)}
             </p>
             <p className="mt-1 font-medium text-slate-200">{item.title}</p>
             {item.text ? (
@@ -171,7 +188,7 @@ function ModulePanel({
             </ol>
           ) : (
             <p className="py-4 text-xs text-slate-500">
-              Chapter titles will appear here as this module outline is developed.
+              Chapter outlines will be added as this module is developed.
             </p>
           )}
           <SupportingItemsDisclosure
@@ -252,7 +269,7 @@ function PhaseContents({
           </div>
         ) : (
           <div className="border-t border-white/[0.07] px-4 py-4 text-xs leading-6 text-slate-400 sm:px-5">
-            The phase outline is in place. Its module and chapter structure will be developed progressively.
+            Only the phase roadmap is mapped so far. Modules and chapters will be added as this course develops.
           </div>
         )
       ) : null}
@@ -525,7 +542,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 {resourceGroups.map(([kind, items]) => (
                   <details key={kind} open={Boolean(normalizedQuery)} className="group px-4 sm:px-5">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-slate-300 marker:hidden">
-                      <span className="capitalize">{kind.replaceAll('_', ' ')}</span>
+                      <span className="capitalize">{formatSupportingItemKind(kind as SupportingItem['kind'])}</span>
                       <ChevronDown size={14} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
                     <ul className="space-y-3 pb-4">
