@@ -115,7 +115,7 @@ describe('public information pages', () => {
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
-    expect(screen.getByRole('heading', { name: 'Curriculum outline' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explore the curriculum' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Computer and Programming Fundamentals' })).toBeInTheDocument();
   });
 
