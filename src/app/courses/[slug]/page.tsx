@@ -8,7 +8,7 @@ import { PageHero } from '@/components/shared/PageHero';
 import { createPageMetadata } from '@/lib/metadata';
 import { CurriculumExplorer } from '@/components/courses/CurriculumExplorer';
 import { loadPublicCourseBySlug, loadPublicCourses } from '@/content/cms-readers';
-import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID, webPageStructuredData } from '@/lib/site';
 
 type CoursePageProps = {
   params: Promise<{ slug: string }>;
@@ -53,6 +53,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
 
   const isPublished = course.status === 'published';
   const structuredData = [
+    webPageStructuredData({ path: '/courses/' + course.slug, name: course.title, description: course.description }),
     ...(isPublished ? [{
       '@context': 'https://schema.org',
       '@type': 'Course',
