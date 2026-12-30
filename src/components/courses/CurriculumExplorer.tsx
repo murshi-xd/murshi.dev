@@ -148,7 +148,7 @@ function ModulePanel({
   const chapterCount = module.lessons.length;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#111b29]/75">
+    <section className="curriculum-module overflow-hidden rounded-xl border border-white/[0.09] bg-[#111b29]/75">
       <button
         type="button"
         onClick={onToggle}
@@ -221,7 +221,7 @@ function PhaseContents({
   autoExpand: boolean;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
+    <section className="curriculum-phase overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
       <button
         type="button"
         onClick={onTogglePhase}
@@ -375,7 +375,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="curriculum-explorer space-y-6">
       <section className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-heading text-lg font-semibold tracking-tight text-white sm:text-xl">
