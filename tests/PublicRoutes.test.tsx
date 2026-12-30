@@ -196,6 +196,6 @@ describe('public information pages', () => {
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
-    expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
+    expect(screen.getByRole('heading', { name: 'Explore the curriculum' })).toBeInTheDocument();
   });
 });
