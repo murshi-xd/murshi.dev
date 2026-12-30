@@ -99,6 +99,22 @@ describe('public information pages', () => {
     );
   });
 
+
+  it('uses consistent editorial naming for canonical learning paths and course outlines', () => {
+    expect(learningPaths.map((path) => path.title)).toEqual([
+      'AI Engineering',
+      'System Design & Architecture',
+      'AI-Assisted Software Engineering',
+      'Cloud & Production Engineering',
+    ]);
+    expect(getCourseBySlug('system-design-architecture')?.phases.slice(9).map((phase) => phase.title)).toEqual([
+      'System Design Interview Problems',
+      'Senior-Level Interview Practice & Architectural Judgement',
+      'Enterprise Architecture & Principal Engineering',
+      'Cross-Cutting Topics & Mastery Tracking',
+    ]);
+  });
+
   it('presents the blog as the home for engineering notes', async () => {
     render(await BlogPage());
 
