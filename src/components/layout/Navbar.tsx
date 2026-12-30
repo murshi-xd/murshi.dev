@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Row, Text } from "@once-ui-system/core";
+import { Row } from "@once-ui-system/core/components/Row";
+import { Text } from "@once-ui-system/core/components/Text";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
