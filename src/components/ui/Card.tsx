@@ -1,4 +1,4 @@
-import { Column } from "@once-ui-system/core";
+import { Column } from "@once-ui-system/core/components/Column";
 import type { ComponentProps, ReactNode } from "react";
 
 type Props = Omit<ComponentProps<typeof Column>, "children"> & {
