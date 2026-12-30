@@ -101,7 +101,7 @@ async function fetchPublicCurriculumCourses() {
   const endpoint = new URL('/rest/v1/curriculum_courses', projectUrl);
   endpoint.searchParams.set(
     'select',
-    'id,slug,title,summary,level,status,updated_at,sort_order,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label))),curriculum_supporting_items(id,phase_id,module_id,chapter_id,item_kind,title,exact_text,sequence_order)',
+    'id,slug,title,summary,level,status,updated_at,sort_order,metadata,curriculum_phases(id,slug,title,summary,status,sequence_order,source_label,metadata,curriculum_modules(id,slug,title,summary,status,sequence_order,source_label,metadata,curriculum_chapters(id,slug,title,summary,status,sequence_order,source_label,metadata))),curriculum_supporting_items(id,phase_id,module_id,chapter_id,item_kind,title,exact_text,sequence_order)',
   );
   endpoint.searchParams.set('status', 'in.(in_development,published)');
   endpoint.searchParams.set('order', 'sort_order.asc');
