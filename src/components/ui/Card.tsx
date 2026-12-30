@@ -1,13 +1,23 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Column } from "@once-ui-system/core";
+import type { ComponentProps, ReactNode } from "react";
 
-type Props = HTMLAttributes<HTMLDivElement> & {
+type Props = Omit<ComponentProps<typeof Column>, "children"> & {
   children: ReactNode;
 };
 
-export function Card({ children, className = '', ...props }: Props) {
+export function Card({ children, className = "", ...props }: Props) {
   return (
-    <div className={`brand-card ${className}`} {...props}>
+    <Column
+      fillWidth
+      gap="16"
+      padding="24"
+      background="surface"
+      border="neutral-alpha-weak"
+      radius="l"
+      className={`brand-card ${className}`}
+      {...props}
+    >
       {children}
-    </div>
+    </Column>
   );
 }
