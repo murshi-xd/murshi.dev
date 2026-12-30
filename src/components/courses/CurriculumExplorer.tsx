@@ -9,7 +9,6 @@ import {
   ChevronRight,
   CircleDot,
   FileText,
-  Layers3,
   ListFilter,
   Search,
 } from 'lucide-react';
@@ -23,10 +22,6 @@ type ChapterFilter = 'all' | 'available' | 'planned';
 
 function countChapters(phase: Phase) {
   return phase.modules.reduce((total, module) => total + module.lessons.length, 0);
-}
-
-function countChaptersInModules(modules: Module[]) {
-  return modules.reduce((total, module) => total + module.lessons.length, 0);
 }
 
 function matchesText(value: string, query: string) {
