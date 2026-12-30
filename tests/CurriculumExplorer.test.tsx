@@ -111,6 +111,6 @@ describe('CurriculumExplorer', () => {
     expect(screen.getByRole('button', { name: /computer basics/i })).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
-    expect(screen.getByRole('button', { name: 'Expand phase Foundations' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: /foundations/i })).toHaveAttribute('aria-expanded', 'false');
   });
 });
