@@ -14,7 +14,7 @@ import { createPageMetadata } from '@/lib/metadata';
 import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessons, loadPublicLessonsForCourse } from '@/content/cms-readers';
 import type { LessonBlock } from '@/content/lessons';
 import { PageHero } from '@/components/shared/PageHero';
-import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID, webPageStructuredData } from '@/lib/site';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
@@ -156,8 +156,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = courseLessons[lessonIndex + 1];
   const structuredData = [
+    webPageStructuredData({ path: '/courses/' + course.slug + '/lessons/' + lesson.slug, name: lesson.title, description: lesson.summary }),
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),
-    ...(isAvailable ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
+    ...(isAvailable ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', '@id': 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug + '#learning-resource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
   ];
 
   return (
