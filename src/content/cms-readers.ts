@@ -7,6 +7,7 @@ import { lessonSchema, type Lesson } from '@/content/lessons';
 import { learningPathSchema, learningPaths, type LearningPath } from '@/content/learning-paths';
 import { projectSchema, getProjects, type Project } from '@/content/projects';
 import { profileSchema, profile, type Profile } from '@/content/profile';
+import { editorialTitle, editorialSummary } from '@/content/curriculum-editorial';
 
 type JsonObject = Record<string, unknown>;
 const body = (entry: CmsEntry): JsonObject => entry.content;
@@ -14,16 +15,6 @@ const body = (entry: CmsEntry): JsonObject => entry.content;
 const curriculumStatusSchema = z.enum(['not_started', 'draft', 'review', 'published', 'archived']);
 
 const curriculumMetadataSchema = z.record(z.string(), z.unknown()).default({});
-
-function editorialTitle(title: string, metadata: Record<string, unknown>) {
-  const displayTitle = metadata.display_title;
-  return typeof displayTitle === 'string' && displayTitle.trim() ? displayTitle : title;
-}
-
-function editorialSummary(summary: string, metadata: Record<string, unknown>) {
-  const displaySummary = metadata.display_summary;
-  return typeof displaySummary === 'string' && displaySummary.trim() ? displaySummary : summary;
-}
 
 const curriculumChapterRowSchema = z.object({
   id: z.string().uuid(),
