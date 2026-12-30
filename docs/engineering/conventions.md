@@ -36,3 +36,9 @@ Keep shared design decisions in `src/once-ui.config.ts`; build reusable primitiv
 Motion is progressive enhancement. Scroll-reveal elements must render visible by default, activate only when IntersectionObserver is available, and respect `prefers-reduced-motion`. Avoid parallax, continuous motion on large surfaces, and animations that delay access to content.
 
 The homepage should present one platform-introduction/learning-path section. Do not split the platform explanation and the four learning paths into two sections that repeat the same message. The hero architecture visual should remain distinct from the five-stage engineering-process section.
+
+## Once UI import and icon conventions
+
+- Prefer direct component subpath imports from `@once-ui-system/core/components/<Component>` for UI primitives. Keep context/provider imports from the package root only where no public subpath is exposed; `next.config.ts` enables Next.js package import optimisation for the root barrel.
+- Use the built-in Once UI icon library through the existing `IconProvider` for standard Once UI glyphs. Add a typed custom icon registry only when a real product/brand icon name is introduced; do not create duplicate aliases for icons already provided by Once UI or Lucide.
+- Keep specialised lesson visuals (diagrams, charts, maths, code, workflows and knowledge checks) in their dedicated components rather than replacing them with generic design-system controls.
