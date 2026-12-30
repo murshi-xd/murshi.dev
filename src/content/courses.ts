@@ -136,25 +136,25 @@ const fallbackCourseRows = [
   {
     slug: 'ai-assisted-software-engineering',
     title: 'AI-Assisted Software Engineering',
-    description: 'A practical programme for engineering with coding agents, context, skills, MCP, agentic workflows, verification, automation and team practices.',
+    description: 'Plan, build, test and review software with coding agents, reusable skills, MCP integrations and disciplined engineering workflows.',
     level: 'Foundational to advanced',
   },
   {
     slug: 'ai-engineering',
     title: 'AI Engineering',
-    description: 'The complete AI engineering programme, from computer science and data foundations through machine learning, deep learning, LLMs, RAG, agents, evaluation, security, governance and AI platform architecture.',
+    description: 'Build from computer science and data foundations to machine learning, deep learning, LLM applications, retrieval, agents and production AI systems.',
     level: 'Absolute beginner to expert',
   },
   {
     slug: 'system-design-architecture',
     title: 'System Design & Architecture',
-    description: 'A full system design roadmap covering foundations, databases, distributed systems, messaging, architecture patterns, reliability, security, advanced distributed design, interview problem solving and senior-level architectural judgment.',
+    description: 'Learn to design scalable, reliable systems—from requirements and data modelling to distributed architecture, resilience and technical trade-offs.',
     level: 'Foundational to senior',
   },
   {
     slug: 'cloud-production-engineering',
     title: 'Cloud & Production Engineering',
-    description: 'Cloud infrastructure and production operations across containers, distributed systems, messaging, model serving, DevOps, MLOps, LLMOps, observability, SRE, resilience, infrastructure security and FinOps.',
+    description: 'Deploy, secure, monitor and operate applications and AI services across cloud infrastructure and production environments.',
     level: 'Intermediate to expert',
   },
 ];
