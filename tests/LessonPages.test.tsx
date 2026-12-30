@@ -15,14 +15,15 @@ const firstLessonSlug = 'llm-application-landscape';
 const secondLessonSlug = 'context-and-structured-outputs';
 
 describe('course lessons', () => {
-  it('keeps both first-module lessons in draft until reviewed', () => {
+  it('marks the two reviewed first-module lessons as published', () => {
     const first = getLessonBySlug(courseSlug, firstLessonSlug);
     const second = getLessonBySlug(courseSlug, secondLessonSlug);
 
-    expect(first?.status).toBe('draft');
-    expect(second?.status).toBe('draft');
+    expect(first?.status).toBe('published');
+    expect(second?.status).toBe('published');
     expect(second?.sources.length).toBeGreaterThanOrEqual(3);
-    expect(getLessons()).toHaveLength(8);
+    expect(getLessons()).toHaveLength(10);
+    expect(getLessons().filter((item) => item.courseSlug === courseSlug)).toHaveLength(8);
     const third = getLessonBySlug(courseSlug, 'embeddings-and-semantic-search');
     expect(third?.status).toBe('draft');
     expect(third?.moduleSlug).toBe('retrieval-and-knowledge');
@@ -54,7 +55,7 @@ describe('course lessons', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Context and structured outputs',
     );
-    expect(screen.getByText('Draft lesson')).toBeInTheDocument();
+    expect(screen.getByText('Available')).toBeInTheDocument();
     expect(screen.getByText('A small JSON Schema')).toBeInTheDocument();
     expect(screen.getByText('Validate shape and a domain constraint with Zod')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Structured model outputs/i })).toHaveAttribute(
@@ -112,7 +113,7 @@ describe('course lessons', () => {
     );
   });
 
-  it('renders the RAG lesson with a draft notice, evidence flow and security references', async () => {
+  it('renders the RAG lesson with a coming-soon notice, evidence flow and security references', async () => {
     const page = await LessonPage({
       params: Promise.resolve({
         slug: courseSlug,
@@ -236,59 +237,52 @@ describe('course lessons', () => {
     );
   });
 
-  it('excludes every draft lesson from search indexing and the sitemap', async () => {
-    for (const lessonSlug of [firstLessonSlug, secondLessonSlug, 'embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration', 'evaluating-llm-systems', 'safety-privacy-and-observability']) {
+  it('indexes the two available lessons and excludes all remaining drafts', async () => {
+    const urls = (await sitemap()).map((entry) => entry.url);
+    for (const lessonSlug of [firstLessonSlug, secondLessonSlug]) {
       const metadata = await generateLessonMetadata({
         params: Promise.resolve({ slug: courseSlug, lessonSlug }),
       });
-
+      expect(metadata.robots).toEqual({ index: true, follow: true });
+      expect(urls).toContain(`https://murshi.dev/courses/${courseSlug}/lessons/${lessonSlug}`);
+    }
+    for (const lessonSlug of ['embeddings-and-semantic-search', 'retrieval-augmented-generation', 'tool-contracts', 'agent-orchestration', 'evaluating-llm-systems', 'safety-privacy-and-observability']) {
+      const metadata = await generateLessonMetadata({
+        params: Promise.resolve({ slug: courseSlug, lessonSlug }),
+      });
       expect(metadata.robots).toEqual({ index: false, follow: false });
-      expect(sitemap().map((entry) => entry.url)).not.toContain(
-        `https://murshi.dev/courses/${courseSlug}/lessons/${lessonSlug}`,
-      );
+      expect(urls).not.toContain(`https://murshi.dev/courses/${courseSlug}/lessons/${lessonSlug}`);
     }
   });
 
-  it('shows draft previews in the course outline without publishing the course', async () => {
+  it('shows available lessons and upcoming lessons without publishing the course', async () => {
     const page = await CourseDetailPage({
       params: Promise.resolve({ slug: courseSlug }),
     });
 
     render(page);
 
-    expect(screen.getByRole('link', { name: 'The LLM application landscape' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/${firstLessonSlug}`,
-    );
-    expect(screen.getByRole('link', { name: 'Context and structured outputs' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/${secondLessonSlug}`,
-    );
-    expect(screen.getByRole('link', { name: 'Embeddings and semantic search' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/embeddings-and-semantic-search`,
-    );
-    expect(screen.getByRole('link', { name: 'Retrieval-augmented generation' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/retrieval-augmented-generation`,
-    );
-    expect(screen.getByRole('link', { name: 'Tool contracts and validation' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/tool-contracts`,
-    );
-    expect(screen.getByRole('link', { name: 'Agent orchestration and state' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/agent-orchestration`,
-    );
-    expect(screen.getByRole('link', { name: 'Evaluating LLM systems' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/evaluating-llm-systems`,
-    );
-    expect(screen.getByRole('link', { name: 'Safety, privacy and observability' })).toHaveAttribute(
-      'href',
-      `/courses/${courseSlug}/lessons/safety-privacy-and-observability`,
-    );
-    expect(screen.getByText(/Draft lesson previews are available for review/i)).toBeInTheDocument();
+    const draftLessonTitles = [
+      'The LLM application landscape',
+      'Context and structured outputs',
+      'Embeddings and semantic search',
+      'Retrieval-augmented generation',
+      'Tool contracts and validation',
+      'Agent orchestration and state',
+      'Evaluating LLM systems',
+      'Safety, privacy and observability',
+    ];
+
+    for (const title of draftLessonTitles) expect(screen.getByText(title)).toBeInTheDocument();
+    for (const [title, slug] of [['The LLM application landscape', firstLessonSlug], ['Context and structured outputs', secondLessonSlug]]) {
+      expect(screen.getByRole('link', { name: title })).toHaveAttribute('href', `/courses/${courseSlug}/lessons/${slug}`);
+    }
+    for (const title of draftLessonTitles.slice(2)) {
+      expect(screen.queryByRole('link', { name: title })).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByText('Available')).toHaveLength(2);
+    expect(screen.getAllByText('Coming soon')).toHaveLength(6);
+    expect(screen.getByText(/Lessons marked Available can be opened now/i)).toBeInTheDocument();
     expect(screen.getByText('In development')).toBeInTheDocument();
   });
 });

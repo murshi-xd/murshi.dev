@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const profileSchema = z.object({
+export const profileSchema = z.object({
   experience: z.array(z.object({
     role: z.string().min(1),
     organisation: z.string().min(1),

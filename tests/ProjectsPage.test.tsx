@@ -6,10 +6,10 @@ import { getCaseStudyProjects, getProjects } from '@/content/projects';
 afterEach(cleanup);
 
 describe('ProjectsPage', () => {
-  it('renders all selected projects from the validated content model', () => {
+  it('renders all selected projects from the validated content model', async () => {
     expect(getProjects()).toHaveLength(7);
 
-    render(<ProjectsPage />);
+    render(await ProjectsPage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engineering ideas, made tangible.');
     expect(screen.getByRole('heading', { name: 'Image Classification & Energy-Efficient Neural Networks' })).toBeInTheDocument();
@@ -21,7 +21,7 @@ describe('ProjectsPage', () => {
     expect(screen.getByRole('heading', { name: 'Pizza Sales Analytics' })).toBeInTheDocument();
   });
 
-  it('offers case-study pages only for projects with structured detail', () => {
+  it('offers case-study pages only for projects with structured detail', async () => {
     expect(getCaseStudyProjects().map((project) => project.slug)).toEqual([
       'trip-duration-prediction',
       'automl-studio',
@@ -29,7 +29,7 @@ describe('ProjectsPage', () => {
       'pizza-sales-analytics',
     ]);
 
-    render(<ProjectsPage />);
+    render(await ProjectsPage());
 
     const links = screen.getAllByRole('link', { name: 'Read case study' });
     expect(links).toHaveLength(4);
@@ -41,8 +41,8 @@ describe('ProjectsPage', () => {
     ]);
   });
 
-  it('preserves repository links and protects new-tab navigation', () => {
-    render(<ProjectsPage />);
+  it('preserves repository links and protects new-tab navigation', async () => {
+    render(await ProjectsPage());
 
     const repositoryLinks = screen.getAllByRole('link', { name: /View repository/i });
     const tripLink = repositoryLinks.find((link) =>
@@ -58,8 +58,8 @@ describe('ProjectsPage', () => {
     expect(autoMlLink).toHaveAttribute('href', 'https://github.com/murshi-xd/AutoML');
   });
 
-  it('keeps the original portfolio available for background details', () => {
-    render(<ProjectsPage />);
+  it('keeps the original portfolio available for background details', async () => {
+    render(await ProjectsPage());
     expect(screen.getByRole('link', { name: /View original portfolio/i })).toHaveAttribute('href', '/portfolio/index.html');
   });
 });

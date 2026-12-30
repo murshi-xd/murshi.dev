@@ -1,0 +1,156 @@
+# Supabase content CMS
+
+## Project
+
+- Supabase project: `murshi-dev`
+- Project reference: `hjzscuplpuxfdadnzksj`
+- Region: `eu-west-2` (London)
+- Database: PostgreSQL 17
+
+The CMS foundation creates a content data model, imports the existing structured content, and connects the public Next.js pages through a server-side content adapter. It does not add an admin dashboard, learner accounts, enrolment, or a public write API.
+
+## Tables
+
+### `public.content_entries`
+
+One record per content item. The `content_type` enum currently supports:
+
+- `article`
+- `learning_path`
+- `course`
+- `lesson`
+- `project`
+- `resource`
+- `profile`
+
+Shared columns:
+
+| Column | Purpose |
+| --- | --- |
+| `slug` | Stable URL identifier; lowercase kebab-case |
+| `title` | Public/editorial title |
+| `summary` | Short summary used in cards or navigation |
+| `description` | Longer description and metadata fallback |
+| `status` | `planned`, `draft`, `review`, `published`, `archived`, or `in_development` |
+| `parent_id` | Optional hierarchy; lessons should reference their course |
+| `content` | Type-specific structured JSON object |
+| `seo` | SEO overrides such as title, description, canonical URL and social image |
+| `tags` | Search/filter labels |
+| `sort_order` | Explicit editorial ordering |
+| `published_at` | Publication timestamp |
+| `created_at`, `updated_at` | Audit timestamps |
+
+Root slugs are unique per content type. Child slugs are unique within their parent, allowing two courses to use the same lesson slug without colliding.
+
+### `public.content_relations`
+
+Stores explicit relationships such as a learning path containing a course, an article relating to a project, or a page recommending a resource. Use `sort_order` to control display order.
+
+### `public.content_revisions`
+
+Stores JSON snapshots of prior content versions. It is intentionally private. The future authoring service should insert a revision snapshot before an update; automatic snapshots are not yet implemented.
+
+## Structured JSON contracts
+
+The database keeps the shared editorial fields in columns and stores the existing Zod-shaped content payload in `content`. The Next.js content adapter must validate records against the existing TypeScript/Zod models before rendering them.
+
+### Article
+
+`content` contains `answer`, `category`, `sections`, `faqs`, `sources`, and `relatedLinks`.
+
+Article section blocks preserve the current discriminated union: `lead`, `heading`, `paragraph`, `list`, `code`, and `callout`.
+
+### Learning path
+
+`content` contains `icon`, `level`, `audience`, `outcomes`, `topics`, and `courseSlugs`.
+
+### Course
+
+`content` contains `level`, `outcomes`, and `modules`. Each module contains its stable `slug`, `title`, `summary`, and ordered lesson outline metadata.
+
+Use `in_development` for a course that is not yet published. A course must not be marked published while any lesson intended to be included remains unpublished.
+
+### Lesson
+
+Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Lesson blocks support `lead`, `heading`, `paragraph`, `code`, `list`, `callout`, `image`, `diagram`, `chart`, `architecture`, `interactive_diagram`, `process_flow`, `infographic`, `math`, `worked_example`, `knowledge_check`, and `practice`. The visual blocks are validated by the Zod lesson schema before rendering. See [Lesson visuals](./lesson-visuals.md) for the block contracts and media workflow.
+
+### Project
+
+`content` contains optional `context`, `repositoryUrl`, and `caseStudy`. A case study preserves the existing introduction, challenge, approach, architecture, evidence, limitations and takeaway fields. Do not add performance or business metrics unless independently verified.
+
+### Resource
+
+`content` contains fields such as `publisher`, `category`, `detail`, and `url`. The application should validate URLs before rendering external links.
+
+### Profile
+
+`content` contains the existing professional profile shape: experience, skill groups, impact, education, certifications, development courses, memberships and coding profile.
+
+## Status and publishing rules
+
+- `planned`: outline or placeholder only.
+- `draft`: content being written.
+- `review`: ready for editorial review, not public.
+- `in_development`: course outline is being developed.
+- `published`: approved for public access and indexing.
+- `archived`: retained for history but removed from public access.
+
+Set `published_at` when an item is first published. Update `updated_at` whenever content is edited. Do not publish a course unless its included lessons are ready.
+
+## Security model
+
+Row Level Security is enabled on every CMS table in the exposed `public` schema.
+
+- `anon` and `authenticated` can select published `content_entries` and in-development course outlines only. Draft lesson bodies, article drafts, review items and archived records remain private.
+- Public relationships are readable only when both linked records are public: published items or in-development course outlines.
+- Public roles have no insert, update or delete privileges.
+- `content_revisions` has no public access.
+- The Supabase publishable key may be used by the application with these policies in place. Never expose a Supabase secret/service-role key in browser code.
+
+For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled.
+
+## Imported content
+
+The initial data migration imported **43 records** from the existing validated content files:
+
+| Content type | Records | Preserved state |
+| --- | ---: | --- |
+| Articles | 3 | Draft |
+| Learning paths | 4 | Published |
+| Courses | 2 | In development |
+| Lessons | 10 | Two published; eight draft |
+| Projects | 7 | Published |
+| Resources | 16 | Published |
+| Author profile | 1 | Published |
+
+No draft article or lesson was published as part of the initial import. After the owner reviewed and published two lessons in the LLM application foundations module, anonymous-role verification showed 32 visible rows: four learning paths, two in-development course outlines, two published lessons, seven projects, sixteen resources and one author profile. Article drafts and the other eight lesson bodies remain invisible.
+
+## Application integration status
+
+The CMS repository adapter is connected to the Next.js App Router on the feature branch:
+
+- Home, learning, projects, case-study, author and resources pages read public content from Supabase.
+- The blog lists only published CMS articles. When no articles are published, it displays an editorial empty state.
+- Course routes display the in-development course outline. Draft lesson titles may appear as outline metadata, but the full draft lesson bodies remain private.
+- Lesson routes and sitemap entries include individually published lessons even when their parent course outline is still in development. Course pages themselves remain out of the sitemap until published.
+- Lesson visual blocks support optimised images, Mermaid diagrams and Recharts charts with a tabular data alternative. Architecture infographics, interactive diagrams, process walkthroughs, educational infographics and KaTeX maths are also supported; code blocks use server-rendered Shiki highlighting.
+- Lesson images are served from the public-read `lesson-media` Storage bucket (JPEG, PNG, WebP and AVIF; 10 MB maximum). Public access is SELECT-only; the website has no upload, update or delete endpoint. Upload approved teaching assets through the Supabase Dashboard.
+- Article, course, project and lesson routes support dynamic slugs that are not known at build time.
+- Content responses use a 60-second revalidation window. Dashboard edits and newly published records can appear without a code deployment after the application integration is deployed.
+- Content is validated against the existing Zod schemas before rendering.
+- If both Supabase environment variables are absent, the site falls back to the local validated content modules for local development. If CMS configuration is partially present or a configured CMS request fails, the reader throws rather than silently falling back to local draft data.
+
+Set these variables for a local environment using `.env.local` or in Vercel:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project API URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public API key used with database RLS |
+
+The Supabase URL and publishable key are configured in Vercel Preview for `feat/seo-aeo-production` only. Production and `main` environment variables have not been changed. No secret/service-role key is used by the site.
+
+For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled. Public roles have no write permissions.
+
+## Migrations
+
+Schema and content changes are versioned under `supabase/migrations/` and applied to the `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.

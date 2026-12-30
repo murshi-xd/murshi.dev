@@ -16,7 +16,7 @@ const caseStudySchema = z.object({
   takeaway: z.string().min(1),
 });
 
-const projectSchema = z.object({
+export const projectSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().min(1),
   summary: z.string().min(1),

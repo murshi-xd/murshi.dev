@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
-import { getProjects } from '@/content/projects';
+import { loadPublicProjects } from '@/content/cms-readers';
 import { PageHero } from '@/components/shared/PageHero';
 
 export const metadata = createPageMetadata({
@@ -13,8 +13,8 @@ export const metadata = createPageMetadata({
   path: '/projects',
 });
 
-export default function ProjectsPage() {
-  const projects = getProjects();
+export default async function ProjectsPage() {
+  const projects = await loadPublicProjects();
 
   return (
     <PageLayout>

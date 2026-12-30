@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const learningPathSchema = z.object({
+export const learningPathSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   icon: z.enum(['brain', 'network', 'workflow', 'cloud']),
   title: z.string().min(1),

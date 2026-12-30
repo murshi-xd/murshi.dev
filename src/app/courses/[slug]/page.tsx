@@ -1,25 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, CheckCircle2, CircleDashed, ListChecks } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Clock3, ListChecks } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
 import { PageHero } from '@/components/shared/PageHero';
-import { getCourseBySlug, getCourses } from '@/content/courses';
+import { loadPublicCourseBySlug, loadPublicCourses } from '@/content/cms-readers';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type CoursePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return getCourses().map((course) => ({ slug: course.slug }));
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicCourses()).map((course) => ({ slug: course.slug }));
 }
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await loadPublicCourseBySlug(slug);
 
   if (!course) {
     return createPageMetadata({
@@ -43,14 +47,22 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
 
 export default async function CourseDetailPage({ params }: CoursePageProps) {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await loadPublicCourseBySlug(slug);
 
   if (!course) notFound();
 
   const isPublished = course.status === 'published';
+  const courseLessons = course.modules.flatMap((module) => module.lessons);
+  const availableLessonCount = courseLessons.filter((lesson) => lesson.status === 'published').length;
+  const comingSoonLessonCount = courseLessons.length - availableLessonCount;
+  const structuredData = [
+    ...(isPublished ? [{ '@context': 'https://schema.org', '@type': 'Course', name: course.title, description: course.description, provider: { '@id': PERSON_ID }, url: 'https://murshi.dev/courses/' + course.slug, educationalLevel: course.level, inLanguage: 'en-GB' }] : []),
+    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }]),
+  ];
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
         className="page-hero--compact"
         beforeTitle={
@@ -62,7 +74,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
           <>
             <span className="page-status page-status--blue">{course.level}</span>
             <span className={isPublished ? 'page-status page-status--published' : 'page-status page-status--draft'}>
-              {isPublished ? 'Published' : 'In development'}
+              {isPublished ? 'Available' : 'In development'}
             </span>
           </>
         }
@@ -78,12 +90,12 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                 Course preview
               </p>
               <h2 className="mt-3 font-heading text-xl font-semibold text-white">
-                {isPublished ? 'Course available' : 'The outline is in development'}
+                {isPublished ? 'Ready to explore' : 'The course is taking shape'}
               </h2>
               <p className="mt-3 text-sm leading-7 text-slate-400">
                 {isPublished
-                  ? 'Published lesson content is listed below.'
-                  : 'This course is in development. Draft lesson previews are available for review; no lessons are published and enrolment is not available yet.'}
+                  ? `${availableLessonCount} ${availableLessonCount === 1 ? 'lesson is' : 'lessons are'} available to explore${comingSoonLessonCount > 0 ? `, with ${comingSoonLessonCount} more coming soon` : ''}.`
+                  : 'Explore the curriculum below. Lessons marked Available can be opened now; others are being prepared.'}
               </p>
             </Card>
 
@@ -124,10 +136,10 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                             {lesson.status === 'published' ? (
                               <CheckCircle2 size={15} className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" />
                             ) : (
-                              <CircleDashed size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
+                              <Clock3 size={15} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />
                             )}
                             <div className="min-w-0">
-                              {lesson.status === 'planned' ? (
+                              {lesson.status !== 'published' ? (
                                 <p className="text-sm font-medium text-slate-300">{lesson.title}</p>
                               ) : (
                                 <Link
@@ -138,8 +150,8 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
                                 </Link>
                               )}
                               <p className="mt-1 text-xs leading-5 text-slate-500">{lesson.summary}</p>
-                              <p className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${lesson.status === 'published' ? 'text-emerald-300' : lesson.status === 'draft' ? 'text-amber-200' : 'text-slate-600'}`}>
-                                {lesson.status}
+                              <p className={`mt-2 text-xs font-semibold tracking-wide ${lesson.status === 'published' ? 'text-emerald-300' : 'text-slate-400'}`}>
+                                {lesson.status === 'published' ? 'Available' : 'Coming soon'}
                               </p>
                             </div>
                           </li>

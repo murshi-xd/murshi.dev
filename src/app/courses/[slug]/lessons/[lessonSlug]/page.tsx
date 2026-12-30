@@ -2,29 +2,43 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
+import Image from 'next/image';
+import { LessonVisualBlock } from '@/components/learning/LessonVisualBlock';
+import { LessonMath } from '@/components/learning/LessonMath';
+import { LessonCodeBlock } from '@/components/learning/LessonCodeBlock';
+import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
-import { getCourseBySlug } from '@/content/courses';
-import { getLessonBySlug, getLessons, getLessonsForCourse, type LessonBlock } from '@/content/lessons';
+import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessons, loadPublicLessonsForCourse } from '@/content/cms-readers';
+import type { LessonBlock } from '@/content/lessons';
 import { PageHero } from '@/components/shared/PageHero';
+import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
+  searchParams?: Promise<{ review?: string }>;
 };
 
-export function generateStaticParams() {
-  return getLessons().map((lesson) => ({
+export const dynamicParams = true;
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadPublicLessons()).map((lesson) => ({
     slug: lesson.courseSlug,
     lessonSlug: lesson.slug,
   }));
 }
 
-export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: LessonPageProps): Promise<Metadata> {
   const { slug, lessonSlug } = await params;
-  const lesson = getLessonBySlug(slug, lessonSlug);
-  const course = getCourseBySlug(slug);
+  const search = searchParams ? await searchParams : {};
+  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
+  const [lesson, course] = await Promise.all([
+    loadPublicLessonBySlug(slug, lessonSlug),
+    loadPublicCourseBySlug(slug),
+  ]);
 
   if (!lesson || !course) {
     return {
@@ -43,7 +57,8 @@ export async function generateMetadata({ params }: LessonPageProps): Promise<Met
       description: lesson.summary,
       path: `/courses/${course.slug}/lessons/${lesson.slug}`,
     }),
-    robots: lesson.status === 'draft'
+    ...(reviewPreview ? { title: `${lesson.title} · Teaching review preview` } : {}),
+    robots: reviewPreview || lesson.status !== 'published'
       ? { index: false, follow: false }
       : { index: true, follow: true },
   };
@@ -60,18 +75,7 @@ function LessonBlock({ block }: { block: LessonBlock }) {
     case 'paragraph':
       return <p className="text-sm leading-8 text-slate-300 sm:text-base">{block.text}</p>;
     case 'code':
-      return (
-        <figure className="overflow-hidden rounded-sm border border-white/10 bg-[#0b111a]">
-          <figcaption className="border-b border-white/10 px-4 py-3 text-xs font-medium text-slate-400">
-            {block.label}
-          </figcaption>
-          <pre className="overflow-x-auto p-4 text-xs leading-6 text-slate-200 sm:p-5 sm:text-sm">
-            <code className={block.language === 'json' ? 'language-json' : block.language === 'python' ? 'language-python' : 'language-typescript'}>
-              {block.code}
-            </code>
-          </pre>
-        </figure>
-      );
+      return <LessonCodeBlock block={block} />;
     case 'list': {
       const items = block.items.map((item) => (
         <li key={item} className="pl-1 text-sm leading-7 text-slate-300 sm:text-base">{item}</li>
@@ -79,6 +83,47 @@ function LessonBlock({ block }: { block: LessonBlock }) {
       return block.style === 'ordered'
         ? <ol className="list-decimal space-y-3 pl-6 marker:text-blue-300">{items}</ol>
         : <ul className="list-disc space-y-3 pl-6 marker:text-blue-300">{items}</ul>;
+    }
+    case 'architecture':
+    case 'interactive_diagram':
+    case 'process_flow':
+    case 'infographic':
+    case 'diagram':
+    case 'chart':
+    case 'worked_example':
+    case 'knowledge_check':
+    case 'practice':
+      return <LessonVisualBlock block={block} />;
+    case 'math':
+      return <LessonMath block={block} />;
+    case 'image': {
+      const storageBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+      const encodedAssetPath = block.assetPath.split('/').map(encodeURIComponent).join('/');
+      const imageSrc = storageBaseUrl
+        ? `${storageBaseUrl}/storage/v1/object/public/lesson-media/${encodedAssetPath}`
+        : `/lesson-assets/${encodedAssetPath}`;
+
+      return (
+        <figure className="lesson-visual lesson-image">
+          <div className="lesson-image-frame">
+            <Image
+              src={imageSrc}
+              alt={block.alt}
+              width={block.width}
+              height={block.height}
+              sizes="(max-width: 768px) 100vw, 860px"
+              className="lesson-image-media"
+            />
+          </div>
+          {block.caption ? <figcaption className="lesson-image-caption">{block.caption}</figcaption> : null}
+          {block.description ? (
+            <details className="lesson-image-description">
+              <summary>Read image description</summary>
+              <p>{block.description}</p>
+            </details>
+          ) : null}
+        </figure>
+      );
     }
     case 'callout':
       return (
@@ -93,21 +138,31 @@ function LessonBlock({ block }: { block: LessonBlock }) {
   }
 }
 
-export default async function LessonPage({ params }: LessonPageProps) {
+export default async function LessonPage({ params, searchParams }: LessonPageProps) {
   const { slug, lessonSlug } = await params;
-  const course = getCourseBySlug(slug);
-  const lesson = getLessonBySlug(slug, lessonSlug);
+  const search = searchParams ? await searchParams : {};
+  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
+  const [course, sourceLesson, courseLessons] = await Promise.all([
+    loadPublicCourseBySlug(slug),
+    loadPublicLessonBySlug(slug, lessonSlug),
+    loadPublicLessonsForCourse(slug),
+  ]);
 
-  if (!course || !lesson) notFound();
+  if (!course || !sourceLesson) notFound();
 
-  const isDraft = lesson.status === 'draft';
-  const courseLessons = getLessonsForCourse(slug);
+  const lesson = reviewPreview ? applyLessonTeachingReview(sourceLesson) : sourceLesson;
+  const isAvailable = lesson.status === 'published';
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = courseLessons[lessonIndex + 1];
+  const structuredData = [
+    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),
+    ...(isAvailable ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
+  ];
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
         className="page-hero--compact"
         beforeTitle={
@@ -117,8 +172,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
         }
         eyebrow={
           <>
-            <span className={isDraft ? 'page-status page-status--draft' : 'page-status page-status--published'}>
-              <BookOpen size={12} aria-hidden="true" /> {isDraft ? 'Draft lesson' : 'Published lesson'}
+            <span className={isAvailable ? 'page-status page-status--published' : 'page-status page-status--draft'}>
+              <BookOpen size={12} aria-hidden="true" /> {isAvailable ? 'Available' : 'Coming soon'}
             </span>
             <span className="page-hero-reading-time">
               <Clock3 size={14} aria-hidden="true" /> {lesson.durationMinutes} min read
@@ -128,9 +183,14 @@ export default async function LessonPage({ params }: LessonPageProps) {
         title={lesson.title}
         description={lesson.summary}
       >
-        {isDraft ? (
+        {reviewPreview ? (
+          <p className="lesson-review-preview-notice">
+            Teaching revision preview · not yet applied to the published Supabase lesson
+          </p>
+        ) : null}
+        {!isAvailable ? (
           <p className="page-hero-note">
-            This lesson is a work in progress and is not part of a published course.
+            This lesson is being prepared and will be available soon.
           </p>
         ) : null}
       </PageHero>

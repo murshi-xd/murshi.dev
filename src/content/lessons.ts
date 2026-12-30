@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { additionalLessons } from './advanced-lessons';
 
 const contentBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lead'), text: z.string().min(1) }),
@@ -16,6 +17,204 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     items: z.array(z.string().min(1)).min(1),
   }),
   z.object({
+    type: z.literal('infographic'),
+    title: z.string().min(1).max(140),
+    subtitle: z.string().max(180).optional(),
+    items: z.array(z.object({
+      number: z.string().max(8).optional(),
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(220),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+    })).min(2).max(8),
+    takeaway: z.string().max(500).optional(),
+  }),
+  z.object({
+    type: z.literal('architecture'),
+    variant: z.enum(['layered', 'pipeline']),
+    title: z.string().min(1).max(140),
+    subtitle: z.string().max(180).optional(),
+    description: z.string().min(1).max(1200),
+    layers: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      number: z.number().int().positive().optional(),
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(240),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      components: z.array(z.object({
+        id: z.string().regex(/^[a-z0-9_-]+$/),
+        title: z.string().min(1).max(80),
+        description: z.string().min(1).max(180),
+        icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      })).min(1).max(5),
+    })).min(2).max(7),
+    sidePanels: z.array(z.object({
+      title: z.string().min(1).max(90),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      items: z.array(z.object({
+        title: z.string().min(1).max(80),
+        description: z.string().min(1).max(180),
+        icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      })).min(1).max(5),
+    })).max(2).optional(),
+    legend: z.array(z.object({
+      style: z.enum(['solid', 'dashed', 'boundary']),
+      label: z.string().min(1).max(100),
+    })).min(1).max(4),
+  }).superRefine((diagram, context) => {
+    const layerIds = diagram.layers.map((layer) => layer.id);
+    if (new Set(layerIds).size !== layerIds.length) {
+      context.addIssue({ code: 'custom', message: 'Architecture layer IDs must be unique.', path: ['layers'] });
+    }
+    const componentIds = diagram.layers.flatMap((layer) => layer.components.map((component) => component.id));
+    if (new Set(componentIds).size !== componentIds.length) {
+      context.addIssue({ code: 'custom', message: 'Architecture component IDs must be unique.', path: ['layers'] });
+    }
+  }),
+  z.object({
+    type: z.literal('interactive_diagram'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    nodes: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      title: z.string().min(1).max(90),
+      description: z.string().min(1).max(220),
+      detail: z.string().max(700).optional(),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+      accent: z.enum(['blue', 'teal', 'green', 'violet', 'amber', 'rose']),
+      x: z.number().finite().min(0).max(2000),
+      y: z.number().finite().min(0).max(1600),
+    })).min(2).max(12),
+    edges: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      source: z.string().regex(/^[a-z0-9_-]+$/),
+      target: z.string().regex(/^[a-z0-9_-]+$/),
+      label: z.string().max(80).optional(),
+      style: z.enum(['solid', 'dashed']),
+      animated: z.boolean().optional(),
+    })).min(1).max(24),
+  }).superRefine((diagram, context) => {
+    const ids = diagram.nodes.map((node) => node.id);
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({ code: 'custom', message: 'Interactive diagram node IDs must be unique.', path: ['nodes'] });
+    }
+    const edgeIds = diagram.edges.map((edge) => edge.id);
+    if (new Set(edgeIds).size !== edgeIds.length) {
+      context.addIssue({ code: 'custom', message: 'Interactive diagram edge IDs must be unique.', path: ['edges'] });
+    }
+    diagram.edges.forEach((edge, index) => {
+      if (!ids.includes(edge.source) || !ids.includes(edge.target)) {
+        context.addIssue({ code: 'custom', message: 'Interactive diagram edges must reference existing nodes.', path: ['edges', index] });
+      }
+    });
+  }),
+  z.object({
+    type: z.literal('process_flow'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    steps: z.array(z.object({
+      title: z.string().min(1).max(100),
+      description: z.string().min(1).max(400),
+      detail: z.string().max(800).optional(),
+      icon: z.enum(['app', 'server', 'database', 'shield', 'brain', 'workflow', 'search', 'tool', 'chart', 'file', 'user', 'queue', 'cloud', 'code', 'network']),
+    })).min(2).max(8),
+  }),
+  z.object({
+    type: z.literal('math'),
+    latex: z.string().min(1).max(1800),
+    description: z.string().min(1).max(500),
+    display: z.boolean().default(true),
+  }),
+  z.object({
+    type: z.literal('image'),
+    assetPath: z.string().min(1).max(500).regex(/^[A-Za-z0-9][A-Za-z0-9/_.-]*$/).refine(
+      (path) => path.split('/').every((segment) => segment.length > 0 && segment !== '.' && segment !== '..'),
+      'Image paths must be relative paths inside the lesson-media bucket.',
+    ),
+    alt: z.string().min(1).max(300),
+    caption: z.string().max(300).optional(),
+    description: z.string().max(2000).optional(),
+    width: z.number().int().min(64).max(3840),
+    height: z.number().int().min(64).max(3840),
+  }),
+  z.object({
+    type: z.literal('diagram'),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    source: z.string().min(1).max(12000),
+  }),
+  z.object({
+    type: z.literal('chart'),
+    chartType: z.enum(['line', 'bar', 'area']),
+    title: z.string().min(1).max(140),
+    description: z.string().min(1).max(1000),
+    xKey: z.string().min(1).max(80),
+    xLabel: z.string().max(100).optional(),
+    yLabel: z.string().max(100).optional(),
+    series: z.array(z.object({
+      dataKey: z.string().min(1).max(80),
+      label: z.string().min(1).max(100),
+      unit: z.string().max(24).optional(),
+    })).min(1).max(4),
+    data: z.array(z.record(z.string(), z.union([z.string().max(100), z.number().finite()])))
+      .min(2).max(40),
+  }).superRefine((chart, context) => {
+    const keys = chart.series.map((series) => series.dataKey);
+    if (new Set(keys).size !== keys.length) {
+      context.addIssue({ code: 'custom', message: 'Chart series keys must be unique.', path: ['series'] });
+    }
+    chart.data.forEach((row, rowIndex) => {
+      if (!(chart.xKey in row)) {
+        context.addIssue({ code: 'custom', message: `Chart row is missing x-axis key "${chart.xKey}".`, path: ['data', rowIndex, chart.xKey] });
+      }
+      for (const key of keys) {
+        if (typeof row[key] !== 'number' || !Number.isFinite(row[key])) {
+          context.addIssue({ code: 'custom', message: `Chart value "${key}" must be a finite number.`, path: ['data', rowIndex, key] });
+        }
+      }
+    });
+  }),
+  z.object({
+    type: z.literal('worked_example'),
+    title: z.string().min(1).max(140),
+    scenario: z.string().min(1).max(1200),
+    steps: z.array(z.object({
+      title: z.string().min(1).max(120),
+      explanation: z.string().min(1).max(1000),
+      evidence: z.string().max(1000).optional(),
+    })).min(2).max(7),
+    takeaway: z.string().min(1).max(800),
+  }),
+  z.object({
+    type: z.literal('knowledge_check'),
+    question: z.string().min(1).max(500),
+    options: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9_-]+$/),
+      text: z.string().min(1).max(240),
+      correct: z.boolean(),
+      feedback: z.string().min(1).max(500),
+    })).min(2).max(5),
+    explanation: z.string().min(1).max(800),
+    hint: z.string().max(400).optional(),
+  }).superRefine((check, context) => {
+    const ids = check.options.map((option) => option.id);
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({ code: 'custom', message: 'Knowledge-check option IDs must be unique.', path: ['options'] });
+    }
+    if (check.options.filter((option) => option.correct).length !== 1) {
+      context.addIssue({ code: 'custom', message: 'A knowledge check must have exactly one correct option.', path: ['options'] });
+    }
+  }),
+  z.object({
+    type: z.literal('practice'),
+    title: z.string().min(1).max(140),
+    scenario: z.string().min(1).max(1200),
+    task: z.string().min(1).max(1200),
+    hints: z.array(z.string().min(1).max(500)).min(1).max(4),
+    successCriteria: z.array(z.string().min(1).max(300)).min(2).max(6),
+    solution: z.string().min(1).max(1600).optional(),
+  }),
+  z.object({
     type: z.literal('callout'),
     tone: z.enum(['info', 'warning']),
     title: z.string().min(1),
@@ -23,13 +222,15 @@ const contentBlockSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
-const lessonSchema = z.object({
+export const lessonSchema = z.object({
   courseSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   moduleSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().min(1),
   summary: z.string().min(1),
   status: z.enum(['draft', 'published']),
+  publishedAt: z.string().optional(),
+  updatedAt: z.string().optional(),
   durationMinutes: z.number().int().positive(),
   outcomes: z.array(z.string().min(1)).min(1),
   blocks: z.array(contentBlockSchema).min(1),
@@ -46,8 +247,9 @@ export type Lesson = z.infer<typeof lessonSchema>;
 export type LessonBlock = z.infer<typeof contentBlockSchema>;
 
 /**
- * Local-first lesson content. Draft lessons are visible only as clearly labelled,
- * no-index previews. They are not represented as published course material.
+ * Local-first lesson content mirrors the CMS publication state. Published
+ * lessons are indexable; draft lessons remain clearly labelled and no-index.
+ * Visual blocks use validated asset paths, Mermaid source and bounded chart data.
  */
 export const lessons: Lesson[] = z.array(lessonSchema).parse([
   {
@@ -56,7 +258,7 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
     slug: 'llm-application-landscape',
     title: 'The LLM application landscape',
     summary: 'Understand the components around a model and how a request moves through an LLM-powered application.',
-    status: 'draft',
+    status: 'published',
     durationMinutes: 20,
     outcomes: [
       'Distinguish a model from the application built around it.',
@@ -68,6 +270,12 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
       {
         type: 'lead',
         text: 'An LLM application is not just a prompt sent to a model. It is a software system that prepares context, controls access to data and tools, handles model responses, and remains responsible for what happens next.',
+      },
+      {
+        type: 'diagram',
+        title: 'One request, several trust boundaries',
+        description: 'The request is authenticated and authorised before the application assembles context. The model may request a tool, but the application validates and authorises that action before execution. The final response is validated before it returns to the client.',
+        source: 'flowchart LR\n  A[Client] --> B[Backend API]\n  B --> C[Identity and permissions]\n  C --> D[Application orchestrator]\n  D --> E[Context and retrieval]\n  E --> F[LLM provider]\n  F --> G[Output validation]\n  G --> H[Client response]\n  F -. tool request .-> I[Tool adapter]\n  I --> D\n  G -. invalid output .-> J[Safe fallback]',
       },
       {
         type: 'heading',
@@ -247,7 +455,7 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
     "slug": "context-and-structured-outputs",
     "title": "Context and structured outputs",
     "summary": "Design model inputs deliberately, request predictable output shapes, and validate the result before your application relies on it.",
-    "status": "draft",
+    "status": "published",
     "durationMinutes": 25,
     "outcomes": [
       "Explain what context contains and why it must be selected deliberately.",
@@ -380,6 +588,22 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
         "language": "json",
         "label": "A small JSON Schema",
         "code": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"name\": { \"type\": \"string\" },\n    \"date\": { \"type\": \"string\" },\n    \"participants\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" }\n    }\n  },\n  \"required\": [\"name\", \"date\", \"participants\"],\n  \"additionalProperties\": false\n}"
+      },
+      {
+        "type": "chart",
+        "chartType": "bar",
+        "title": "Illustrative schema-validation outcomes",
+        "description": "Four small teaching examples: a valid event is accepted, while three malformed inputs are rejected. These values illustrate the validation contract; they are not benchmark measurements.",
+        "xKey": "input",
+        "xLabel": "Example input",
+        "yLabel": "1 = accepted · 0 = rejected",
+        "series": [{ "dataKey": "accepted", "label": "Schema accepted" }],
+        "data": [
+          { "input": "Valid event", "accepted": 1 },
+          { "input": "Missing date", "accepted": 0 },
+          { "input": "Wrong field type", "accepted": 0 },
+          { "input": "Unexpected field", "accepted": 0 }
+        ]
       },
       {
         "type": "paragraph",
@@ -2047,15 +2271,15 @@ export const lessons: Lesson[] = z.array(lessonSchema).parse([
 ]);
 
 export function getLessons(): Lesson[] {
-  return lessons;
+  return [...lessons, ...additionalLessons];
 }
 
 export function getLessonBySlug(courseSlug: string, lessonSlug: string): Lesson | undefined {
-  return lessons.find(
+  return getLessons().find(
     (lesson) => lesson.courseSlug === courseSlug && lesson.slug === lessonSlug,
   );
 }
 
 export function getLessonsForCourse(courseSlug: string): Lesson[] {
-  return lessons.filter((lesson) => lesson.courseSlug === courseSlug);
+  return getLessons().filter((lesson) => lesson.courseSlug === courseSlug);
 }

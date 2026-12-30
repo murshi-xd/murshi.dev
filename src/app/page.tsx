@@ -17,9 +17,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/shared/Reveal';
-import { getProjects } from '@/content/projects';
-import { profile } from '@/content/profile';
-import { learningPaths } from '@/content/learning-paths';
+import { loadPublicProjects, loadPublicProfile, loadPublicLearningPaths } from '@/content/cms-readers';
 
 const principles = [
   { number: '01', title: 'Understand', detail: 'Map the problem, users, workflows and constraints before choosing a solution.' },
@@ -29,34 +27,6 @@ const principles = [
   { number: '05', title: 'Operate', detail: 'Deploy, observe, learn from usage and improve the system over time.' },
 ];
 
-const personStructuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': 'https://murshi.dev/#person',
-  name: 'Muhammed Murshid',
-  alternateName: 'Murshi',
-  url: 'https://murshi.dev',
-  jobTitle: 'Software Engineer',
-  description:
-    'Software engineer working across applied AI, full-stack software, data and cloud systems, with an interest in dependable technology for real-world workflows.',
-  sameAs: [
-    'https://linkedin.com/in/murshidpp',
-    'https://github.com/murshi-xd',
-    'https://leetcode.com/u/muhammedmurshidpp/',
-  ],
-  alumniOf: [
-    { '@type': 'CollegeOrUniversity', name: 'University of Central Lancashire' },
-    { '@type': 'CollegeOrUniversity', name: 'Visvesvaraya Technological University' },
-  ],
-  knowsAbout: [
-    'Software engineering',
-    'Applied artificial intelligence',
-    'System design and software architecture',
-    'Data science and machine learning',
-    'Cloud and production engineering',
-  ],
-};
-
 const pathIcons = {
   brain: BrainCircuit,
   network: Network,
@@ -64,17 +34,16 @@ const pathIcons = {
   cloud: Cloud,
 };
 
-export default function HomePage() {
-  const featuredProjects = getProjects().slice(0, 3);
+export default async function HomePage() {
+  const [projects, profile, learningPaths] = await Promise.all([
+    loadPublicProjects(),
+    loadPublicProfile(),
+    loadPublicLearningPaths(),
+  ]);
+  const featuredProjects = projects.slice(0, 3);
 
   return (
     <PageLayout>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personStructuredData).replace(/</g, '\\u003c'),
-        }}
-      />
       <Container>
         <section className="home-hero">
           <div className="hero-copy">

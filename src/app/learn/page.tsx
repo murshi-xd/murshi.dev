@@ -15,9 +15,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { Reveal } from '@/components/shared/Reveal';
-import { learningPaths } from '@/content/learning-paths';
-import { getCourses } from '@/content/courses';
-import { getLessons } from '@/content/lessons';
+import { loadPublicLearningPaths, loadPublicCourses } from '@/content/cms-readers';
 
 export const metadata = createPageMetadata({
   title: 'Learn',
@@ -32,12 +30,14 @@ const pathIcons = {
   cloud: Cloud,
 };
 
-export default function LearnPage() {
-  const courses = getCourses();
-  const lessons = getLessons();
-  const publishedCourses = courses.filter((course) => course.status === 'published');
+export default async function LearnPage() {
+  const [learningPaths, courses] = await Promise.all([
+    loadPublicLearningPaths(),
+    loadPublicCourses(),
+  ]);
+  const availableCourses = courses.filter((course) => course.status === 'published');
   const inDevelopmentCourses = courses.filter((course) => course.status === 'in-development');
-  const draftLessons = lessons.filter((lesson) => lesson.status === 'draft');
+  const comingSoonLessons = courses.flatMap((course) => course.modules).flatMap((module) => module.lessons).filter((lesson) => lesson.status !== 'published');
 
   return (
     <PageLayout>
@@ -52,16 +52,16 @@ export default function LearnPage() {
             <span>Learning paths</span>
           </div>
           <div className="learn-overview-item">
-            <strong>{publishedCourses.length}</strong>
-            <span>Published courses</span>
+            <strong>{availableCourses.length}</strong>
+            <span>Available courses</span>
           </div>
           <div className="learn-overview-item">
             <strong>{inDevelopmentCourses.length}</strong>
             <span>Courses in development</span>
           </div>
           <div className="learn-overview-item">
-            <strong>{draftLessons.length}</strong>
-            <span>Draft lesson previews</span>
+            <strong>{comingSoonLessons.length}</strong>
+            <span>Coming soon lessons</span>
           </div>
         </div>
       </PageHero>
@@ -77,11 +77,8 @@ export default function LearnPage() {
             {learningPaths.map((path, index) => {
               const Icon = pathIcons[path.icon];
               const relatedCourses = courses.filter((course) => path.courseSlugs.includes(course.slug));
-              const relatedLessons = lessons.filter((lesson) =>
-                relatedCourses.some((course) => course.slug === lesson.courseSlug),
-              );
-              const publishedRelatedCourses = relatedCourses.filter((course) => course.status === 'published');
-              const developmentRelatedCourses = relatedCourses.filter((course) => course.status === 'in-development');
+              const availableRelatedCourses = relatedCourses.filter((course) => course.status === 'published');
+              const inDevelopmentRelatedCourses = relatedCourses.filter((course) => course.status === 'in-development');
 
               return (
                 <Reveal key={path.slug} delay={index * 65}>
@@ -121,10 +118,10 @@ export default function LearnPage() {
                     <div className="path-material">
                       <div className="path-material-heading">
                         <p className="path-detail-label">Learning material</p>
-                        <span className={publishedRelatedCourses.length > 0 ? 'path-status path-status--published' : 'path-status'}>
-                          {publishedRelatedCourses.length > 0
-                            ? 'Published'
-                            : developmentRelatedCourses.length > 0
+                        <span className={availableRelatedCourses.length > 0 ? 'path-status path-status--published' : 'path-status'}>
+                          {availableRelatedCourses.length > 0
+                            ? 'Available'
+                            : inDevelopmentRelatedCourses.length > 0
                               ? 'In development'
                               : 'Outline available'}
                         </span>
@@ -133,16 +130,16 @@ export default function LearnPage() {
                       {relatedCourses.length > 0 ? (
                         <div className="path-course-list">
                           {relatedCourses.map((course) => {
-                            const courseLessons = relatedLessons.filter((lesson) => lesson.courseSlug === course.slug);
-                            const draftCount = courseLessons.filter((lesson) => lesson.status === 'draft').length;
-                            const publishedCount = courseLessons.filter((lesson) => lesson.status === 'published').length;
+                            const courseLessons = course.modules.flatMap((module) => module.lessons);
+                            const comingSoonCount = courseLessons.filter((lesson) => lesson.status !== 'published').length;
+                            const availableCount = courseLessons.length - comingSoonCount;
 
                             return (
                               <div key={course.slug} className="path-course">
                                 <div>
                                   <h3>{course.title}</h3>
                                   <p>
-                                    {course.modules.length} modules · {publishedCount} published lessons · {draftCount} draft previews
+                                    {course.modules.length} modules · {availableCount} available lessons · {comingSoonCount} coming soon
                                   </p>
                                 </div>
                                 <Link href={'/courses/' + course.slug} aria-label={'View ' + course.title + ' outline'}>

@@ -5,6 +5,7 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
+import { loadPublicResources, type CmsResource } from '@/content/cms-readers';
 
 export const metadata = createPageMetadata({
   title: 'Resources',
@@ -66,7 +67,23 @@ const collections = [
   },
 ];
 
-export default function ResourcesPage() {
+const resourceIcons = { BrainCircuit, Code2, Database, Cloud, ShieldCheck } as const;
+
+export default async function ResourcesPage() {
+  const cmsResources = await loadPublicResources();
+  const groupedResources = new Map<string, CmsResource[]>();
+  for (const resource of cmsResources ?? []) {
+    groupedResources.set(resource.category, [...(groupedResources.get(resource.category) ?? []), resource]);
+  }
+  const displayedCollections = cmsResources === null
+    ? collections
+    : Array.from(groupedResources.entries()).map(([title, items]) => ({
+        icon: resourceIcons[items[0].icon],
+        title,
+        description: `A curated collection of ${items.length} official references.`,
+        resources: items.map((item) => ({ name: item.title, detail: item.detail, href: item.url })),
+      }));
+
   return (
     <PageLayout>
       <PageHero
@@ -82,7 +99,7 @@ export default function ResourcesPage() {
             Official documentation and primary references
           </div>
           <div className="space-y-12">
-            {collections.map(({ icon: Icon, title, description, resources }) => (
+            {displayedCollections.map(({ icon: Icon, title, description, resources }) => (
               <section key={title} aria-label={title}>
                 <SectionHeading
                   eyebrow="Resource collection"
@@ -101,7 +118,7 @@ export default function ResourcesPage() {
                       </div>
                       <a
                         href={resource.href}
-                        aria-label={`Open ${resource.name}`}
+                        aria-label={`Open official resource: ${resource.name}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-blue-300 hover:text-white focus-visible:text-white"

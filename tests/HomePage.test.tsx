@@ -1,35 +1,26 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import HomePage from '@/app/page';
+import { personStructuredData, siteStructuredData } from '@/lib/site';
 
 afterEach(cleanup);
 
 describe('HomePage', () => {
-  it('publishes accurate Person structured data matching the public profile', () => {
-    const { container } = render(<HomePage />);
-    const script = container.querySelector('script[type="application/ld+json"]');
+  it('publishes an accurate site-wide Person and WebSite structured data graph', () => {
+    const graph = siteStructuredData['@graph'];
 
-    expect(script).not.toBeNull();
-    const person = JSON.parse(script?.textContent ?? '{}') as {
-      '@type': string;
-      name: string;
-      jobTitle: string;
-      url: string;
-      sameAs: string[];
-      alumniOf: Array<{ name: string }>;
-    };
-
-    expect(person['@type']).toBe('Person');
-    expect(person.name).toBe('Muhammed Murshid');
-    expect(person.jobTitle).toBe('Software Engineer');
-    expect(person.url).toBe('https://murshi.dev');
-    expect(person.sameAs).toContain('https://github.com/murshi-xd');
-    expect(person.sameAs).toContain('https://linkedin.com/in/murshidpp');
-    expect(person.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+    expect(graph[0]).toEqual(personStructuredData);
+    expect(personStructuredData.name).toBe('Muhammed Murshid');
+    expect(personStructuredData.jobTitle).toBe('Software Engineer');
+    expect(personStructuredData.url).toBe('https://murshi.dev');
+    expect(personStructuredData.sameAs).toContain('https://github.com/murshi-xd');
+    expect(personStructuredData.sameAs).toContain('https://linkedin.com/in/murshidpp');
+    expect(personStructuredData.alumniOf.map((school) => school.name)).toContain('University of Central Lancashire');
+    expect(JSON.stringify(graph[1])).toContain('"publisher":{"@id":"https://murshi.dev/#person"}');
   });
 
-  it('introduces Muhammed and his engineering work before the learning platform', () => {
-    render(<HomePage />);
+  it('introduces Muhammed and his engineering work before the learning platform', async () => {
+    render(await HomePage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Muhammed Murshid.',
@@ -42,8 +33,8 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
   });
 
-  it('combines the platform explanation and four learning paths in one section', () => {
-    render(<HomePage />);
+  it('combines the platform explanation and four learning paths in one section', async () => {
+    render(await HomePage());
 
     expect(screen.getByRole('heading', { name: 'Engineering is more than writing code.' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Build understanding. Then build systems.' })).not.toBeInTheDocument();
@@ -61,8 +52,8 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Explore all learning paths' })).toHaveAttribute('href', '/learn');
   });
 
-  it('keeps the primary navigation focused on the intended destinations', () => {
-    render(<HomePage />);
+  it('keeps the primary navigation focused on the intended destinations', async () => {
+    render(await HomePage());
 
     const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
     expect(navigation.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
@@ -76,8 +67,8 @@ describe('HomePage', () => {
     expect(navigation.queryByRole('link', { name: 'Resources' })).not.toBeInTheDocument();
   });
 
-  it('links to the projects and learning sections from the hero', () => {
-    render(<HomePage />);
+  it('links to the projects and learning sections from the hero', async () => {
+    render(await HomePage());
 
     expect(screen.getByRole('link', { name: 'Explore my work' })).toHaveAttribute('href', '/projects');
     expect(screen.getAllByRole('link', { name: 'Read case study' }).length).toBeGreaterThan(0);
