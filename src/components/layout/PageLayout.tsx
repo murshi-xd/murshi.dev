@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { Footer } from './Footer';
-import { Navbar } from './Navbar';
+import type { ReactNode } from "react";
+import { Column } from "@once-ui-system/core";
+import { Footer } from "./Footer";
+import { Navbar } from "./Navbar";
 
 export function PageLayout({ children }: { children: ReactNode }) {
   return (
@@ -12,7 +13,9 @@ export function PageLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Navbar />
-      <main id="main-content">{children}</main>
+      <Column as="main" id="main-content" fillWidth className="site-main">
+        {children}
+      </Column>
       <Footer />
     </>
   );
