@@ -454,7 +454,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
       </section>
 
       <nav aria-label="Curriculum phases" className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
-        {course.phases.map((phase, index) => (
+        {filteredPhases.map((phase, index) => (
           <a
             key={phase.slug}
             href={`#phase-${phase.slug}`}
@@ -475,7 +475,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               Jump to phase
             </p>
             <nav aria-label="Curriculum phase navigation" className="max-h-[65vh] space-y-1 overflow-y-auto">
-              {course.phases.map((phase, index) => (
+              {filteredPhases.map((phase, index) => (
                 <a
                   key={phase.slug}
                   href={`#phase-${phase.slug}`}
