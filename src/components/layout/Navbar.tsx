@@ -35,7 +35,7 @@ export function Navbar() {
   return (
     <header className="site-header">
       <Container>
-        <Row className="site-nav" fillWidth vertical="center" horizontal="between" gap="24">
+        <Row className="site-nav" fillWidth vertical="center" horizontal="between" gap="24" background="surface" border="neutral-alpha-weak" radius="full" paddingX={20} paddingY={10}>
           <Brand />
           <Row as="nav" aria-label="Main navigation" className="site-nav-links" vertical="center" gap="24">
             {links.map((link) => (
