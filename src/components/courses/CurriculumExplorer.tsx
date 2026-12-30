@@ -315,14 +315,14 @@ export function CurriculumExplorer({ course }: { course: Course }) {
     return course.phases
       .map((phase) => {
         const phaseTextMatches = normalizedQuery.length > 0 && matchesText(
-          \`\${phase.title} \${phase.summary} \${phase.sourceLabel ?? ''}\`,
+          `${phase.title} ${phase.summary} ${phase.sourceLabel ?? ''}`,
           normalizedQuery,
         );
         const includeWholePhase = !normalizedQuery && chapterFilter === 'all';
         const modules = phase.modules
           .map((module) => {
             const moduleTextMatches = normalizedQuery.length > 0 && matchesText(
-              \`\${module.title} \${module.summary} \${module.sourceLabel ?? ''}\`,
+              `${module.title} ${module.summary} ${module.sourceLabel ?? ''}`,
               normalizedQuery,
             );
             const includeWholeModule = includeWholePhase || phaseTextMatches || moduleTextMatches;
@@ -332,7 +332,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 (chapterFilter === 'available' && chapter.status === 'published') ||
                 (chapterFilter === 'planned' && chapter.status !== 'published');
               const chapterTextMatches = !normalizedQuery || matchesText(
-                \`\${chapter.title} \${chapter.summary}\`,
+                `${chapter.title} ${chapter.summary}`,
                 normalizedQuery,
               ) || (chapter.supportingItems ?? []).some((item) => itemMatches(item, normalizedQuery));
               return statusMatches && (includeWholeModule || chapterTextMatches);
@@ -451,7 +451,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
         {course.phases.map((phase, index) => (
           <a
             key={phase.slug}
-            href={\`#phase-\${phase.slug}\`}
+            href={`#phase-${phase.slug}`}
             className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/[0.1] bg-[#131d2b] px-3 text-[11px] text-slate-300 transition hover:border-blue-300/30 hover:text-white"
           >
             <span className="font-mono text-[10px] text-blue-300">
@@ -551,7 +551,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               {filteredPhases.map((phase) => {
                 const phaseOpen = normalizedQuery.length > 0 || expandedPhases.includes(phase.slug);
                 return (
-                  <div key={phase.slug} id={\`phase-\${phase.slug}\`} className="scroll-mt-28">
+                  <div key={phase.slug} id={`phase-${phase.slug}`} className="scroll-mt-28">
                     <PhaseContents
                       phase={phase}
                       phaseIndex={course.phases.findIndex((item) => item.slug === phase.slug)}
