@@ -12,7 +12,10 @@ import {
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
-import { Column, Heading, Row, Text } from '@once-ui-system/core';
+import { Column } from '@once-ui-system/core/components/Column';
+import { Heading } from '@once-ui-system/core/components/Heading';
+import { Row } from '@once-ui-system/core/components/Row';
+import { Text } from '@once-ui-system/core/components/Text';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
