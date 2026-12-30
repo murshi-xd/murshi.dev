@@ -6,6 +6,9 @@ import { fonts, style, dataStyle } from "@/once-ui.config";
 import { siteStructuredData, serializeJsonLd } from "@/lib/site";
 import "./globals.css";
 
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://murshi.dev"),
   title: {
@@ -15,6 +18,12 @@ export const metadata: Metadata = {
   description:
     "Muhammed Murshid is a software engineer working across applied AI, healthcare technology, full-stack applications and cloud systems. Think like an engineer. Build with AI.",
   applicationName: "Murshi.dev",
+  ...(googleVerification || bingVerification ? {
+    verification: {
+      ...(googleVerification ? { google: googleVerification } : {}),
+      ...(bingVerification ? { other: { "msvalidate.01": bingVerification } } : {}),
+    },
+  } : {}),
   openGraph: {
     type: "website",
     url: "https://murshi.dev",
