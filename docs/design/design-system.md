@@ -29,12 +29,17 @@ Use a three-level navy hierarchy: page background `#10151F`, alternate section/s
 - Main content maximum width: approximately 1160px.
 - Desktop section spacing: approximately 100px vertical.
 - Mobile section spacing: approximately 72px vertical.
-- Desktop navigation height: approximately 78px.
-- Mobile navigation height: approximately 66px.
+- Desktop floating navigation height: approximately 80px, including its outer breathing room.
+- Mobile floating navigation height: approximately 68px, including its outer breathing room.
 - Use a consistent grid and align content to the shared Container.
 - Use the PageHero component rather than recreating hero spacing, heading sizes or background treatments with page-specific utility classes.
 - Use the shared portfolio section rhythm for primary content sections; use a deliberate compact variant only for focused reading layouts.
 - Avoid long line lengths for body text.
+
+## Navigation language
+- Use the compact floating pill inside the shared sticky header, with the original mark, wordmark, readable text links and one contact action.
+- Keep the pill centred within the shared content width; do not revert to a full-bleed navigation bar.
+- Preserve the native mobile disclosure menu and its touch-sized links.
 
 ## Shape language
 - Primary CTA and compact action pills: fully rounded.
@@ -76,7 +81,7 @@ Use a three-level navy hierarchy: page background `#10151F`, alternate section/s
 - Test at 320px, 375px, 768px, 1024px and 1440px widths.
 
 ## Source of truth
-Keep design tokens in `src/app/globals.css`, reusable primitives in `src/components/ui/`, and shared page chrome in `src/components/layout/`. Update this document whenever a shared token or component contract changes.
+Keep brand tokens in `src/app/globals.css`, additive editorial presentation tokens in `src/app/design-refresh.css`, reusable primitives in `src/components/ui/`, and shared page chrome in `src/components/layout/`. Update this document whenever a shared token or component contract changes.
 
 
 ## Learn and Blog content presentation
