@@ -74,7 +74,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! npx wrangler r2 bucket list 2>&1 | grep -Fq "$R2_BUCKET"; then
+          npx wrangler r2 bucket list 2>&1 | tee "$RUNNER_TEMP/r2-buckets.txt" >/dev/null
+          if ! grep -Fq "$R2_BUCKET" "$RUNNER_TEMP/r2-buckets.txt"; then
             npx wrangler r2 bucket create "$R2_BUCKET"
           fi
 
@@ -90,9 +91,9 @@ jobs:
           {
             echo "### Murshi.dev preview deployed"
             echo
-            echo "- Worker: `murshi-dev-preview`"
-            echo "- Branch: `${GITHUB_REF_NAME}`"
-            echo "- Commit: `${GITHUB_SHA}`"
+            echo "- Worker: murshi-dev-preview"
+            echo "- Branch: ${GITHUB_REF_NAME}"
+            echo "- Commit: ${GITHUB_SHA}"
             echo "- The workers.dev URL is printed in the Deploy preview Worker step."
-            echo "- This deployment is isolated from Vercel production and `main`."
+            echo "- This deployment is isolated from Vercel production and main."
           } >> "$GITHUB_STEP_SUMMARY"
