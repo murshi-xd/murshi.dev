@@ -13,6 +13,18 @@ const body = (entry: CmsEntry): JsonObject => entry.content;
 
 const curriculumStatusSchema = z.enum(['not_started', 'draft', 'review', 'published', 'archived']);
 
+const curriculumMetadataSchema = z.record(z.string(), z.unknown()).default({});
+
+function editorialTitle(title: string, metadata: Record<string, unknown>) {
+  const displayTitle = metadata.display_title;
+  return typeof displayTitle === 'string' && displayTitle.trim() ? displayTitle : title;
+}
+
+function editorialSummary(summary: string, metadata: Record<string, unknown>) {
+  const displaySummary = metadata.display_summary;
+  return typeof displaySummary === 'string' && displaySummary.trim() ? displaySummary : summary;
+}
+
 const curriculumChapterRowSchema = z.object({
   id: z.string().uuid(),
   slug: z.string(),
@@ -21,6 +33,7 @@ const curriculumChapterRowSchema = z.object({
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
   source_label: z.string().nullable().optional(),
+  metadata: curriculumMetadataSchema,
 });
 
 const curriculumModuleRowSchema = z.object({
@@ -31,6 +44,7 @@ const curriculumModuleRowSchema = z.object({
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
   source_label: z.string().nullable().optional(),
+  metadata: curriculumMetadataSchema,
   curriculum_chapters: z.array(curriculumChapterRowSchema).default([]),
 });
 
@@ -42,6 +56,7 @@ const curriculumPhaseRowSchema = z.object({
   status: curriculumStatusSchema,
   sequence_order: z.number().int(),
   source_label: z.string().nullable().optional(),
+  metadata: curriculumMetadataSchema,
   curriculum_modules: z.array(curriculumModuleRowSchema).default([]),
 });
 
@@ -69,6 +84,7 @@ const curriculumCourseRowSchema = z.object({
   status: z.enum(['in_development', 'published', 'archived']),
   updated_at: z.string(),
   sort_order: z.number().int(),
+  metadata: curriculumMetadataSchema,
   curriculum_phases: z.array(curriculumPhaseRowSchema).default([]),
   curriculum_supporting_items: z.array(curriculumSupportingItemRowSchema).default([]),
 });
@@ -207,7 +223,7 @@ export async function loadPublicCourses(): Promise<Course[]> {
       .sort((a, b) => a.sequence_order - b.sequence_order)
       .map((phase) => ({
         slug: phase.slug,
-        title: phase.title,
+        title: editorialTitle(phase.title, phase.metadata),
         summary: phase.summary,
         sequenceOrder: phase.sequence_order,
         ...(phase.source_label ? { sourceLabel: phase.source_label } : {}),
@@ -220,7 +236,7 @@ export async function loadPublicCourses(): Promise<Course[]> {
           .sort((a, b) => a.sequence_order - b.sequence_order)
           .map((module) => ({
             slug: module.slug,
-            title: module.title,
+            title: editorialTitle(module.title, module.metadata),
             summary: module.summary,
             sequenceOrder: module.sequence_order,
             ...(module.source_label ? { sourceLabel: module.source_label } : {}),
@@ -233,7 +249,7 @@ export async function loadPublicCourses(): Promise<Course[]> {
               .sort((a, b) => a.sequence_order - b.sequence_order)
               .map((chapter) => ({
                 slug: chapter.slug,
-                title: chapter.title,
+                title: editorialTitle(chapter.title, chapter.metadata),
                 summary: chapter.summary,
                 status: chapter.status === 'published'
                   ? 'published' as const
@@ -252,7 +268,7 @@ export async function loadPublicCourses(): Promise<Course[]> {
     return courseSchema.parse({
       slug: row.slug,
       title: row.title,
-      description: row.summary,
+      description: editorialSummary(row.summary, row.metadata),
       level: row.level,
       status: row.status === 'published' ? 'published' : 'in-development',
       updatedAt: row.updated_at,
