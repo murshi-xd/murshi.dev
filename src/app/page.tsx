@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
+import { Column, Heading, Row, Text } from '@once-ui-system/core';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -48,37 +49,39 @@ export default async function HomePage() {
       <div className="home-page">
       <Container>
         <section className="home-hero">
-          <div className="hero-copy">
-            <p className="hero-eyebrow">
+          <Column className="hero-copy" gap="16">
+            <Text as="p" textVariant="label-strong-s" onBackground="brand-strong" className="hero-eyebrow">
               <span className="hero-eyebrow-dot" aria-hidden="true" />
               Software Engineer · Applied AI · Cloud & Data
-            </p>
-            <h1 className="hero-title">
+            </Text>
+            <Heading as="h1" textVariant="display-strong-xl" onBackground="neutral-strong" className="hero-title">
               Muhammed <span>Murshid.</span>
-            </h1>
-            <p className="hero-brand-line">Think like an engineer. Build with AI.</p>
-            <p className="hero-positioning">
+            </Heading>
+            <Text as="p" textVariant="heading-strong-m" onBackground="brand-strong" className="hero-brand-line">
+              Think like an engineer. Build with AI.
+            </Text>
+            <Text as="p" textVariant="body-strong-m" onBackground="neutral-strong" className="hero-positioning">
               Software engineer building intelligent systems for real-world workflows.
-            </p>
-            <p className="hero-lead">
+            </Text>
+            <Text as="p" textVariant="body-default-m" onBackground="neutral-weak" className="hero-lead">
               I work across applied AI, full-stack software and cloud systems, with a particular interest in healthcare technology. My focus is building dependable products that solve practical problems.
-            </p>
-            <div className="hero-actions">
+            </Text>
+            <Row className="hero-actions" wrap gap={10}>
               <Button href="/projects" variant="primary" suffixIcon="arrowUpRight">
                 Explore my work
               </Button>
               <Button href="/learn" variant="secondary" suffixIcon="arrowRight">
                 Explore learning paths
               </Button>
-            </div>
-            <p className="hero-tags" aria-label="Areas of engineering">
+            </Row>
+            <Text as="p" textVariant="label-default-xs" onBackground="neutral-weak" className="hero-tags" aria-label="Areas of engineering">
               <span>AI engineering</span>
               <span className="hero-tag-separator" aria-hidden="true">/</span>
               <span>Software architecture</span>
               <span className="hero-tag-separator" aria-hidden="true">/</span>
               <span>Practical development</span>
-            </p>
-          </div>
+            </Text>
+          </Column>
 
           <div className="hero-architecture" role="group" aria-label="Four layers of a dependable AI system">
             <div className="architecture-header">
