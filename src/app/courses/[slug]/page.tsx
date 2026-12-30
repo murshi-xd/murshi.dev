@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { PageHero } from '@/components/shared/PageHero';
+import { createPageMetadata } from '@/lib/metadata';
 import { CurriculumExplorer } from '@/components/courses/CurriculumExplorer';
 import { loadPublicCourseBySlug, loadPublicCourses } from '@/content/cms-readers';
 import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID } from '@/lib/site';
@@ -25,16 +26,19 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   const course = await loadPublicCourseBySlug(slug);
 
   if (!course) {
-    return {
+    return createPageMetadata({
       title: 'Course not found',
       description: 'The requested course could not be found.',
-    };
+      path: '/courses',
+    });
   }
 
   return {
-    title: `${course.title} | Murshi.dev`,
-    description: course.description,
-    alternates: { canonical: `/courses/${course.slug}` },
+    ...createPageMetadata({
+      title: course.title,
+      description: course.description,
+      path: `/courses/${course.slug}`,
+    }),
     robots: course.status === 'published'
       ? { index: true, follow: true }
       : { index: false, follow: false },
