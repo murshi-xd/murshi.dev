@@ -233,6 +233,14 @@ body .curriculum-module > button {
   transition: background var(--motion-ui), border-color var(--motion-ui);
 }
 
+@media (min-width: 1024px) {
+  body .lesson-layout {
+    grid-template-columns: minmax(0, var(--layout-reading)) 18rem;
+    column-gap: 56px;
+    justify-content: start;
+  }
+}
+
 @media (max-width: 960px) {
   body .site-header .site-nav {
     min-height: 64px;
