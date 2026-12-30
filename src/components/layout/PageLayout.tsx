@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Column } from "@once-ui-system/core";
+import { Column } from "@once-ui-system/core/components/Column";
 import { Footer } from "./Footer";
 import { Navbar } from "./Navbar";
 
