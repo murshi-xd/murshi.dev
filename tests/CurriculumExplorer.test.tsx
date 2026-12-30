@@ -17,12 +17,14 @@ const course: Course = {
     {
       slug: 'foundations',
       title: 'Foundations',
+      sourceLabel: 'System Design Phase 1 · original source label',
       summary: '',
       sequenceOrder: 1,
       modules: [
         {
           slug: 'computer-basics',
           title: 'Computer basics',
+          sourceLabel: 'Module 01 · original source label',
           summary: '',
           sequenceOrder: 1,
           lessons: [
@@ -80,6 +82,14 @@ describe('CurriculumExplorer', () => {
     expect(screen.queryByText(/Outline preserved from the programme source/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Showing .* phases/i)).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Projects, references & assessments' })).toBeInTheDocument();
+  });
+
+  it('keeps internal source locators out of the learner-facing outline', () => {
+    render(<CurriculumExplorer course={course} />);
+
+    expect(screen.queryByText('System Design Phase 1 · original source label')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /computer basics/i }));
+    expect(screen.queryByText('Module 01 · original source label')).not.toBeInTheDocument();
   });
 
   it('filters chapter titles and expands matching phases', () => {
