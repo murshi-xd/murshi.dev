@@ -102,14 +102,13 @@ function ChapterRow({
           ) : (
             <span className="text-sm font-medium text-slate-300">{chapter.title}</span>
           )}
-          <span
-            className={
-              available
-                ? 'rounded-full border border-emerald-300/20 bg-emerald-300/[0.07] px-2 py-0.5 text-[10px] font-medium text-emerald-200'
-                : 'rounded-full border border-white/[0.08] px-2 py-0.5 text-[10px] font-medium text-slate-500'
-            }
+              <span
+            role="img"
+            aria-label={available ? 'Lesson available' : 'Lesson content not yet available'}
+            title={available ? 'Lesson available' : 'Lesson content not yet available'}
+            className="sr-only"
           >
-            {available ? 'Available' : 'Planned'}
+            {available ? 'Available' : 'Not yet available'}
           </span>
         </div>
         {chapter.summary ? (
@@ -300,17 +299,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
   const autoExpand = Boolean(normalizedQuery) || chapterFilter !== 'all';
 
   const totalModules = course.phases.reduce((total, phase) => total + phase.modules.length, 0);
-  const totalChapters = course.phases.reduce((total, phase) => total + countChapters(phase), 0);
-  const publishedChapters = course.phases.reduce(
-    (total, phase) =>
-      total + phase.modules.reduce(
-        (moduleTotal, module) =>
-          moduleTotal + module.lessons.filter((chapter) => chapter.status === 'published').length,
-        0,
-      ),
-    0,
-  );
-  const plannedChapters = totalChapters - publishedChapters;
+  const hasModuleOutline = totalModules > 0;
 
   const filteredPhases = useMemo(() => {
     return course.phases
@@ -362,8 +351,6 @@ export function CurriculumExplorer({ course }: { course: Course }) {
       })
       .filter((phase) => phase.isIncluded);
   }, [chapterFilter, course.phases, normalizedQuery]);
-  const visibleModules = filteredPhases.reduce((total, phase) => total + phase.modules.length, 0);
-  const visibleChapters = countChaptersInModules(filteredPhases.flatMap((phase) => phase.modules));
   const allExpanded = expandedPhases.length === course.phases.length &&
     expandedModules.length === totalModules;
 
@@ -406,55 +393,16 @@ export function CurriculumExplorer({ course }: { course: Course }) {
 
   return (
     <div className="space-y-6">
-      <section className="overflow-hidden rounded-2xl border border-blue-300/15 bg-gradient-to-br from-[#172b43] via-[#152235] to-[#121b29] p-5 shadow-[0_20px_70px_rgba(0,0,0,0.16)] sm:p-7">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-blue-300/20 bg-blue-300/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-200">
-            Curriculum map
-          </span>
-          <span className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-medium text-slate-400">
-            {course.level}
-          </span>
-        </div>
-        <div className="mt-4 max-w-3xl">
-          <h2 className="font-heading text-xl font-semibold tracking-tight text-white sm:text-2xl">
-            Explore the curriculum
+      <section className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="font-heading text-lg font-semibold tracking-tight text-white sm:text-xl">
+            Course curriculum
           </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-300">
-            {totalModules > 0
-              ? 'The complete phase, module and chapter outline is available below. Lesson materials are developed progressively and become accessible after review.'
-              : 'The phase roadmap is available below. Module and chapter outlines will be developed progressively as this programme takes shape.'}
+          <p className="mt-1 max-w-2xl text-xs leading-6 text-slate-400">
+            {hasModuleOutline
+              ? 'Choose a phase, then expand a module to explore its chapters.'
+              : 'The phase roadmap is available. Module and chapter outlines will be added as this programme develops.'}
           </p>
-        </div>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { label: 'Phases', value: course.phases.length, icon: BookOpen },
-            { label: 'Modules', value: totalModules, icon: Layers3 },
-            { label: 'Chapters', value: totalChapters, icon: FileText },
-            { label: 'Available', value: publishedChapters, icon: CheckCircle2 },
-          ].map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <div key={stat.label} className="rounded-xl border border-white/[0.08] bg-black/10 p-3">
-                <div className="flex items-center gap-2 text-slate-400">
-                  <Icon size={13} aria-hidden="true" />
-                  <span className="text-[10px] font-medium uppercase tracking-[0.12em]">{stat.label}</span>
-                </div>
-                <p className="mt-2 font-heading text-2xl font-semibold tabular-nums text-white">
-                  {stat.value.toLocaleString('en-GB')}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-          <span>{plannedChapters.toLocaleString('en-GB')} planned chapters</span>
-          <span aria-hidden="true" className="text-slate-600">·</span>
-          <span>{publishedChapters.toLocaleString('en-GB')} published lesson{publishedChapters === 1 ? '' : 's'}</span>
-          <span aria-hidden="true" className="text-slate-600">·</span>
-          <span>
-            {totalModules > 0 ? 'Original programme structure preserved' : 'New programme roadmap · outline in development'}
-          </span>
         </div>
       </section>
 
@@ -527,35 +475,24 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               </label>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] text-slate-500" aria-live="polite">
-                Showing {filteredPhases.length} phases · {visibleModules} modules · {visibleChapters} chapters
-                {normalizedQuery && visibleResourceCount > 0 ? ` · ${visibleResourceCount} programme items` : ''}
-              </p>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={expandAll}
-                  disabled={autoExpand || allExpanded}
-                  className="text-[11px] font-medium text-blue-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Expand all
-                </button>
-                <button
-                  type="button"
-                  onClick={collapseAll}
-                  disabled={autoExpand || (expandedPhases.length === 0 && expandedModules.length === 0)}
-                  className="text-[11px] font-medium text-slate-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Collapse all
-                </button>
-              </div>
+            <div className="mt-3 flex items-center justify-end gap-4">
+              <button
+                type="button"
+                onClick={expandAll}
+                disabled={autoExpand || allExpanded}
+                className="text-[11px] font-medium text-blue-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Expand all
+              </button>
+              <button
+                type="button"
+                onClick={collapseAll}
+                disabled={autoExpand || (expandedPhases.length === 0 && expandedModules.length === 0)}
+                className="text-[11px] font-medium text-slate-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Collapse all
+              </button>
             </div>
-            {autoExpand ? (
-              <p className="mt-2 text-[10px] text-slate-500">
-                Filtered results are expanded automatically. Clear the filters to manage the outline manually.
-              </p>
-            ) : null}
           </div>
 
           {filteredPhases.length > 0 ? (
@@ -600,21 +537,15 @@ export function CurriculumExplorer({ course }: { course: Course }) {
             <section className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#131d2b]/90">
               <div className="border-b border-white/[0.07] px-4 py-4 sm:px-5">
                 <h3 className="text-sm font-semibold text-slate-100">
-                  Programme resources and completion framework
+                  Projects, references & assessments
                 </h3>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Source appendices, capstones, references and readiness material are preserved here.
-                </p>
               </div>
               <div className="divide-y divide-white/[0.06]">
                 {resourceGroups.map(([kind, items]) => (
                   <details key={kind} open={Boolean(normalizedQuery)} className="group px-4 sm:px-5">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-slate-300 marker:hidden">
                       <span className="capitalize">{kind.replaceAll('_', ' ')}</span>
-                      <span className="flex items-center gap-2 text-[10px] text-slate-500">
-                        {items.length} items
-                        <ChevronDown size={14} className="transition-transform group-open:rotate-180" aria-hidden="true" />
-                      </span>
+                      <ChevronDown size={14} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
                     </summary>
                     <ul className="space-y-3 pb-4">
                       {items.map((item, index) => (
