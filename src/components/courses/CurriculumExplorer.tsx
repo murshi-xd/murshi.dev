@@ -524,7 +524,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               >
                 Clear filters
               </Button>
-            </div>
+            </Column>
           )}
 
         </div>
