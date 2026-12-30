@@ -80,10 +80,10 @@ describe('public information pages', () => {
     );
 
     const destinations = [
-      ['Open AI engineering course', '/courses/ai-engineering'],
-      ['Open System design & architecture course', '/courses/system-design-architecture'],
-      ['Open AI-assisted development course', '/courses/ai-assisted-software-engineering'],
-      ['Open Cloud & production engineering course', '/courses/cloud-production-engineering'],
+      ['Open AI Engineering course', '/courses/ai-engineering'],
+      ['Open System Design & Architecture course', '/courses/system-design-architecture'],
+      ['Open AI-Assisted Software Engineering course', '/courses/ai-assisted-software-engineering'],
+      ['Open Cloud & Production Engineering course', '/courses/cloud-production-engineering'],
     ];
 
     for (const [label, href] of destinations) {
