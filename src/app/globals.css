@@ -14,9 +14,7 @@
   --color-surface: var(--surface-background);
   --color-surface-raised: var(--surface-background);
   --color-border: var(--neutral-alpha-weak);
-  --font-brand-heading: var(--font-space-grotesk), 'Segoe UI', sans-serif;
-  --font-body: var(--font-inter), 'Segoe UI', sans-serif;
-  --font-code: var(--font-jetbrains-mono), 'SFMono-Regular', monospace;
+  --font-brand-heading: var(--font-heading), 'Segoe UI', sans-serif;
 }
 
 @theme inline {
@@ -26,9 +24,6 @@
   --color-brand-off-white: var(--color-brand-off-white);
   --color-brand-slate: var(--color-brand-slate);
   --color-brand-blue-bright: var(--color-brand-blue-bright);
-  --font-heading: var(--font-brand-heading);
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-code);
 }
 
 * { box-sizing: border-box; }
