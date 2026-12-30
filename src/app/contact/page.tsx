@@ -4,6 +4,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { PageHero } from '@/components/shared/PageHero';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata = createPageMetadata({
   title: 'Contact',
@@ -38,6 +39,7 @@ const channels = [
 export default function ContactPage() {
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/contact', name: 'Contact Muhammed Murshid', description: 'Get in touch with Muhammed Murshid about engineering, AI and collaboration.' })) }} />
       <PageHero
         eyebrow="Contact"
         title="Let’s talk about thoughtful engineering."
