@@ -71,14 +71,15 @@ const course: Course = {
 };
 
 describe('CurriculumExplorer', () => {
-  it('summarises the programme structure and distinguishes planned from available lessons', () => {
+  it('keeps the course introduction concise and avoids duplicate global metrics', () => {
     render(<CurriculumExplorer course={course} />);
 
-    expect(screen.getByText('Phases').parentElement?.parentElement).toHaveTextContent('2');
-    expect(screen.getByText('Modules').parentElement?.parentElement).toHaveTextContent('3');
-    expect(screen.getByText('Chapters').parentElement?.parentElement).toHaveTextContent('4');
-    expect(screen.getByText('1 published lesson')).toBeInTheDocument();
-    expect(screen.getByText('3 planned chapters')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Course curriculum' })).toBeInTheDocument();
+    expect(screen.getByText('2 modules · 3 chapters')).toBeInTheDocument();
+    expect(screen.queryByText('684 planned chapters')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Outline preserved from the programme source/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Showing .* phases/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Projects, references & assessments' })).toBeInTheDocument();
   });
 
   it('filters chapter titles and expands matching phases', () => {
