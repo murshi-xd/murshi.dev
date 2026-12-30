@@ -17,6 +17,7 @@ import { Heading } from '@once-ui-system/core/components/Heading';
 import { Row } from '@once-ui-system/core/components/Row';
 import { Text } from '@once-ui-system/core/components/Text';
 import { PageLayout } from '@/components/layout/PageLayout';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
@@ -49,6 +50,7 @@ export default async function HomePage() {
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/', name: 'Muhammed Murshid | Software Engineer · Applied AI', description: 'Software engineer building intelligent systems for real-world workflows across applied AI, full-stack software and cloud systems.' })) }} />
       <div className="home-page">
       <Container>
         <section className="home-hero">
