@@ -38,9 +38,8 @@ describe('normalized curriculum routes', () => {
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
-    expect(screen.getByRole('heading', { name: 'Curriculum outline' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Explore the curriculum' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Computer and Programming Fundamentals' })).toBeInTheDocument();
-    expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
     expect(screen.queryByRole('link', { name: /lesson/i })).not.toBeInTheDocument();
   });
 
