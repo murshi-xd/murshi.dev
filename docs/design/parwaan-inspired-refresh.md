@@ -36,7 +36,7 @@ These values are configured centrally in `src/once-ui.config.ts`. Avoid creating
 ## Architecture
 
 - `src/once-ui.config.ts` uses `defineConfig` from `@once-ui-system/core/config`.
-- Once UI Foundations supplies design tokens and base styles.
+- Once UI Core supplies the bundled base styles and token exports; a separate Foundations dependency is not required for this Next.js app.
 - The core Tailwind v4 adapter is loaded alongside the existing Tailwind v4 setup.
 - `ThemeInit` initialises the configured theme before the page is rendered.
 - A shared Providers component composes `LayoutProvider`, `ThemeProvider`, `DataThemeProvider`, `ToastProvider` and `IconProvider`.
