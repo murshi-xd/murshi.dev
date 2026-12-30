@@ -241,6 +241,10 @@ body .curriculum-module > button {
   body .portfolio-section {
     padding-block: 84px;
   }
+
+  body .lesson-sidebar {
+    position: static;
+  }
 }
 
 @media (max-width: 760px) {
