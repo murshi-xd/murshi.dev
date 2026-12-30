@@ -1,4 +1,4 @@
-import { Column } from "@once-ui-system/core";
+import { Column } from "@once-ui-system/core/components/Column";
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 
