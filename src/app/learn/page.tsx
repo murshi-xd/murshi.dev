@@ -16,6 +16,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { Reveal } from '@/components/shared/Reveal';
 import { loadPublicLearningPaths, loadPublicCourses } from '@/content/cms-readers';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata = createPageMetadata({
   title: 'Learn',
@@ -38,6 +39,7 @@ export default async function LearnPage() {
 
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/learn', name: 'Learn', description: 'Explore four practical programmes covering AI Engineering, System Design & Architecture, AI-Assisted Software Engineering, and Cloud & Production Engineering.' })) }} />
       <PageHero
         eyebrow="Learn · Four engineering paths"
         title="Learn to understand the system, not just use the tools."
