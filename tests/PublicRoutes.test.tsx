@@ -43,6 +43,21 @@ describe('public information pages', () => {
   });
 
 
+  it('opens each learning path directly from the homepage card', async () => {
+    render(await HomePage());
+
+    const destinations = [
+      ['Open AI engineering course', '/courses/ai-engineering'],
+      ['Open System design & architecture course', '/courses/system-design-architecture'],
+      ['Open AI-assisted development course', '/courses/ai-assisted-software-engineering'],
+      ['Open Cloud & production engineering course', '/courses/cloud-production-engineering'],
+    ];
+
+    for (const [label, href] of destinations) {
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    }
+  });
+
   it('uses the landing page as the About destination and preserves profile content', async () => {
     render(await HomePage());
 
@@ -56,36 +71,28 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
   });
 
-  it('renders the unified learning page with four paths and inline course material', async () => {
+  it('renders concise learning cards that link directly to each course', async () => {
     render(await LearnPage());
 
     expect(learningPaths).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Learn to understand the system, not just use the tools.',
     );
-    expect(screen.getByRole('heading', { name: 'AI engineering' })).toBeInTheDocument();
-    expect(screen.getByText(/Developers building LLM-powered features/i)).toBeInTheDocument();
-    expect(screen.getByText(/Explain the components and boundaries of an LLM application/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View AI Engineering outline/i })).toHaveAttribute(
-      'href',
-      '/courses/ai-engineering',
-    );
-    expect(screen.getByRole('link', { name: /View System Design & Architecture outline/i })).toHaveAttribute(
-      'href',
-      '/courses/system-design-architecture',
-    );
-    expect(screen.getByRole('link', { name: /View AI-Assisted Software Engineering outline/i })).toHaveAttribute(
-      'href',
-      '/courses/ai-assisted-software-engineering',
-    );
-    expect(screen.getByRole('link', { name: /View Cloud & Production Engineering outline/i })).toHaveAttribute(
-      'href',
-      '/courses/cloud-production-engineering',
-    );
-    expect(screen.getByText(/11 phases · 0 modules · 0 available chapters · 0 planned chapters/i)).toBeInTheDocument();
-    expect(screen.getByText('Available courses')).toBeInTheDocument();
-    expect(screen.getByText('Courses in development')).toBeInTheDocument();
-    expect(screen.getByText('Planned chapters')).toBeInTheDocument();
+
+    const destinations = [
+      ['Open AI engineering course', '/courses/ai-engineering'],
+      ['Open System design & architecture course', '/courses/system-design-architecture'],
+      ['Open AI-assisted development course', '/courses/ai-assisted-software-engineering'],
+      ['Open Cloud & production engineering course', '/courses/cloud-production-engineering'],
+    ];
+
+    for (const [label, href] of destinations) {
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    }
+
+    expect(screen.queryByText(/planned chapters/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Who this path is for/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/What you will work towards/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
       'href',
       '/resources',
@@ -115,7 +122,7 @@ describe('public information pages', () => {
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
-    expect(screen.getByRole('heading', { name: 'Explore the curriculum' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Course curriculum' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Computer and Programming Fundamentals' })).toBeInTheDocument();
   });
 
@@ -196,6 +203,6 @@ describe('public information pages', () => {
     render(page);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
-    expect(screen.getByRole('heading', { name: 'Explore the curriculum' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Course curriculum' })).toBeInTheDocument();
   });
 });
