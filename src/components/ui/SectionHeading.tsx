@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { Column, Heading, Row, Text } from "@once-ui-system/core";
+import type { ReactNode } from "react";
 
 type Props = {
   eyebrow?: string;
@@ -11,13 +12,35 @@ export function SectionHeading({
   eyebrow,
   title,
   description,
-  className = '',
+  className = "",
 }: Props) {
   return (
-    <header className={`section-heading ${className}`}>
-      {eyebrow ? <p className="section-heading-eyebrow">{eyebrow}</p> : null}
-      <h2>{title}</h2>
-      {description ? <div className="section-heading-description">{description}</div> : null}
-    </header>
+    <Column as="header" fillWidth gap="20" className={`section-heading ${className}`}>
+      {eyebrow ? (
+        <Text
+          as="p"
+          textVariant="label-strong-s"
+          onBackground="brand-strong"
+          className="section-heading-eyebrow"
+        >
+          {eyebrow}
+        </Text>
+      ) : null}
+      <Row className="section-heading-main" fillWidth vertical="end" horizontal="between" gap="24">
+        <Heading as="h2" textVariant="display-strong-l" onBackground="neutral-strong">
+          {title}
+        </Heading>
+        {description ? (
+          <Text
+            as="div"
+            textVariant="body-default-m"
+            onBackground="neutral-weak"
+            className="section-heading-description"
+          >
+            {description}
+          </Text>
+        ) : null}
+      </Row>
+    </Column>
   );
 }
