@@ -209,7 +209,7 @@ function PhaseContents({
   expandedModules,
   onTogglePhase,
   onToggleModule,
-  searchActive,
+  autoExpand,
 }: {
   phase: Phase;
   phaseIndex: number;
@@ -218,7 +218,7 @@ function PhaseContents({
   expandedModules: string[];
   onTogglePhase: () => void;
   onToggleModule: (slug: string) => void;
-  searchActive: boolean;
+  autoExpand: boolean;
 }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
@@ -226,7 +226,7 @@ function PhaseContents({
         type="button"
         onClick={onTogglePhase}
         aria-expanded={expanded}
-        disabled={searchActive}
+        disabled={autoExpand}
         className="flex min-h-[88px] w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-white/[0.025] focus-visible:outline-offset-[-3px] disabled:cursor-default sm:gap-4 sm:px-5"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-blue-300/20 bg-blue-400/[0.08] font-mono text-xs font-semibold text-blue-200">
@@ -264,9 +264,9 @@ function PhaseContents({
                 module={module}
                 moduleIndex={moduleIndex}
                 courseSlug={courseSlug}
-                expanded={searchActive || expandedModules.includes(module.slug)}
+                expanded={autoExpand || expandedModules.includes(module.slug)}
                 onToggle={() => onToggleModule(module.slug)}
-                disableToggle={searchActive}
+                disableToggle={autoExpand}
               />
             ))}
           </div>
@@ -297,6 +297,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
   );
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
   const normalizedQuery = query.trim().toLocaleLowerCase();
+  const autoExpand = Boolean(normalizedQuery) || chapterFilter !== 'all';
 
   const totalModules = course.phases.reduce((total, phase) => total + phase.modules.length, 0);
   const totalChapters = course.phases.reduce((total, phase) => total + countChapters(phase), 0);
@@ -535,7 +536,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 <button
                   type="button"
                   onClick={expandAll}
-                  disabled={Boolean(normalizedQuery) || allExpanded}
+                  disabled={autoExpand || allExpanded}
                   className="text-[11px] font-medium text-blue-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Expand all
@@ -543,16 +544,16 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 <button
                   type="button"
                   onClick={collapseAll}
-                  disabled={Boolean(normalizedQuery) || (expandedPhases.length === 0 && expandedModules.length === 0)}
+                  disabled={autoExpand || (expandedPhases.length === 0 && expandedModules.length === 0)}
                   className="text-[11px] font-medium text-slate-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Collapse all
                 </button>
               </div>
             </div>
-            {normalizedQuery ? (
+            {autoExpand ? (
               <p className="mt-2 text-[10px] text-slate-500">
-                Search results are expanded automatically. Clear the search to manage the outline manually.
+                Filtered results are expanded automatically. Clear the filters to manage the outline manually.
               </p>
             ) : null}
           </div>
@@ -560,7 +561,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
           {filteredPhases.length > 0 ? (
             <div className="space-y-3">
               {filteredPhases.map((phase) => {
-                const phaseOpen = normalizedQuery.length > 0 || expandedPhases.includes(phase.slug);
+                const phaseOpen = autoExpand || expandedPhases.includes(phase.slug);
                 return (
                   <div key={phase.slug} id={`phase-${phase.slug}`} className="scroll-mt-28">
                     <PhaseContents
@@ -571,13 +572,13 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                       expandedModules={expandedModules}
                       onTogglePhase={() => togglePhase(phase.slug)}
                       onToggleModule={toggleModule}
-                      searchActive={Boolean(normalizedQuery)}
+                      autoExpand={Boolean(normalizedQuery)}
                     />
                   </div>
                 );
               })}
             </div>
-          ) : visibleResourceCount === 0 ? (
+          ) : !(normalizedQuery && visibleResourceCount > 0) ? (
             <div className="rounded-xl border border-dashed border-white/[0.14] px-5 py-12 text-center">
               <Search size={20} className="mx-auto text-slate-500" aria-hidden="true" />
               <p className="mt-3 text-sm font-medium text-slate-200">No matching curriculum items</p>
