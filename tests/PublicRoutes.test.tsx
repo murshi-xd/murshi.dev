@@ -4,7 +4,6 @@ import BlogPage from '@/app/blog/page';
 import ContactPage from '@/app/contact/page';
 import CookiesPage from '@/app/cookies/page';
 import CourseDetailPage from '@/app/courses/[slug]/page';
-import LessonPage from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 import HomePage from '@/app/page';
 import LearnPage from '@/app/learn/page';
 import ResourcesPage from '@/app/resources/page';
@@ -44,6 +43,21 @@ describe('public information pages', () => {
   });
 
 
+  it('opens each learning path directly from the homepage card', async () => {
+    render(await HomePage());
+
+    const destinations = [
+      ['Open AI Engineering course', '/courses/ai-engineering'],
+      ['Open System Design & Architecture course', '/courses/system-design-architecture'],
+      ['Open AI-Assisted Software Engineering course', '/courses/ai-assisted-software-engineering'],
+      ['Open Cloud & Production Engineering course', '/courses/cloud-production-engineering'],
+    ];
+
+    for (const [label, href] of destinations) {
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    }
+  });
+
   it('uses the landing page as the About destination and preserves profile content', async () => {
     render(await HomePage());
 
@@ -57,28 +71,48 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
   });
 
-  it('renders the unified learning page with four paths and inline course material', async () => {
+  it('renders concise learning cards that link directly to each course', async () => {
     render(await LearnPage());
 
     expect(learningPaths).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Learn to understand the system, not just use the tools.',
     );
-    expect(screen.getByRole('heading', { name: 'AI engineering' })).toBeInTheDocument();
-    expect(screen.getByText(/Developers building LLM-powered features/i)).toBeInTheDocument();
-    expect(screen.getByText(/Explain the components and boundaries of an LLM application/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /View AI Engineering Foundations outline/i })).toHaveAttribute(
-      'href',
-      '/courses/ai-engineering-foundations',
-    );
-    expect(screen.getByText(/4 modules · 2 available lessons · 6 coming soon/i)).toBeInTheDocument();
-    expect(screen.getByText('Available courses')).toBeInTheDocument();
-    expect(screen.getByText('Courses in development')).toBeInTheDocument();
-    expect(screen.getByText('Coming soon lessons')).toBeInTheDocument();
+
+    const destinations = [
+      ['Open AI Engineering course', '/courses/ai-engineering'],
+      ['Open System Design & Architecture course', '/courses/system-design-architecture'],
+      ['Open AI-Assisted Software Engineering course', '/courses/ai-assisted-software-engineering'],
+      ['Open Cloud & Production Engineering course', '/courses/cloud-production-engineering'],
+    ];
+
+    for (const [label, href] of destinations) {
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href);
+    }
+
+    expect(screen.queryByText(/planned chapters/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Who this path is for/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/What you will work towards/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
       'href',
       '/resources',
     );
+  });
+
+
+  it('uses consistent editorial naming for canonical learning paths and course outlines', () => {
+    expect(learningPaths.map((path) => path.title)).toEqual([
+      'AI Engineering',
+      'System Design & Architecture',
+      'AI-Assisted Software Engineering',
+      'Cloud & Production Engineering',
+    ]);
+    expect(getCourseBySlug('system-design-architecture')?.phases.slice(9).map((phase) => phase.title)).toEqual([
+      'System Design Interview Problems',
+      'Senior-Level Interview Practice & Architectural Judgement',
+      'Enterprise Architecture & Principal Engineering',
+      'Cross-Cutting Topics & Mastery Tracking',
+    ]);
   });
 
   it('presents the blog as the home for engineering notes', async () => {
@@ -97,18 +131,15 @@ describe('public information pages', () => {
   });
 
 
-  it('keeps lesson sidebar cards at their natural content height', async () => {
-    const page = await LessonPage({
-      params: Promise.resolve({
-        slug: 'ai-engineering-foundations',
-        lessonSlug: 'llm-application-landscape',
-      }),
+  it('renders the new AI Engineering course as an in-development outline', async () => {
+    const page = await CourseDetailPage({
+      params: Promise.resolve({ slug: 'ai-engineering' }),
     });
     render(page);
 
-    const sidebar = screen.getByRole('heading', { name: 'Course progress' }).closest('aside');
-    expect(sidebar).toHaveClass('lesson-sidebar', 'self-start');
-    expect(screen.getByRole('heading', { name: 'Course progress' }).closest('.brand-card')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
+    expect(screen.getByRole('heading', { name: 'Course curriculum' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Computer and Programming Fundamentals' })).toBeInTheDocument();
   });
 
   it('provides working direct contact channels', () => {
@@ -150,9 +181,9 @@ describe('public information pages', () => {
     expect(urls).not.toContain('https://murshi.dev/notes');
     expect(urls).not.toContain('https://murshi.dev/about');
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations');
-    expect(urls).toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/llm-application-landscape');
-    expect(urls).toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/context-and-structured-outputs');
-    expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations/lessons/embeddings-and-semantic-search');
+    expect(urls).not.toContain('https://murshi.dev/courses/production-ready-llm-systems');
+    expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering');
+    expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering/lessons/llm-application-landscape');
 
     expect(robots()).toEqual({
       rules: { userAgent: '*', allow: '/' },
@@ -174,29 +205,20 @@ describe('public information pages', () => {
     );
   });
 
-  it('validates the in-development course outline and published lesson availability', async () => {
-    const course = getCourseBySlug('ai-engineering-foundations');
-
-    expect(getCourses()).toHaveLength(2);
-    expect(getCourses().find((item) => item.slug === 'production-ready-llm-systems')?.status).toBe('in-development');
-    expect(course?.status).toBe('in-development');
-    expect(course?.modules).toHaveLength(4);
-    expect(course?.modules.flatMap((module) => module.lessons)).toHaveLength(8);
-    expect(course?.modules[0].lessons.map((lesson) => lesson.status)).toEqual(['published', 'published']);
-    expect(course?.modules.flatMap((module) => module.lessons).filter((lesson) => lesson.status === 'draft')).toHaveLength(6);
+  it('validates the four canonical course outlines and their phase counts', async () => {
+    expect(getCourses()).toHaveLength(4);
+    expect(getCourseBySlug('ai-engineering')?.status).toBe('in-development');
+    expect(getCourseBySlug('ai-engineering')?.phases).toHaveLength(11);
+    expect(getCourseBySlug('system-design-architecture')?.phases).toHaveLength(13);
+    expect(getCourseBySlug('ai-assisted-software-engineering')?.phases).toHaveLength(15);
+    expect(getCourseBySlug('cloud-production-engineering')?.phases).toHaveLength(5);
 
     const page = await CourseDetailPage({
-      params: Promise.resolve({ slug: 'ai-engineering-foundations' }),
+      params: Promise.resolve({ slug: 'ai-engineering' }),
     });
     render(page);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'AI Engineering Foundations',
-    );
-    expect(screen.getByText(/Lessons marked Available can be opened now/i)).toBeInTheDocument();
-    expect(screen.getAllByText('Available')).toHaveLength(2);
-    expect(screen.getAllByText('Coming soon')).toHaveLength(6);
-    expect(screen.getByText('The LLM application landscape')).toBeInTheDocument();
-    expect(screen.getByText('Course preview').closest('.brand-card')).toHaveClass('course-preview-card');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI Engineering');
+    expect(screen.getByRole('heading', { name: 'Course curriculum' })).toBeInTheDocument();
   });
 });

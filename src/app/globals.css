@@ -1250,7 +1250,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .process-row { grid-template-columns: 48px minmax(150px, .7fr) minmax(0, 1fr); gap: 18px; }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   html { scroll-padding-top: 76px; }
   .site-nav { min-height: 66px; gap: 12px; }
   .site-nav-links { display: none; }
@@ -1329,6 +1329,47 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
 }
 
+
+/* Learning path cards: one clear destination per card. */
+.path-card-link {
+  display: block;
+  height: 100%;
+  border-radius: 14px;
+  color: inherit;
+}
+.path-card-link .learning-path-card {
+  height: 100%;
+  transition: border-color .2s ease, background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.path-card-link:hover .learning-path-card {
+  transform: translateY(-3px);
+  border-color: rgb(96 165 250 / 40%);
+  box-shadow: 0 16px 38px rgb(0 0 0 / 20%);
+}
+.path-card-link:focus-visible {
+  outline: 2px solid var(--color-brand-cyan);
+  outline-offset: 5px;
+}
+.home-learning-path-card {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+.path-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+.path-card-footer .path-link {
+  margin: 0;
+  padding: 0;
+}
+.path-card-footer .path-status {
+  flex: none;
+}
 
 /* Learn and editorial pages */
 .learn-overview {

@@ -187,21 +187,27 @@ export default async function HomePage() {
               const Icon = pathIcons[path.icon];
               return (
                 <Reveal key={path.slug} delay={index * 65}>
-                  <Card className="learning-path-card">
-                    <div className="path-card-top">
-                      <Icon size={22} aria-hidden="true" />
-                      <span>{String(index + 1).padStart(2, '0')}</span>
-                    </div>
-                    <h3>{path.title}</h3>
-                    <p className="path-level">{path.level}</p>
-                    <p className="path-description">{path.description}</p>
-                    <ul className="path-topics">
-                      {path.topics.map((topic) => <li key={topic}>{topic}</li>)}
-                    </ul>
-                    <Link href={'/learn#' + path.slug} className="path-link">
-                      Explore this path <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
-                  </Card>
+                  <Link
+                    href={`/courses/${path.courseSlugs[0]}`}
+                    aria-label={`Open ${path.title} course`}
+                    className="path-card-link"
+                  >
+                    <Card className="learning-path-card home-learning-path-card">
+                      <div className="path-card-top">
+                        <Icon size={22} aria-hidden="true" />
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                      </div>
+                      <h3>{path.title}</h3>
+                      <p className="path-level">{path.level}</p>
+                      <p className="path-description">{path.description}</p>
+                      <ul className="path-topics">
+                        {path.topics.map((topic) => <li key={topic}>{topic}</li>)}
+                      </ul>
+                      <span className="path-link">
+                        Explore course <ArrowUpRight size={14} aria-hidden="true" />
+                      </span>
+                    </Card>
+                  </Link>
                 </Reveal>
               );
             })}

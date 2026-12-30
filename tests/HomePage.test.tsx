@@ -42,10 +42,10 @@ describe('HomePage', () => {
     expect(learningSection).not.toBeNull();
     const learningSectionQueries = within(learningSection as HTMLElement);
     for (const title of [
-      'AI engineering',
-      'System design & architecture',
-      'AI-assisted development',
-      'Cloud & production engineering',
+      'AI Engineering',
+      'System Design & Architecture',
+      'AI-Assisted Software Engineering',
+      'Cloud & Production Engineering',
     ]) {
       expect(learningSectionQueries.getByRole('heading', { name: title })).toBeInTheDocument();
     }

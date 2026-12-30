@@ -66,10 +66,16 @@ Article section blocks preserve the current discriminated union: `lead`, `headin
 
 ### Course
 
-`content` contains `level`, `outcomes`, and `modules`. Each module contains its stable `slug`, `title`, `summary`, and ordered lesson outline metadata.
+The previous `content_entries` course JSON shape is now legacy-only. The two original course records remain archived for history; new curriculum is stored in normalized tables:
 
-Use `in_development` for a course that is not yet published. A course must not be marked published while any lesson intended to be included remains unpublished.
+- `curriculum_courses`
+- `curriculum_phases`
+- `curriculum_modules`
+- `curriculum_chapters`
+- `curriculum_supporting_items`
+- `curriculum_sources`, `curriculum_source_items` and `curriculum_mappings` for provenance and traceability.
 
+See [Curriculum data model](./curriculum-model.md) for the canonical hierarchy, source inventory, mapping rules and editing workflow. The website reads course outlines from the normalized tables. Lesson bodies are stored separately in `curriculum_chapters.lesson_content` and are public only after the chapter is explicitly published.
 ### Lesson
 
 Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` contains `moduleSlug`, `durationMinutes`, `outcomes`, `blocks`, and `sources`. Lesson blocks support `lead`, `heading`, `paragraph`, `code`, `list`, `callout`, `image`, `diagram`, `chart`, `architecture`, `interactive_diagram`, `process_flow`, `infographic`, `math`, `worked_example`, `knowledge_check`, and `practice`. The visual blocks are validated by the Zod lesson schema before rendering. See [Lesson visuals](./lesson-visuals.md) for the block contracts and media workflow.
