@@ -1,5 +1,5 @@
-@import "@once-ui-system/foundations/css/styles.css";
-@import "@once-ui-system/foundations/css/tokens.css";
+@import "@once-ui-system/core/css/styles.css";
+@import "@once-ui-system/core/css/tokens.css";
 @import "@once-ui-system/core/tailwind.css";
 @import "tailwindcss";
 
@@ -115,24 +115,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .site-nav-link:focus-visible::after { right: 0; }
 
 .site-nav-cta {
-  display: inline-flex;
   min-height: 44px;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px 16px;
-  border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 999px;
-  color: #F8FAFC;
-  background: linear-gradient(110deg, var(--color-brand-blue), #3B82F6);
-  box-shadow: 0 5px 20px rgb(37 99 235 / 22%);
-  font-size: 12px;
-  font-weight: 750;
-  transition: transform .2s ease, box-shadow .2s ease;
+  white-space: nowrap;
+  transition: transform .2s ease;
 }
 
-.site-nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgb(37 99 235 / 30%); }
+.site-nav-cta:hover { transform: translateY(-1px); }
 .mobile-menu { display: none; position: relative; }
 .mobile-menu summary {
   display: flex;
@@ -1053,11 +1042,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 10px;
   margin: 0;
-  color: var(--color-brand-blue-bright);
-  font-size: 10px;
-  font-weight: 750;
   letter-spacing: .17em;
-  line-height: 1.6;
   text-transform: uppercase;
 }
 .page-hero h1 {
