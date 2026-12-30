@@ -1,7 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Column, Heading, Text } from '@once-ui-system/core';
+import { Column } from '@once-ui-system/core/components/Column';
+import { Heading } from '@once-ui-system/core/components/Heading';
+import { Text } from '@once-ui-system/core/components/Text';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import {
