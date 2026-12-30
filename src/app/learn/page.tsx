@@ -1,5 +1,7 @@
 import Link from 'next/link';
-import { Heading, Row, Text } from '@once-ui-system/core';
+import { Heading } from '@once-ui-system/core/components/Heading';
+import { Row } from '@once-ui-system/core/components/Row';
+import { Text } from '@once-ui-system/core/components/Text';
 import {
   ArrowUpRight,
   BrainCircuit,
