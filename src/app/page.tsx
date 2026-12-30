@@ -13,6 +13,7 @@ import {
   Workflow,
 } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
+import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -63,12 +64,12 @@ export default async function HomePage() {
               I work across applied AI, full-stack software and cloud systems, with a particular interest in healthcare technology. My focus is building dependable products that solve practical problems.
             </p>
             <div className="hero-actions">
-              <Link href="/projects" className="brand-button brand-button--primary">
-                Explore my work <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href="/learn" className="brand-button brand-button--secondary">
-                Explore learning paths <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+              <Button href="/projects" variant="primary" suffixIcon="arrowUpRight">
+                Explore my work
+              </Button>
+              <Button href="/learn" variant="secondary" suffixIcon="arrowRight">
+                Explore learning paths
+              </Button>
             </div>
             <p className="hero-tags" aria-label="Areas of engineering">
               <span>AI engineering</span>
