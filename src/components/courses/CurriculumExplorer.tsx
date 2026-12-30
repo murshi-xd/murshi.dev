@@ -143,11 +143,6 @@ function ModulePanel({
           {String(module.sequenceOrder ?? moduleIndex + 1).padStart(2, '0')}
         </span>
         <span className="min-w-0 flex-1">
-          {module.sourceLabel ? (
-            <span className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.13em] text-slate-500">
-              {module.sourceLabel}
-            </span>
-          ) : null}
           <span role="heading" aria-level={4} className="block text-sm font-semibold leading-5 text-slate-100">
             {module.title}
           </span>
@@ -221,11 +216,6 @@ function PhaseContents({
           {String(phase.sequenceOrder ?? phaseIndex + 1).padStart(2, '0')}
         </span>
         <span className="min-w-0 flex-1">
-          {phase.sourceLabel ? (
-            <span className="mb-1 block text-[9px] font-semibold uppercase tracking-[0.16em] text-blue-300">
-              {phase.sourceLabel}
-            </span>
-          ) : null}
           <span role="heading" aria-level={3} className="block font-heading text-base font-semibold leading-6 text-white sm:text-lg">
             {phase.title}
           </span>
