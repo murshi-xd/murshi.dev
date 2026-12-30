@@ -81,7 +81,8 @@ describe('CurriculumExplorer', () => {
     expect(screen.queryByText('684 planned chapters')).not.toBeInTheDocument();
     expect(screen.queryByText(/Outline preserved from the programme source/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Showing .* phases/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Projects, references & assessments' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Projects, references & assessments' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Appendices')).not.toBeInTheDocument();
   });
 
   it('keeps internal source locators out of the learner-facing outline', () => {
@@ -104,15 +105,15 @@ describe('CurriculumExplorer', () => {
     expect(screen.queryByText('Variables and data types')).not.toBeInTheDocument();
   });
 
-  it('searches programme-wide appendices as well as chapter titles', () => {
+  it('does not display or search programme-wide appendices', () => {
     render(<CurriculumExplorer course={course} />);
 
     fireEvent.change(screen.getByRole('searchbox', { name: 'Search the curriculum' }), {
       target: { value: 'programme checklist' },
     });
 
-    expect(screen.getByText('Programme checklist')).toBeInTheDocument();
-    expect(screen.queryByText('Variables and data types')).not.toBeInTheDocument();
+    expect(screen.queryByText('Programme checklist')).not.toBeInTheDocument();
+    expect(screen.getByText('No matching curriculum items')).toBeInTheDocument();
   });
 
   it('filters available lessons without exposing planned chapter rows', () => {
