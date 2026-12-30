@@ -93,3 +93,8 @@ Keep design tokens in `src/app/globals.css`, reusable primitives in `src/compone
 Automated component tests currently verify the skip link, a single main landmark, named primary/footer navigation and native mobile disclosure structure. The implementation also provides global visible focus styling, semantic page landmarks, reduced-motion support and touch-sized menu links.
 
 These code-level checks do not constitute a complete accessibility audit. Before release, perform keyboard-only navigation on desktop and mobile, screen-reader walkthroughs (VoiceOver and at least one desktop screen reader), zoom/reflow checks, colour-contrast checks for actual rendered component states, and reduced-motion interaction testing.
+
+
+## Editorial refresh layer
+
+The current Parwaan-inspired refinement is implemented in `src/app/design-refresh.css`, imported by `src/app/globals.css`. It adapts the reference's compact navigation and editorial restraint while retaining the Murshi.dev brand tokens, original mark, text-labelled navigation, existing routes and learning-focused information architecture. The new layer is additive: it does not change content, route definitions, course data or lesson mappings. See `docs/design/parwaan-inspired-refresh.md` for the decisions and phased rollout.
