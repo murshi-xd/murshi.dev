@@ -60,11 +60,11 @@ Learner-facing wording can be improved without changing the imported curriculum:
 - `curriculum_courses.metadata.display_summary` holds the learner-facing course description.
 - The original `title`, `summary`, `source_label`, `source_item_id`, source documents, exact source-item text and mapping records remain intact.
 - The public course reader uses a display override when present and falls back to the imported title when it is absent.
-- Source locator labels are retained for provenance and internal search, but are not shown as headings in the learner-facing course outline.
+- Source locator labels are retained in Supabase for provenance and editorial audits, but are not selected into the public course response or shown to learners.
 
 For a wording correction, update only the corresponding `metadata` key. Do not edit `curriculum_sources.original_text` or `curriculum_source_items.exact_text` to improve presentation. This keeps original wording auditable while allowing the course interface to use clear, consistent language.
 
-The editorial pass standardises course-card names and descriptions, shortens redundant System Design headings, corrects the imported Module 75 display title, and uses British English (for example, “judgement” and “modelling”). It does not remove or combine curriculum items.
+The editorial pass reviewed all 2,078 phase, module and chapter titles. Automated checks found no repeated adjacent words or leading/trailing whitespace in the learner-facing titles; the malformed Module 75 “Lesson” suffix is corrected by a display override, and the duplicated senior-level phrasing between a phase and its child module has been removed from the displayed wording. Course-card names and descriptions are standardised, and British English is used (for example, “judgement” and “modelling”). No curriculum items are removed or combined.
 
 ## Content authoring rule
 
