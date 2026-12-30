@@ -17,6 +17,9 @@ const lessonMediaHostname = getLessonMediaHostname();
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    optimizePackageImports: ['@once-ui-system/core'],
+  },
   images: {
     remotePatterns: lessonMediaHostname
       ? [{
