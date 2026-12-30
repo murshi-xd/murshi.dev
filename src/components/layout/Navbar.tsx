@@ -5,6 +5,7 @@ import { Row } from "@once-ui-system/core/components/Row";
 import { Text } from "@once-ui-system/core/components/Text";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
+import styles from "./Navbar.module.css";
 
 const links = [
   { href: "/learn", label: "Learn" },
@@ -15,7 +16,7 @@ const links = [
 
 function Brand() {
   return (
-    <Link href="/" className="brand-link" aria-label="Murshi.dev home">
+    <Link href="/" className={styles.brandLink} aria-label="Murshi.dev home">
       <Image
         src="/portfolio/murshi-mark.png"
         width={46}
@@ -23,9 +24,9 @@ function Brand() {
         alt=""
         aria-hidden="true"
         priority
-        className="brand-mark"
+        className={styles.brandMark}
       />
-      <span className="brand-wordmark">
+      <span className={styles.brandWordmark}>
         murshi<span>.dev</span>
       </span>
     </Link>
@@ -34,27 +35,27 @@ function Brand() {
 
 export function Navbar() {
   return (
-    <header className="site-header">
+    <header className={styles.siteHeader}>
       <Container>
-        <Row className="site-nav" fillWidth vertical="center" horizontal="between" gap="24" background="surface" border="neutral-alpha-weak" radius="full" paddingX={20} paddingY={10}>
+        <Row className={styles.siteNav} fillWidth vertical="center" horizontal="between" gap="24" background="surface" border="neutral-alpha-weak" radius="full" paddingX={20} paddingY={10}>
           <Brand />
-          <Row as="nav" aria-label="Main navigation" className="site-nav-links" vertical="center" gap="24">
+          <Row as="nav" aria-label="Main navigation" className={styles.siteNavLinks} vertical="center" gap="24">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="site-nav-link">
+              <Link key={link.href} href={link.href} className={styles.siteNavLink}>
                 <Text as="span" textVariant="label-default-s">
                   {link.label}
                 </Text>
               </Link>
             ))}
-            <Button href="/#contact" size="s" className="site-nav-cta" suffixIcon="arrowUpRight">
+            <Button href="/#contact" size="s" className={styles.siteNavCta} suffixIcon="arrowUpRight">
               Get in touch
             </Button>
           </Row>
-          <details className="mobile-menu">
+          <details className={styles.mobileMenu}>
             <summary aria-label="Toggle navigation menu">
               Menu <span aria-hidden="true">⌄</span>
             </summary>
-            <nav aria-label="Mobile navigation" className="mobile-menu-panel">
+            <nav aria-label="Mobile navigation" className={styles.mobileMenuPanel}>
               {links.map((link) => (
                 <Link key={link.href} href={link.href}>
                   {link.label}
