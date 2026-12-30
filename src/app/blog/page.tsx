@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PageHero } from '@/components/shared/PageHero';
 import { loadPublicArticles } from '@/content/cms-readers';
+import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
 export const metadata = createPageMetadata({
   title: 'Engineering Blog',
@@ -26,6 +27,7 @@ export default async function BlogPage() {
   const hasDrafts = articles.some((article) => article.status !== 'published');
   return (
     <PageLayout>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/blog', name: 'Engineering Blog', description: 'Practical articles by Muhammed Murshid on applied AI, software architecture, engineering workflows and production systems.' })) }} />
       <PageHero eyebrow="Engineering blog · Applied AI · Software systems" title="Notes from designing, building and improving real systems." description={hasDrafts ? "Three technical article drafts prepared for editorial review. They will remain out of search indexing until reviewed and approved for publication." : "Practical articles by Muhammed Murshid on applied AI, software architecture, engineering workflows and production systems."} />
       <section className="portfolio-section">
         <Container>
