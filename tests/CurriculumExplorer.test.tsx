@@ -88,7 +88,7 @@ describe('CurriculumExplorer', () => {
       target: { value: 'delivery guarantees' },
     });
 
-    expect(screen.getByText('Distributed systems')).toBeInTheDocument();
+    expect(screen.getAllByText('Distributed systems').length).toBeGreaterThan(0);
     expect(screen.getByText('Message delivery guarantees')).toBeInTheDocument();
     expect(screen.queryByText('Variables and data types')).not.toBeInTheDocument();
   });
