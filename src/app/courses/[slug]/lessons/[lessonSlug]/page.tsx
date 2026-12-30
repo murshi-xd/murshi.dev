@@ -164,7 +164,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     <PageLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
-        className="page-hero--compact"
+        className="page-hero--compact page-hero--lesson"
         beforeTitle={
           <Link href={`/courses/${course.slug}`} className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> {course.title}
