@@ -374,21 +374,6 @@ export function CurriculumExplorer({ course }: { course: Course }) {
     setExpandedModules([]);
   }
 
-  const groupedResources = (course.supportingItems ?? []).reduce<Record<string, SupportingItem[]>>(
-    (groups, item) => {
-      (groups[item.kind] ??= []).push(item);
-      return groups;
-    },
-    {},
-  );
-  const resourceGroups = Object.entries(groupedResources)
-    .map(([kind, items]) => [
-      kind,
-      items.filter((item) => itemMatches(item, normalizedQuery)),
-    ] as const)
-    .filter(([, items]) => items.length > 0);
-  const visibleResourceCount = resourceGroups.reduce((total, [, items]) => total + items.length, 0);
-
   return (
     <div className="space-y-6">
       <section className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
@@ -513,7 +498,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 );
               })}
             </div>
-          ) : !(normalizedQuery && visibleResourceCount > 0) ? (
+          ) : (
             <div className="rounded-xl border border-dashed border-white/[0.14] px-5 py-12 text-center">
               <Search size={20} className="mx-auto text-slate-500" aria-hidden="true" />
               <p className="mt-3 text-sm font-medium text-slate-200">No matching curriculum items</p>
@@ -531,35 +516,6 @@ export function CurriculumExplorer({ course }: { course: Course }) {
             </div>
           ) : null}
 
-          {resourceGroups.length > 0 ? (
-            <section className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#131d2b]/90">
-              <div className="border-b border-white/[0.07] px-4 py-4 sm:px-5">
-                <h3 className="text-sm font-semibold text-slate-100">
-                  Projects, references & assessments
-                </h3>
-              </div>
-              <div className="divide-y divide-white/[0.06]">
-                {resourceGroups.map(([kind, items]) => (
-                  <details key={kind} open={Boolean(normalizedQuery)} className="group px-4 sm:px-5">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-slate-300 marker:hidden">
-                      <span className="capitalize">{formatSupportingItemKind(kind as SupportingItem['kind'])}</span>
-                      <ChevronDown size={14} className="shrink-0 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
-                    </summary>
-                    <ul className="space-y-3 pb-4">
-                      {items.map((item, index) => (
-                        <li key={`${item.kind}-${item.sequenceOrder}-${index}`} className="rounded-lg bg-white/[0.025] p-3">
-                          <p className="text-sm font-medium text-slate-200">{item.title}</p>
-                          {item.text ? (
-                            <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-slate-400">{item.text}</p>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ) : null}
         </div>
       </div>
 
