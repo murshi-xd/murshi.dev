@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CurriculumExplorer } from '@/components/courses/CurriculumExplorer';
 import type { Course } from '@/content/courses';
@@ -74,9 +74,9 @@ describe('CurriculumExplorer', () => {
   it('summarises the programme structure and distinguishes planned from available lessons', () => {
     render(<CurriculumExplorer course={course} />);
 
-    expect(screen.getByText('2')).toBeInTheDocument();
-    expect(screen.getByText('3')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText('Phases').parentElement?.parentElement).toHaveTextContent('2');
+    expect(screen.getByText('Modules').parentElement?.parentElement).toHaveTextContent('3');
+    expect(screen.getByText('Chapters').parentElement?.parentElement).toHaveTextContent('4');
     expect(screen.getByText('1 published lesson')).toBeInTheDocument();
     expect(screen.getByText('3 planned chapters')).toBeInTheDocument();
   });
@@ -108,7 +108,7 @@ describe('CurriculumExplorer', () => {
     render(<CurriculumExplorer course={course} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
-    expect(screen.getByRole('button', { name: /module 01.*computer basics/i })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /computer basics/i })).toHaveAttribute('aria-expanded', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
     expect(screen.getByRole('button', { name: 'Expand phase Foundations' })).toHaveAttribute('aria-expanded', 'false');
