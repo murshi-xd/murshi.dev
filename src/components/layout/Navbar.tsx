@@ -40,7 +40,7 @@ export function Navbar() {
           <Row as="nav" aria-label="Main navigation" className="site-nav-links" vertical="center" gap="24">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="site-nav-link">
-                <Text as="span" textVariant="label-default-s" onBackground="neutral-weak">
+                <Text as="span" textVariant="label-default-s">
                   {link.label}
                 </Text>
               </Link>
