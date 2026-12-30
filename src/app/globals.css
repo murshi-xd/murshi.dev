@@ -53,20 +53,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .site-header {
   position: sticky;
-  top: 0;
+  top: 10px;
   z-index: 100;
-  border-bottom: 1px solid rgb(148 163 184 / 16%);
-  background: rgb(16 21 31 / 92%);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  padding-top: 12px;
+  background: transparent;
 }
 
 .site-nav {
-  display: flex;
-  min-height: 78px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  min-height: 64px;
+  gap: 20px;
 }
 
 .brand-link {
@@ -202,9 +197,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   gap: 9px;
   margin: 0;
-  color: var(--color-brand-blue-bright);
-  font-size: 10px;
-  font-weight: 750;
   letter-spacing: .19em;
   text-transform: uppercase;
 }
@@ -217,26 +209,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .hero-title {
   max-width: 700px;
-  margin: 22px 0 18px;
-  color: var(--color-brand-off-white);
-  font-family: var(--font-brand-heading);
-  font-size: clamp(48px, 6.2vw, 80px);
-  font-weight: 760;
-  letter-spacing: -.065em;
-  line-height: .98;
+  margin: 0;
+  text-wrap: balance;
 }
 .hero-title span { color: var(--color-brand-blue-bright); }
-.hero-brand-line {
-  margin: 0;
-  color: var(--color-brand-blue-bright);
-  font-family: var(--font-brand-heading);
-  font-size: clamp(19px, 2.3vw, 25px);
-  font-weight: 650;
-  letter-spacing: -.035em;
-}
-.hero-positioning { margin: 10px 0 0; color: var(--color-brand-off-white); font-size: 16px; font-weight: 650; line-height: 1.6; }
-.hero-lead { max-width: 590px; margin: 12px 0 0; color: #b1bfd0; font-size: 15px; line-height: 1.8; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.hero-brand-line,
+.hero-positioning { margin: 0; }
+.hero-lead { max-width: 590px; margin: 0; }
+.hero-actions { margin-top: 8px; }
 .brand-button {
   display: inline-flex;
   min-height: 46px;
@@ -267,12 +247,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   flex-wrap: wrap;
   align-items: center;
   gap: 7px 10px;
-  margin: 24px 0 0;
-  color: #a2b2c7;
-  font-size: 10px;
-  font-weight: 650;
+  margin: 8px 0 0;
   letter-spacing: .1em;
-  line-height: 1.6;
   text-transform: uppercase;
 }
 .hero-tags span { padding: 0; color: inherit; }
