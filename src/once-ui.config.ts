@@ -29,9 +29,9 @@ export const { baseURL, fonts, style, dataStyle } = defineConfig({
   baseURL: "https://murshi.dev",
   fonts: { heading, body, label, code },
   style: {
-    theme: "system",
-    defaultTheme: "dark",
-    neutral: "slate",
+    theme: "dark",
+    neutral: "custom",
+    neutralSeed: "#94A3B8",
     brand: "custom",
     brandSeed: "#2563EB",
     accent: "custom",
