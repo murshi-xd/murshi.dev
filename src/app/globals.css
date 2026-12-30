@@ -1,18 +1,19 @@
-@import 'tailwindcss';
-@import './design-refresh.css';
+@import "@once-ui-system/foundations/css/styles.css";
+@import "@once-ui-system/foundations/css/tokens.css";
+@import "@once-ui-system/core/tailwind.css";
+@import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --color-brand-navy: #10151F;
-  --color-brand-blue: #2563EB;
-  --color-brand-cyan: #22D3EE;
-  --color-brand-off-white: #F8FAFC;
-  --color-brand-slate: #94A3B8;
-  --color-brand-blue-bright: #60A5FA;
-  --color-section-alt: #151E2B;
-  --color-surface: #151E2B;
-  --color-surface-raised: #1B2636;
-  --color-border: rgb(148 163 184 / 18%);
+  --color-brand-navy: var(--page-background);
+  --color-brand-blue: var(--brand-solid-strong);
+  --color-brand-cyan: var(--accent-solid-strong);
+  --color-brand-off-white: var(--neutral-on-background-strong);
+  --color-brand-slate: var(--neutral-on-background-weak);
+  --color-brand-blue-bright: var(--brand-on-background-strong);
+  --color-section-alt: var(--neutral-background-weak);
+  --color-surface: var(--surface-background);
+  --color-surface-raised: var(--surface-background);
+  --color-border: var(--neutral-alpha-weak);
   --font-brand-heading: var(--font-space-grotesk), 'Segoe UI', sans-serif;
   --font-body: var(--font-inter), 'Segoe UI', sans-serif;
   --font-code: var(--font-jetbrains-mono), 'SFMono-Regular', monospace;
