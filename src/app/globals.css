@@ -53,16 +53,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-brand-cyan); outline-offset: 4px; }
 ::selection { background: rgb(37 99 235 / 34%); color: var(--color-brand-off-white); }
 
-
-
-
-
-
-
-
-
-
-
 .home-hero {
   position: relative;
   isolation: isolate;
@@ -382,7 +372,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand-card:hover .card-arrow { transform: translate(3px, -2px); }
 .brand-button span { display: inline-block; transition: transform .25s ease; }
 .brand-button:hover span { transform: translate(3px, -2px); }
-
 
 @keyframes hero-rise {
   from { opacity: 0; transform: translate3d(0, 22px, 0); }
@@ -1162,7 +1151,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
 }
 
-
 /* Learning path cards: one clear destination per card. */
 .path-card-link {
   display: block;
@@ -1471,7 +1459,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .blog-publishing-grid h2 { font-size: clamp(30px, 9vw, 40px); }
 }
 
-
 /* Optional analytics preference panel */
 .analytics-consent {
   position: fixed;
@@ -1580,5 +1567,4 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .analytics-consent-actions .brand-button { width: 100%; padding: 10px 12px; font-size: 11px; }
   .analytics-consent-close { grid-column: 1 / -1; }
 }
-
 
