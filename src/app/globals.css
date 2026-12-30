@@ -368,17 +368,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand-card .card-arrow { display: inline-block; transition: transform .25s ease; }
 .brand-card:hover .card-arrow { transform: translate(3px, -2px); }
 .brand-button span { display: inline-block; transition: transform .25s ease; }
-.brand-button:hover span { transform: translate(3px, -2px); }
-
-.site-footer { padding: 28px 0; border-top: 1px solid var(--color-border); color: var(--color-brand-slate); font-size: 11px; }
-.site-footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.site-footer-brand p { margin: 5px 0 0; }
-.site-footer-copyright { color: #70839c; font-size: 10px; }
-.site-footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
-.site-footer-links a { transition: color .2s ease; }
-.site-footer-links a:hover { color: white; }
-
-@keyframes hero-rise {
+.brand-button:hover span { transform: translate(3px, -2px); }rames hero-rise {
   from { opacity: 0; transform: translate3d(0, 22px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
@@ -1073,8 +1063,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   flex-wrap: wrap;
   gap: 10px;
 }
-.site-footer .brand-mark { width: 36px; height: 25px; }
-
 /* Responsive composition */
 @media (max-width: 960px) {
   .home-hero {
@@ -1123,9 +1111,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .process-description { grid-column: 2; }
   .contact-panel { display: block; padding: 25px; }
   .contact-panel h2 { font-size: clamp(34px, 9vw, 48px); }
-  .contact-actions { margin-top: 22px; }
-  .site-footer-inner { align-items: flex-start; flex-direction: column; }
-  .additional-profile { padding: 16px; }
+  .contact-actions { margin-top: 22px; }  .additional-profile { padding: 16px; }
   .related-course { align-items: flex-start; flex-direction: column; }
   .related-course > a { min-height: 44px; }
 }
@@ -1138,9 +1124,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .architecture-statline { flex-direction: column; }
   .learning-path-card { padding: 20px; }
   .path-topics { gap: 8px; }
-  .skill-grid { grid-template-columns: 1fr; }
-  .site-footer-links { gap: 12px 18px; }
-}
+  .skill-grid { grid-template-columns: 1fr; }}
 
 /* Keep the page readable when a visitor prefers less motion. */
 @media (prefers-reduced-motion: reduce) {
