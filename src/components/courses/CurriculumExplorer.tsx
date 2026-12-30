@@ -419,7 +419,9 @@ export function CurriculumExplorer({ course }: { course: Course }) {
             Explore the curriculum
           </h2>
           <p className="mt-2 text-sm leading-7 text-slate-300">
-            The complete learning outline is available below. Lesson materials are developed progressively and become accessible after review.
+            {totalModules > 0
+              ? 'The complete phase, module and chapter outline is available below. Lesson materials are developed progressively and become accessible after review.'
+              : 'The phase roadmap is available below. Module and chapter outlines will be developed progressively as this programme takes shape.'}
           </p>
         </div>
 
@@ -449,7 +451,9 @@ export function CurriculumExplorer({ course }: { course: Course }) {
           <span aria-hidden="true" className="text-slate-600">·</span>
           <span>{publishedChapters.toLocaleString('en-GB')} published lesson{publishedChapters === 1 ? '' : 's'}</span>
           <span aria-hidden="true" className="text-slate-600">·</span>
-          <span>Outline preserved from the programme source</span>
+          <span>
+            {totalModules > 0 ? 'Original programme structure preserved' : 'New programme roadmap · outline in development'}
+          </span>
         </div>
       </section>
 
