@@ -51,108 +51,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--color-brand-cyan); outline-offset: 4px; }
-::selection { background: rgb(37 99 235 / 34%); color: var(--color-brand-off-white); }
-
-.site-header {
-  position: sticky;
-  top: 10px;
-  z-index: 100;
-  padding-top: 12px;
-  background: transparent;
-}
-
-.site-nav {
-  min-height: 64px;
-  gap: 20px;
-}
-
-.brand-link {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 10px;
-  transition: opacity .2s ease, transform .2s ease;
-}
-
-.brand-link:hover { opacity: .9; transform: translateY(-1px); }
-.brand-mark { display: block; width: 46px; height: 31px; object-fit: contain; flex: none; }
-.brand-wordmark { color: var(--color-brand-off-white); font-size: 20px; font-weight: 800; letter-spacing: -.055em; }
-.brand-wordmark span { color: var(--color-brand-blue-bright); }
-
-.site-nav-links {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: clamp(14px, 1.8vw, 26px);
-  color: #CBD5E1;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.site-nav-link {
-  position: relative;
-  padding: 10px 0;
-  transition: color .2s ease;
-}
-
-.site-nav-link::after {
-  position: absolute;
-  right: 100%;
-  bottom: 2px;
-  left: 0;
-  height: 2px;
-  content: '';
-  background: linear-gradient(90deg, var(--color-brand-blue), var(--color-brand-cyan));
-  transition: right .22s ease;
-}
-
-.site-nav-link:hover,
-.site-nav-link:focus-visible { color: white; }
-.site-nav-link:hover::after,
-.site-nav-link:focus-visible::after { right: 0; }
-
-.site-nav-cta {
-  min-height: 44px;
-  flex: none;
-  white-space: nowrap;
-  transition: transform .2s ease;
-}
-
-.site-nav-cta:hover { transform: translateY(-1px); }
-.mobile-menu { display: none; position: relative; }
-.mobile-menu summary {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  cursor: pointer;
-  padding: 10px 13px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: #F8FAFC;
-  font-size: 13px;
-  font-weight: 700;
-}
-.mobile-menu summary::-webkit-details-marker { display: none; }
-.mobile-menu-panel {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  display: grid;
-  width: 210px;
-  gap: 2px;
-  padding: 9px;
-  border: 1px solid rgb(190 211 238 / 22%);
-  border-radius: 12px;
-  background: var(--color-surface);
-  box-shadow: 0 18px 45px rgb(0 0 0 / 44%);
-}
-.mobile-menu-panel a { display: flex; min-height: 44px; align-items: center; padding: 11px 12px; border-radius: 7px; color: #E2E8F0; font-size: 14px; }
-.mobile-menu-panel a:hover { color: white; background: rgb(255 255 255 / 6%); }
-
-.home-hero {
-  position: relative;
+::selection { background: rgb(37 99 235 / 34%); color: var(--color-brand-off-white); }ition: relative;
   isolation: isolate;
   display: grid;
   min-height: 620px;
@@ -1195,13 +1094,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .process-row { grid-template-columns: 48px minmax(150px, .7fr) minmax(0, 1fr); gap: 18px; }
 }
 @media (max-width: 760px) {
-  html { scroll-padding-top: 76px; }
-  .site-nav { min-height: 66px; gap: 12px; }
-  .site-nav-links { display: none; }
-  .mobile-menu { display: block; }
-  .brand-mark { width: 38px; height: 27px; }
-  .brand-wordmark { font-size: 17px; }
-  .home-hero { gap: 28px; padding: 68px 0 60px; }
+  html { scroll-padding-top: 76px; }ome-hero { gap: 28px; padding: 68px 0 60px; }
   .hero-actions { gap: 9px; margin-top: 16px; }
   .hero-tags { margin-top: 8px; gap: 6px 8px; }
   .hero-architecture { padding: 18px; }
@@ -1236,10 +1129,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .related-course { align-items: flex-start; flex-direction: column; }
   .related-course > a { min-height: 44px; }
 }
-@media (max-width: 420px) {
-  .brand-wordmark { font-size: 16px; }
-  .brand-mark { width: 34px; height: 25px; }
-  .hero-eyebrow { align-items: flex-start; font-size: 10px; letter-spacing: .11em; }
+ .hero-eyebrow { align-items: flex-start; font-size: 10px; letter-spacing: .11em; }
   .hero-architecture { padding: 15px; }
   .architecture-layer { padding: 11px 9px; }
   .architecture-title { font-size: 11px; }
