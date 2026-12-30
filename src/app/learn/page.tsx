@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { Column, Heading, Row, Text } from '@once-ui-system/core';
+import { Heading, Row, Text } from '@once-ui-system/core';
 import {
-  ArrowRight,
   ArrowUpRight,
   BrainCircuit,
   BookOpen,
@@ -109,12 +108,12 @@ export default async function LearnPage() {
                         >
                           {isPublished ? 'Available' : 'In development'}
                         </Text>
-                        <Link href={courseHref} className="path-link">
+                        <span className="path-link">
                           <Text as="span" textVariant="label-strong-s" onBackground="brand-strong">
                             Explore course
                           </Text>
                           <ArrowUpRight size={15} aria-hidden="true" />
-                        </Link>
+                        </span>
                       </Row>
                     </Card>
                   </Link>
@@ -122,7 +121,6 @@ export default async function LearnPage() {
               );
             })}
           </div>
-        </Container>
       </Section>
 
       <Section tone="alternate">
