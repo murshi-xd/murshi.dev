@@ -1,5 +1,6 @@
 export const SITE_URL = 'https://murshi.dev';
 export const PERSON_ID = SITE_URL + '/#person';
+export const WEBSITE_ID = SITE_URL + '/#website';
 
 export const personStructuredData = {
   '@type': 'Person',
@@ -21,12 +22,27 @@ export const siteStructuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     personStructuredData,
-    { '@type': 'WebSite', '@id': SITE_URL + '/#website', url: SITE_URL, name: 'Murshi.dev', alternateName: 'Murshi', inLanguage: 'en-GB', publisher: { '@id': PERSON_ID } },
+    { '@type': 'WebSite', '@id': WEBSITE_ID, url: SITE_URL, name: 'Murshi.dev', alternateName: 'Murshi', inLanguage: 'en-GB', publisher: { '@id': PERSON_ID } },
   ],
 };
 
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+export function webPageStructuredData(input: { path: string; name: string; description: string; type?: 'WebPage' | 'ProfilePage'; about?: string }) {
+  const url = new URL(input.path, SITE_URL).toString();
+  return {
+    '@context': 'https://schema.org',
+    '@type': input.type ?? 'WebPage',
+    '@id': url + '#webpage',
+    url,
+    name: input.name,
+    description: input.description,
+    isPartOf: { '@id': WEBSITE_ID },
+    inLanguage: 'en-GB',
+    ...(input.about ? { about: { '@id': input.about } } : {}),
+  };
 }
 
 export function breadcrumbStructuredData(items: Array<{ name: string; path: string }>) {
@@ -35,10 +51,10 @@ export function breadcrumbStructuredData(items: Array<{ name: string; path: stri
 
 export function articleStructuredData(article: { slug: string; title: string; description: string; publishedAt: string; updatedAt: string; tags: string[] }) {
   const url = new URL('/blog/' + article.slug, SITE_URL).toString();
-  return { '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#article', headline: article.title, description: article.description, datePublished: article.publishedAt, dateModified: article.updatedAt, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID }, inLanguage: 'en-GB', keywords: article.tags };
+  return { '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': url + '#article', headline: article.title, description: article.description, datePublished: article.publishedAt, dateModified: article.updatedAt, mainEntityOfPage: { '@type': 'WebPage', '@id': url + '#webpage' }, author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID }, inLanguage: 'en-GB', keywords: article.tags };
 }
 
 export function techArticleStructuredData(project: { slug: string; title: string; description: string; tags: string[] }) {
   const url = new URL('/projects/' + project.slug, SITE_URL).toString();
-  return { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': url + '#case-study', headline: project.title, description: project.description, mainEntityOfPage: { '@type': 'WebPage', '@id': url }, author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID }, inLanguage: 'en-GB', about: project.tags };
+  return { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': url + '#case-study', headline: project.title, description: project.description, mainEntityOfPage: { '@type': 'WebPage', '@id': url + '#webpage' }, author: { '@id': PERSON_ID }, publisher: { '@id': PERSON_ID }, inLanguage: 'en-GB', about: project.tags };
 }
