@@ -572,7 +572,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                       expandedModules={expandedModules}
                       onTogglePhase={() => togglePhase(phase.slug)}
                       onToggleModule={toggleModule}
-                      autoExpand={Boolean(normalizedQuery)}
+                      autoExpand={autoExpand}
                     />
                   </div>
                 );
