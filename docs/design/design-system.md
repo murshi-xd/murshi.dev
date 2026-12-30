@@ -15,7 +15,7 @@
 **Once UI is the shared design-system foundation.** Its configuration is defined in `src/once-ui.config.ts`, initialised by `ThemeInit` in the root layout, and exposed through the providers in `src/components/providers/Providers.tsx`.
 
 - `src/once-ui.config.ts`: canonical brand/accent/neutral palette seeds, page and surface colours, typography, border/surface/solid styles, theme, transitions and data visualisation defaults.
-- `@once-ui-system/foundations`: shared design tokens and foundational styles.
+- `@once-ui-system/core`: React primitives plus its bundled foundational styles and design tokens (exposed through the package's `css/styles.css` and `css/tokens.css` exports).
 - `@once-ui-system/core`: shared React primitives and layout, typography, control and theme components.
 - `src/components/ui/` and `src/components/shared/`: Murshi.dev wrappers and compositions built on Once UI.
 - `src/components/layout/`: site navigation, footer and page shell.
