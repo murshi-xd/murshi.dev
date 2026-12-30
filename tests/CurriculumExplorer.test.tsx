@@ -93,6 +93,17 @@ describe('CurriculumExplorer', () => {
     expect(screen.queryByText('Variables and data types')).not.toBeInTheDocument();
   });
 
+  it('searches programme-wide appendices as well as chapter titles', () => {
+    render(<CurriculumExplorer course={course} />);
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search the curriculum' }), {
+      target: { value: 'programme checklist' },
+    });
+
+    expect(screen.getByText('Programme checklist')).toBeInTheDocument();
+    expect(screen.queryByText('Variables and data types')).not.toBeInTheDocument();
+  });
+
   it('filters available lessons without exposing planned chapter rows', () => {
     render(<CurriculumExplorer course={course} />);
 
