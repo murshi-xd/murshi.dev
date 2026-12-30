@@ -395,7 +395,13 @@ export function CurriculumExplorer({ course }: { course: Course }) {
     },
     {},
   );
-  const resourceGroups = Object.entries(groupedResources);
+  const resourceGroups = Object.entries(groupedResources)
+    .map(([kind, items]) => [
+      kind,
+      items.filter((item) => itemMatches(item, normalizedQuery)),
+    ] as const)
+    .filter(([, items]) => items.length > 0);
+  const visibleResourceCount = resourceGroups.reduce((total, [, items]) => total + items.length, 0);
 
   return (
     <div className="space-y-6">
@@ -519,6 +525,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-slate-500" aria-live="polite">
                 Showing {filteredPhases.length} phases · {visibleModules} modules · {visibleChapters} chapters
+                {normalizedQuery && visibleResourceCount > 0 ? ` · ${visibleResourceCount} programme items` : ''}
               </p>
               <div className="flex items-center gap-3">
                 <button
@@ -566,7 +573,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 );
               })}
             </div>
-          ) : (
+          ) : visibleResourceCount === 0 ? (
             <div className="rounded-xl border border-dashed border-white/[0.14] px-5 py-12 text-center">
               <Search size={20} className="mx-auto text-slate-500" aria-hidden="true" />
               <p className="mt-3 text-sm font-medium text-slate-200">No matching curriculum items</p>
@@ -582,7 +589,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
                 Clear filters
               </button>
             </div>
-          )}
+          ) : null}
 
           {resourceGroups.length > 0 ? (
             <section className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#131d2b]/90">
@@ -596,7 +603,7 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               </div>
               <div className="divide-y divide-white/[0.06]">
                 {resourceGroups.map(([kind, items]) => (
-                  <details key={kind} className="group px-4 sm:px-5">
+                  <details key={kind} open={Boolean(normalizedQuery)} className="group px-4 sm:px-5">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-slate-300 marker:hidden">
                       <span className="capitalize">{kind.replaceAll('_', ' ')}</span>
                       <span className="flex items-center gap-2 text-[10px] text-slate-500">
