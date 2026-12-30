@@ -38,13 +38,15 @@ export default async function LearnPage() {
 
   return (
     <PageLayout>
+      <div className="learn-page">
       <PageHero
+        className="page-hero--learn"
         eyebrow="Learn · Four engineering paths"
         title="Learn to understand the system, not just use the tools."
         description="Build the mental models behind modern software. Choose a programme to explore its curriculum, engineering decisions and practical work."
       />
 
-      <section className="portfolio-section">
+      <section className="portfolio-section learn-paths-section">
         <Container>
           <SectionHeading
             eyebrow="Choose a direction"
@@ -126,6 +128,7 @@ export default async function LearnPage() {
           </div>
         </Container>
       </section>
+      </div>
     </PageLayout>
   );
 }
