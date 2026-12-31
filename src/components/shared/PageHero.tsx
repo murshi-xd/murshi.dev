@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
-import { useId } from 'react';
-import { Container } from '@/components/ui/Container';
+import { Column } from "@once-ui-system/core/components/Column";
+import { Heading } from "@once-ui-system/core/components/Heading";
+import { Text } from "@once-ui-system/core/components/Text";
+import type { ReactNode } from "react";
+import { useId } from "react";
+import { Container } from "@/components/ui/Container";
 
 type PageHeroProps = {
   eyebrow?: ReactNode;
@@ -17,19 +20,53 @@ export function PageHero({
   description,
   beforeTitle,
   children,
-  className = '',
+  className = "",
 }: PageHeroProps) {
   const titleId = useId();
 
   return (
-    <section className={`page-hero ${className}`} aria-labelledby={titleId}>
+    <Column
+      as="section"
+      fillWidth
+      gap="0"
+      className={`page-hero ${className}`}
+      aria-labelledby={titleId}
+    >
       <Container>
-        {beforeTitle ? <div className="page-hero-before-title">{beforeTitle}</div> : null}
-        {eyebrow ? <div className="page-hero-eyebrow">{eyebrow}</div> : null}
-        <h1 id={titleId}>{title}</h1>
-        {description ? <div className="page-hero-description">{description}</div> : null}
-        {children ? <div className="page-hero-content">{children}</div> : null}
+        <Column fillWidth gap="16">
+          {beforeTitle ? <div className="page-hero-before-title">{beforeTitle}</div> : null}
+          {eyebrow ? (
+            <Text
+              as="div"
+              textVariant="label-strong-s"
+              onBackground="brand-strong"
+              className="page-hero-eyebrow"
+            >
+              {eyebrow}
+            </Text>
+          ) : null}
+          <Heading
+            as="h1"
+            id={titleId}
+            textVariant="display-strong-xl"
+            onBackground="neutral-strong"
+            className="page-hero-title"
+          >
+            {title}
+          </Heading>
+          {description ? (
+            <Text
+              as="div"
+              textVariant="body-default-l"
+              onBackground="neutral-weak"
+              className="page-hero-description"
+            >
+              {description}
+            </Text>
+          ) : null}
+          {children ? <div className="page-hero-content">{children}</div> : null}
+        </Column>
       </Container>
-    </section>
+    </Column>
   );
 }

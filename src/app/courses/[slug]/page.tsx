@@ -78,7 +78,7 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <PageHero
-        className="page-hero--compact"
+        className="page-hero--compact page-hero--course"
         beforeTitle={
           <Link href="/courses" className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> All courses

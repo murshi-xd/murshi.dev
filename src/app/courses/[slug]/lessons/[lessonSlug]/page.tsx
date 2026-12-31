@@ -165,7 +165,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     <PageLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
       <PageHero
-        className="page-hero--compact"
+        className="page-hero--compact page-hero--lesson"
         beforeTitle={
           <Link href={`/courses/${course.slug}`} className="page-hero-backlink">
             <ArrowLeft size={14} aria-hidden="true" /> {course.title}
@@ -197,7 +197,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       </PageHero>
 
       <section className="py-12 sm:py-16">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
+        <Container className="lesson-layout grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
           <article aria-labelledby="lesson-content-title" className="min-w-0">
             <h2 id="lesson-content-title" className="sr-only">Lesson content</h2>
             <div className="space-y-8">

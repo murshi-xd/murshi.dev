@@ -12,8 +12,13 @@ import {
   ShieldCheck,
   Workflow,
 } from 'lucide-react';
+import { Column } from '@once-ui-system/core/components/Column';
+import { Heading } from '@once-ui-system/core/components/Heading';
+import { Row } from '@once-ui-system/core/components/Row';
+import { Text } from '@once-ui-system/core/components/Text';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
+import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -46,46 +51,46 @@ export default async function HomePage() {
   return (
     <PageLayout>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/', name: 'Muhammed Murshid | Software Engineer · Applied AI', description: 'Software engineer building intelligent systems for real-world workflows across applied AI, full-stack software and cloud systems.' })) }} />
+      <div className="home-page">
       <Container>
         <section className="home-hero">
-          <div className="hero-copy">
-            <p className="hero-eyebrow">
+          <Column className="hero-copy" gap="16">
+            <Text as="p" textVariant="label-strong-s" onBackground="brand-strong" className="hero-eyebrow">
               <span className="hero-eyebrow-dot" aria-hidden="true" />
               Software Engineer · Applied AI · Cloud & Data
-            </p>
-            <h1 className="hero-title">
+            </Text>
+            <Heading as="h1" textVariant="display-strong-xl" onBackground="neutral-strong" className="hero-title">
               Muhammed <span>Murshid.</span>
-            </h1>
-            <p className="hero-brand-line">Think like an engineer. Build with AI.</p>
-            <p className="hero-positioning">
+            </Heading>
+            <Text as="p" textVariant="heading-strong-m" onBackground="brand-strong" className="hero-brand-line">
+              Think like an engineer. Build with AI.
+            </Text>
+            <Text as="p" textVariant="body-strong-m" onBackground="neutral-strong" className="hero-positioning">
               Software engineer building intelligent systems for real-world workflows.
-            </p>
-            <p className="hero-lead">
+            </Text>
+            <Text as="p" textVariant="body-default-m" onBackground="neutral-weak" className="hero-lead">
               I work across applied AI, full-stack software and cloud systems, with a particular interest in healthcare technology. My focus is building dependable products that solve practical problems.
-            </p>
-            <div className="hero-actions">
-              <Link href="/projects" className="brand-button brand-button--primary">
-                Explore my work <ArrowUpRight size={15} aria-hidden="true" />
-              </Link>
-              <Link href="/learn" className="brand-button brand-button--secondary">
-                Explore learning paths <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-            <p className="hero-tags" aria-label="Areas of engineering">
+            </Text>
+            <Row className="hero-actions" wrap gap={10}>
+              <Button href="/projects" variant="primary" suffixIcon="arrowUpRight">
+                Explore my work
+              </Button>
+              <Button href="/learn" variant="secondary" suffixIcon="arrowRight">
+                Explore learning paths
+              </Button>
+            </Row>
+            <Text as="p" textVariant="label-default-xs" onBackground="neutral-weak" className="hero-tags" aria-label="Areas of engineering">
               <span>AI engineering</span>
               <span className="hero-tag-separator" aria-hidden="true">/</span>
               <span>Software architecture</span>
               <span className="hero-tag-separator" aria-hidden="true">/</span>
               <span>Practical development</span>
-            </p>
-          </div>
+            </Text>
+          </Column>
 
           <div className="hero-architecture" role="group" aria-label="Four layers of a dependable AI system">
             <div className="architecture-header">
-              <span className="terminal-dot" />
-              <span className="terminal-dot" />
-              <span className="terminal-dot" />
-              <span className="architecture-label">A dependable AI system</span>
+              <span className="architecture-label">SYSTEM MAP / 01 — A DEPENDABLE AI SYSTEM</span>
             </div>
             <div className="architecture-stack">
               <div className="architecture-layer architecture-layer--orchestration">
@@ -131,6 +136,14 @@ export default async function HomePage() {
           </div>
         </section>
       </Container>
+
+      <nav className="home-index" aria-label="Explore this page">
+        <span className="home-index-label">On this page</span>
+        <Link href="#about"><span>01</span> About</Link>
+        <Link href="#learning-paths"><span>02</span> Learning paths</Link>
+        <Link href="#projects"><span>03</span> Selected work</Link>
+        <Link href="#approach"><span>04</span> Approach</Link>
+      </nav>
 
       <section id="about" className="portfolio-section portfolio-section--alternate scroll-mt-24">
         <Container>
@@ -191,6 +204,7 @@ export default async function HomePage() {
                 <Reveal key={path.slug} delay={index * 65}>
                   <Link
                     href={`/courses/${path.courseSlugs[0]}`}
+                    aria-label={`Open ${path.title} course`}
                     className="path-card-link"
                   >
                     <Card className="learning-path-card home-learning-path-card">
@@ -439,6 +453,7 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+      </div>
     </PageLayout>
   );
 }

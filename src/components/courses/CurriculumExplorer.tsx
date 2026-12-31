@@ -1,6 +1,10 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Column } from '@once-ui-system/core/components/Column';
+import { Heading } from '@once-ui-system/core/components/Heading';
+import { Text } from '@once-ui-system/core/components/Text';
+import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -71,12 +75,16 @@ function SupportingItemsDisclosure({
       <ul className="space-y-3 border-t border-white/[0.07] px-3 py-3">
         {items.map((item, index) => (
           <li key={`${item.kind}-${item.sequenceOrder}-${index}`} className="text-sm">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-300">
+            <Text as="p" textVariant="label-strong-xs" onBackground="brand-strong" className="uppercase tracking-[0.12em]">
               {formatSupportingItemKind(item.kind)}
-            </p>
-            <p className="mt-1 font-medium text-slate-200">{item.title}</p>
+            </Text>
+            <Text as="p" textVariant="body-strong-s" onBackground="neutral-strong" className="mt-1">
+              {item.title}
+            </Text>
             {item.text ? (
-              <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-slate-400">{item.text}</p>
+              <Text as="p" textVariant="body-default-xs" onBackground="neutral-weak" className="mt-1 whitespace-pre-wrap">
+                {item.text}
+              </Text>
             ) : null}
           </li>
         ))}
@@ -118,7 +126,9 @@ function ChapterRow({
           </span>
         </div>
         {chapter.summary ? (
-          <p className="mt-1 text-xs leading-5 text-slate-500">{chapter.summary}</p>
+          <Text as="p" textVariant="body-default-xs" onBackground="neutral-weak" className="mt-1">
+            {chapter.summary}
+          </Text>
         ) : null}
         <SupportingItemsDisclosure
           items={chapter.supportingItems ?? []}
@@ -148,7 +158,7 @@ function ModulePanel({
   const chapterCount = module.lessons.length;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-white/[0.09] bg-[#111b29]/75">
+    <section className="curriculum-module overflow-hidden rounded-xl border border-white/[0.09] bg-[#111b29]/75">
       <button
         type="button"
         onClick={onToggle}
@@ -160,13 +170,13 @@ function ModulePanel({
           {String(module.sequenceOrder ?? moduleIndex + 1).padStart(2, '0')}
         </span>
         <span className="min-w-0 flex-1">
-          <span role="heading" aria-level={4} className="block text-sm font-semibold leading-5 text-slate-100">
+          <Heading as="h4" textVariant="heading-strong-s" onBackground="neutral-strong" className="block leading-5">
             {module.title}
-          </span>
-          <span className="mt-1 block text-[11px] text-slate-500">
+          </Heading>
+          <Text as="span" textVariant="label-default-xs" onBackground="neutral-weak" className="mt-1 block">
             {chapterCount} {chapterCount === 1 ? 'chapter' : 'chapters'}
             {availableCount > 0 ? ` · ${availableCount} available` : ''}
-          </span>
+          </Text>
         </span>
         {expanded ? (
           <ChevronDown size={17} className="shrink-0 text-slate-400" aria-hidden="true" />
@@ -178,7 +188,9 @@ function ModulePanel({
       {expanded ? (
         <div className="border-t border-white/[0.07] px-4 pb-4">
           {module.summary ? (
-            <p className="pt-3 text-xs leading-6 text-slate-400">{module.summary}</p>
+            <Text as="p" textVariant="body-default-s" onBackground="neutral-weak" className="pt-3">
+            {module.summary}
+          </Text>
           ) : null}
           {chapterCount > 0 ? (
             <ol className="divide-y divide-white/[0.055]">
@@ -221,7 +233,7 @@ function PhaseContents({
   autoExpand: boolean;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
+    <section className="curriculum-phase overflow-hidden rounded-2xl border border-white/[0.1] bg-gradient-to-br from-[#192638] to-[#121c2a]">
       <button
         type="button"
         onClick={onTogglePhase}
@@ -233,16 +245,18 @@ function PhaseContents({
           {String(phase.sequenceOrder ?? phaseIndex + 1).padStart(2, '0')}
         </span>
         <span className="min-w-0 flex-1">
-          <span role="heading" aria-level={3} className="block font-heading text-base font-semibold leading-6 text-white sm:text-lg">
+          <Heading as="h3" textVariant="heading-strong-m" onBackground="neutral-strong" className="block leading-6">
             {phase.title}
-          </span>
+          </Heading>
           {phase.summary ? (
-            <span className="mt-1.5 block max-w-3xl text-xs leading-6 text-slate-400">{phase.summary}</span>
+            <Text as="span" textVariant="body-default-xs" onBackground="neutral-weak" className="mt-1.5 block max-w-3xl">
+              {phase.summary}
+            </Text>
           ) : null}
           {phase.modules.length > 0 ? (
-            <span className="mt-2 block text-[11px] text-slate-500">
+            <Text as="span" textVariant="label-default-xs" onBackground="neutral-weak" className="mt-2 block">
               {phase.modules.length} {phase.modules.length === 1 ? 'module' : 'modules'} · {countChapters(phase)} chapters
-            </span>
+            </Text>
           ) : null}
         </span>
         {expanded ? (
@@ -375,19 +389,17 @@ export function CurriculumExplorer({ course }: { course: Course }) {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="flex flex-col gap-2 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="font-heading text-lg font-semibold tracking-tight text-white sm:text-xl">
-            Course curriculum
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-6 text-slate-400">
-            {hasModuleOutline
-              ? 'Choose a phase, then expand a module to explore its chapters.'
-              : 'The phase roadmap is available. Module and chapter outlines will be added as this programme develops.'}
-          </p>
-        </div>
-      </section>
+    <Column className="curriculum-explorer" gap="24">
+      <Column as="section" gap="8" borderBottom="neutral-alpha-weak" paddingBottom="16">
+        <Heading as="h2" textVariant="heading-strong-l" onBackground="neutral-strong">
+          Course curriculum
+        </Heading>
+        <Text as="p" textVariant="body-default-s" onBackground="neutral-weak" className="max-w-2xl">
+          {hasModuleOutline
+            ? 'Choose a phase, then expand a module to explore its chapters.'
+            : 'The phase roadmap is available. Module and chapter outlines will be added as this programme develops.'}
+        </Text>
+      </Column>
 
       <nav aria-label="Curriculum phases" className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
         {filteredPhases.map((phase, index) => (
@@ -459,22 +471,18 @@ export function CurriculumExplorer({ course }: { course: Course }) {
             </div>
 
             <div className="mt-3 flex items-center justify-end gap-4">
-              <button
-                type="button"
-                onClick={expandAll}
-                disabled={autoExpand || allExpanded}
-                className="text-[11px] font-medium text-blue-300 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-              >
+              <Button type="button" size="s" variant="ghost" onClick={expandAll} disabled={autoExpand || allExpanded}>
                 Expand all
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="s"
+                variant="ghost"
                 onClick={collapseAll}
                 disabled={autoExpand || (expandedPhases.length === 0 && expandedModules.length === 0)}
-                className="text-[11px] font-medium text-slate-400 transition hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Collapse all
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -499,26 +507,30 @@ export function CurriculumExplorer({ course }: { course: Course }) {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/[0.14] px-5 py-12 text-center">
-              <Search size={20} className="mx-auto text-slate-500" aria-hidden="true" />
-              <p className="mt-3 text-sm font-medium text-slate-200">No matching curriculum items</p>
-              <p className="mt-1 text-xs text-slate-500">Try another search term or change the chapter filter.</p>
-              <button
+            <Column gap="8" horizontal="center" border="neutral-alpha-weak" radius="l" paddingY="48" paddingX="20">
+              <Search size={20} className="text-slate-500" aria-hidden="true" />
+              <Heading as="h3" textVariant="heading-strong-m" onBackground="neutral-strong">
+                No matching curriculum items
+              </Heading>
+              <Text as="p" textVariant="body-default-s" onBackground="neutral-weak">
+                Try another search term or change the chapter filter.
+              </Text>
+              <Button
                 type="button"
+                size="s"
+                variant="ghost"
                 onClick={() => {
                   setQuery('');
                   setChapterFilter('all');
                 }}
-                className="mt-4 text-xs font-semibold text-blue-300 hover:text-white"
               >
                 Clear filters
-              </button>
-            </div>
+              </Button>
+            </Column>
           )}
 
         </div>
       </div>
-
-    </div>
+    </Column>
   );
 }
