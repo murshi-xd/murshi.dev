@@ -2,9 +2,14 @@
 
 ## Project
 
-- Supabase project: `murshi-dev`
-- Project reference: `hjzscuplpuxfdadnzksj`
-- Region: `eu-west-2` (London)
+| Environment | Supabase project | Project reference | Used by |
+| --- | --- | --- | --- |
+| Production | `murshi-dev` | `hjzscuplpuxfdadnzksj` | `murshi.dev` (Vercel Production) |
+| Development | `murshi-dev-local` | `pgucnzwaeedirxtfpmjx` | Local development and Vercel Preview |
+
+Despite its name, `murshi-dev` is the **production** project.
+
+- Region: `eu-west-2` (London) for both
 - Database: PostgreSQL 17
 
 The CMS foundation creates a content data model, imports the existing structured content, and connects the public Next.js pages through a server-side content adapter. It does not add an admin dashboard, learner accounts, enrolment, or a public write API.
@@ -153,10 +158,23 @@ Set these variables for a local environment using `.env.local` or in Vercel:
 | `NEXT_PUBLIC_SUPABASE_URL` | Project API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public API key used with database RLS |
 
-The Supabase URL and publishable key are configured in Vercel Preview for `feat/seo-aeo-production` only. Production and `main` environment variables have not been changed. No secret/service-role key is used by the site.
+Where each environment gets its values (as of 2027-01-01):
+
+- **Local:** `.env.local` holds the development project's values. Git ignores this file.
+- **Vercel Preview:** uses the development project for all branches, except `feat/full-source-curriculum` and `feat/seo-aeo-production`. Those two merged branches have older branch-specific values that point to production.
+- **Vercel Production:** uses the production project.
+
+Use only the publishable key. No secret/service-role key is used by the site.
+
+The development project was copied from production on 2027-01-01, including draft and archived content. The two do not sync: changes made in one do not appear in the other. Try content and schema changes in development first.
 
 For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled. Public roles have no write permissions.
 
 ## Migrations
 
-Schema and content changes are versioned under `supabase/migrations/` and applied to the `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
+Schema and content changes are versioned under `supabase/migrations/` and applied to the production `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
+
+Two migrations are not yet recorded in either project's migration history, so `supabase db push` would try to apply both:
+
+- `20261230140600_editorial_display_titles.sql` updates titles and descriptions. Production already contains some of this text, so check for later wording edits and test in development before applying it.
+- `20270101203000_sync_curriculum_schema_with_production.sql` records schema changes both projects already have. It is safe to re-run.
