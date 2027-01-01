@@ -26,6 +26,11 @@
 - Check accessibility, responsive behaviour and regressions for user-facing changes.
 - Update docs and `.env.example` when configuration or architecture changes.
 
+### Automatic checks
+- **Claude Code:** `.claude/settings.json` runs `.claude/hooks/check-before-stop.sh` before Claude finishes. It runs the type check and lint when code has changed, and sends any errors back to Claude to fix. It does not run the tests or the build.
+- **GitHub:** the CI workflow runs the type check, lint, tests and build on every pushed branch. Lighthouse runs on pull requests to `main` and only warns.
+- Design, tone, content quality and documentation updates still need a manual review.
+
 
 ## Visual language and interaction
 
