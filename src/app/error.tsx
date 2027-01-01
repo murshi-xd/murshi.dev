@@ -11,12 +11,15 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
       <title>Something went wrong | Murshi.dev</title>
       <section className="flex min-h-[65vh] items-center py-20">
         <Container>
-          <p className="font-mono text-sm font-semibold tracking-[0.2em] text-blue-300">SOMETHING WENT WRONG</p>
+          <p className="font-mono text-sm font-semibold tracking-[0.2em] text-blue-300">
+            SOMETHING WENT WRONG
+          </p>
           <h1 className="mt-5 max-w-2xl font-heading text-4xl font-semibold tracking-tight text-white sm:text-5xl">
             This page couldn’t load.
           </h1>
           <p className="mt-5 max-w-xl text-base leading-8 text-slate-400">
-            The problem is on our side and may be temporary. Try again, or head back to the homepage.
+            The problem is on our side and may be temporary. Try again, or head back to the
+            homepage.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button

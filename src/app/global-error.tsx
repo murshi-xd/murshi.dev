@@ -20,9 +20,14 @@ export default function GlobalError() {
         <style>{styles}</style>
         <main>
           <h1>This page couldn’t load.</h1>
-          <p>The problem is on our side and may be temporary. Try again, or head back to the homepage.</p>
+          <p>
+            The problem is on our side and may be temporary. Try again, or head back to the
+            homepage.
+          </p>
           <div className="actions">
-            <button type="button" onClick={() => window.location.reload()}>Try again</button>
+            <button type="button" onClick={() => window.location.reload()}>
+              Try again
+            </button>
             {/* A full page load, because the app itself may have failed. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/">Go home</a>

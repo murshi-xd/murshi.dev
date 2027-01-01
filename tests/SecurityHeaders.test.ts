@@ -7,7 +7,9 @@ describe('security headers', () => {
     expect(rules).toHaveLength(1);
     expect(rules?.[0].source).toBe('/(.*)');
 
-    const headers = Object.fromEntries(rules?.[0].headers.map(({ key, value }) => [key, value]) ?? []);
+    const headers = Object.fromEntries(
+      rules?.[0].headers.map(({ key, value }) => [key, value]) ?? [],
+    );
     expect(headers['X-Frame-Options']).toBe('DENY');
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
     expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
