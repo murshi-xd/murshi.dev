@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { securityHeaders } from './src/lib/security-headers';
 
 function getLessonMediaHostname(): string | undefined {
   const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -17,6 +18,9 @@ const lessonMediaHostname = getLessonMediaHostname();
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async headers() {
+    return [{ source: '/(.*)', headers: securityHeaders }];
+  },
   images: {
     remotePatterns: lessonMediaHostname
       ? [{

@@ -29,6 +29,8 @@ The repository cannot inspect or publish the owner's remote GTM workspace. Befor
 6. Use GTM Preview / Tag Assistant and GA4 DebugView to test first visit, accept, reject, route changes, withdrawal and a subsequent reload.
 7. Review GA4 data retention, data-sharing settings, data-region options where available, and the applicable Google contractual terms.
 
+The Content Security Policy in `src/lib/security-headers.ts` allows only the Google hosts that GTM, GA4 and GTM preview mode need. A new tag that uses another host will be blocked until that host is reviewed and added.
+
 Do not add a second hard-coded `gtag.js` snippet or a separate analytics plugin. GTM is the single tag-loading mechanism.
 
 ## Security and privacy boundary
