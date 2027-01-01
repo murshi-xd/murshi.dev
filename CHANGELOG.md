@@ -8,5 +8,6 @@
 - Migrate seven selected project summaries and existing repository links into the native Projects page while preserving the original portfolio.
 - Migrate professional experience, skills, impact, education, credentials, memberships and coding profile into a Zod-validated native About content model.
 - Add canonical/social metadata, sitemap, robots rules and a branded not-found page.
+- Add security headers and branded error pages, and remove unused duplicate copies of the original portfolio.
 - Add Zod-validated course content, the first planned course outline and its dynamic detail route.
 - Keep lessons, enrolment, learner accounts and backend integrations inactive until content and product rules are approved.
