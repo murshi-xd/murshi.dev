@@ -15,9 +15,12 @@ Understand systems. Make decisions. Build intelligent technology.
 - Next.js App Router, React and strict TypeScript.
 - Tailwind CSS v4; brand tokens in `src/app/globals.css`.
 - Reusable UI, layout and shared components under `src/components/`.
+- Supabase (Postgres) stores the content. Only server-side code reads it, and row-level security controls what is public.
 - Zod validates profile, learning paths, projects, courses and lesson content in `src/content/`.
 - Native routes are served from `src/app/`; the original portfolio remains available at `/portfolio/index.html`.
-- No database, authentication, payments or AI services are connected in this phase.
+- Authentication, payments and AI services are not connected yet.
+
+The website and its server code are deliberately one application. [ADR 0002](docs/decisions/0002-single-application-with-supabase.md) explains why, and when a separate backend would make sense.
 
 ## Public routes
 - `/` — personal landing page with professional background, engineering approach, platform mission, learning paths, projects and credentials.
@@ -33,10 +36,10 @@ Understand systems. Make decisions. Build intelligent technology.
 Legacy routes redirect: `/about` to the homepage About section, `/notes` to `/blog`, and `/courses` to `/learn`.
 
 ## Course content
-Course outlines and lesson bodies are validated local content. AI Engineering Foundations remains in development. Its eight lessons are draft previews, not published course material. There is no enrolment, learner progress or authoring UI yet. See `docs/content/course-authoring.md`.
+Four course outlines are stored in Supabase and are in development. A lesson becomes public only when its chapter is published. There is no enrolment, learner progress or authoring UI yet. See `docs/content/curriculum-model.md` and `docs/content/supabase-cms.md`.
 
 ## Requirements
-Node.js 20.9+ and npm 10+.
+Node.js 22 (see `.nvmrc`) and npm 10+. Without Supabase settings, the site runs on local fallback content; see `.env.example`.
 
 ## Commands
 ```bash
