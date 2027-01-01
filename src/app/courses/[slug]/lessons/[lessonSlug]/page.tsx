@@ -11,7 +11,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { createPageMetadata } from '@/lib/metadata';
-import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessons, loadPublicLessonsForCourse } from '@/content/cms-readers';
+import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessonRefs } from '@/content/cms-readers';
 import type { LessonBlock } from '@/content/lessons';
 import { PageHero } from '@/components/shared/PageHero';
 import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID, webPageStructuredData } from '@/lib/site';
@@ -25,16 +25,21 @@ export const dynamicParams = true;
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  return (await loadPublicLessons()).map((lesson) => ({
+  return (await loadPublicLessonRefs()).map((lesson) => ({
     slug: lesson.courseSlug,
     lessonSlug: lesson.slug,
   }));
 }
 
+// Reading searchParams makes a page render on every request, so only previews read them.
+async function isReviewPreview(searchParams: LessonPageProps['searchParams']) {
+  if (process.env.VERCEL_ENV !== 'preview') return false;
+  return (await searchParams)?.review === 'teaching-v2';
+}
+
 export async function generateMetadata({ params, searchParams }: LessonPageProps): Promise<Metadata> {
   const { slug, lessonSlug } = await params;
-  const search = searchParams ? await searchParams : {};
-  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
+  const reviewPreview = await isReviewPreview(searchParams);
   const [lesson, course] = await Promise.all([
     loadPublicLessonBySlug(slug, lessonSlug),
     loadPublicCourseBySlug(slug),
@@ -140,21 +145,21 @@ function LessonBlock({ block }: { block: LessonBlock }) {
 
 export default async function LessonPage({ params, searchParams }: LessonPageProps) {
   const { slug, lessonSlug } = await params;
-  const search = searchParams ? await searchParams : {};
-  const reviewPreview = process.env.VERCEL_ENV === 'preview' && search.review === 'teaching-v2';
-  const [course, sourceLesson, courseLessons] = await Promise.all([
+  const reviewPreview = await isReviewPreview(searchParams);
+  const [course, sourceLesson] = await Promise.all([
     loadPublicCourseBySlug(slug),
     loadPublicLessonBySlug(slug, lessonSlug),
-    loadPublicLessonsForCourse(slug),
   ]);
 
   if (!course || !sourceLesson) notFound();
 
   const lesson = reviewPreview ? applyLessonTeachingReview(sourceLesson) : sourceLesson;
   const isAvailable = lesson.status === 'published';
+  // The outline is already in course order: phase, then module, then lesson.
+  const courseLessons = course.modules.flatMap((module) => module.lessons).filter((item) => item.status === 'published');
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
-  const nextLesson = courseLessons[lessonIndex + 1];
+  const nextLesson = lessonIndex >= 0 ? courseLessons[lessonIndex + 1] : undefined;
   const structuredData = [
     webPageStructuredData({ path: '/courses/' + course.slug + '/lessons/' + lesson.slug, name: lesson.title, description: lesson.summary }),
     breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),

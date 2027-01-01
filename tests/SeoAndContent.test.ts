@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { getArticlesForReview, getPublishedArticles } from '@/content/articles';
 import { getCourses } from '@/content/courses';
-import { loadPublicLessons } from '@/content/cms-readers';
+import { loadPublicLessonRefs } from '@/content/cms-readers';
 import { articleStructuredData, breadcrumbStructuredData, serializeJsonLd } from '@/lib/site';
 
 describe('SEO and public content contracts', () => {
@@ -38,7 +38,7 @@ describe('SEO and public content contracts', () => {
   });
 
   it('does not expose lesson fixtures as public lessons before a curriculum chapter is published', async () => {
-    expect(await loadPublicLessons()).toEqual([]);
+    expect(await loadPublicLessonRefs()).toEqual([]);
   });
 
   it('excludes in-development courses, archived lessons and article drafts from the sitemap', async () => {

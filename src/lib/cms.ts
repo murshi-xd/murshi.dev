@@ -44,6 +44,7 @@ export type CmsEntry = z.infer<typeof cmsEntrySchema>;
  */
 export async function getPublicCmsEntries(
   contentType: CmsContentType,
+  slug?: string,
 ): Promise<CmsEntry[] | null> {
   const projectUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
@@ -59,6 +60,7 @@ export async function getPublicCmsEntries(
     'id,content_type,slug,title,summary,description,status,parent_id,content,seo,tags,sort_order,published_at,created_at,updated_at',
   );
   endpoint.searchParams.set('content_type', `eq.${contentType}`);
+  if (slug) endpoint.searchParams.set('slug', `eq.${slug}`);
   endpoint.searchParams.set('order', 'sort_order.asc,created_at.asc');
 
   const response = await fetch(endpoint, {
