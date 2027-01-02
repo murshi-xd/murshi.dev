@@ -15,7 +15,6 @@ export function ArchitectureInfographic({ block }: { block: ArchitectureBlock })
   return (
     <figure className="lesson-architecture" aria-labelledby={`architecture-title-${id}`}>
       <figcaption className="lesson-architecture-heading">
-        <span className="lesson-visual-kicker">Architecture blueprint</span>
         <h3 id={`architecture-title-${id}`}>{block.title}</h3>
         {block.subtitle ? <p className="lesson-architecture-subtitle">{block.subtitle}</p> : null}
         <p className="lesson-architecture-description">{block.description}</p>

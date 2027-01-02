@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { LessonBlock } from '@/content/lessons';
+import './LessonCodeBlock.module.css';
 
 type CodeBlock = Extract<LessonBlock, { type: 'code' }>;
 
@@ -39,11 +40,16 @@ export function LessonCodeBlock({ block }: { block: CodeBlock }) {
 
   return (
     <figure className="lesson-code-figure" aria-busy={!html && !failed}>
-      <figcaption>{block.label}<span>{block.language}</span></figcaption>
+      <figcaption>
+        {block.label}
+        <span>{block.language}</span>
+      </figcaption>
       {html ? (
-        <div className="lesson-code-highlight" dangerouslySetInnerHTML={{ __html: html }}/>
+        <div className="lesson-code-highlight" dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
-        <pre><code>{block.code}</code></pre>
+        <pre>
+          <code>{block.code}</code>
+        </pre>
       )}
     </figure>
   );

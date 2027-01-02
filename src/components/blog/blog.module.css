@@ -1,0 +1,256 @@
+/* The Blog page, and the parts of an article that only articles have. An article's reading
+   layout is in src/components/shared/reading.module.css; the page wrapper and shared pieces
+   are in src/components/shared/page.module.css. */
+
+/* ---------- Blog page ---------- */
+
+.blogIntro {
+  padding-top: var(--opening-space);
+}
+
+.latest {
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(4.5rem, 9vw, 8rem);
+}
+
+/* Each article is a row on its own line, with a stop where the line begins. */
+.article {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 1.25rem 4.5rem;
+  padding: 2.25rem 0 2.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.article::before {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  content: '';
+  background: var(--color-brand-blue-bright);
+  box-shadow: 0 0 0 4px #090b10;
+  transition: box-shadow 0.25s ease;
+}
+
+/* The line lights up from its stop when the row is pointed at. */
+.article::after {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: min(100%, 34rem);
+  height: 1px;
+  content: '';
+  background: linear-gradient(to right, rgb(124 168 255 / 85%), rgb(124 168 255 / 0%));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.article:hover::before {
+  box-shadow:
+    0 0 0 4px #090b10,
+    0 0 0 5px rgb(124 168 255 / 70%);
+}
+
+.article:hover::after {
+  opacity: 1;
+}
+
+.articleContext {
+  margin-bottom: 0.6rem;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+/* Not yet published */
+.articleContext[data-state='draft'] {
+  color: #fcd34d;
+}
+
+.article h2 {
+  max-width: 21em;
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.articleAbout {
+  max-width: var(--measure);
+  margin-top: 0.85rem;
+  color: var(--ink-medium);
+}
+
+.articleBy {
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+.readLink {
+  margin-top: 0.35rem;
+}
+
+/* The link covers its whole row, so the title opens the article too. */
+.readLink::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* Nothing published yet */
+.empty {
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.empty h2 {
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.emptyLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 0.75rem;
+}
+
+/* ---------- Article ---------- */
+
+/* The short answer, before the article explains it */
+.answer {
+  max-width: var(--text);
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  padding: 1.3rem 1.5rem 1.5rem 1.6rem;
+  border-left: 2px solid var(--color-brand-blue-bright);
+  border-radius: 0 1rem 1rem 0;
+  background: linear-gradient(90deg, rgb(124 168 255 / 13%), rgb(124 168 255 / 2%));
+}
+
+.answerLabel {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.answerText {
+  margin-top: 0.5rem;
+  font-size: var(--text-lead);
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+}
+
+.faq,
+.onward {
+  max-width: var(--text);
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.faq h2,
+.onward h2 {
+  font-size: var(--text-subheading);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.questions {
+  margin-top: 0.75rem;
+}
+
+.question {
+  padding: 1.25rem 0;
+}
+
+.question + .question {
+  border-top: 1px solid var(--hairline);
+}
+
+.question h3 {
+  font-size: var(--text-large);
+  line-height: 1.35;
+}
+
+.question p {
+  margin-top: 0.4rem;
+  color: var(--ink-medium);
+  line-height: 1.65;
+}
+
+.onwardLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: 0.5rem;
+}
+
+/* The article's headings, as stops down a line */
+.contents {
+  margin-top: 0.5rem;
+}
+
+.contents li {
+  position: relative;
+}
+
+.contents li::before {
+  position: absolute;
+  top: 1.4rem;
+  bottom: -1.05rem;
+  left: calc(0.3rem - 0.5px);
+  width: 1px;
+  content: '';
+  background: rgb(124 168 255 / 28%);
+}
+
+.contents li:last-child::before {
+  display: none;
+}
+
+.contents a {
+  display: block;
+  min-height: 44px;
+  padding: 0.72rem 0 0.72rem 1.6rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.contents a::before {
+  position: absolute;
+  top: 1.08rem;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--color-brand-blue-bright);
+  border-radius: 50%;
+  content: '';
+  background: #0b0d12;
+  transition: background-color 0.2s ease;
+}
+
+.contents a:hover {
+  color: #fff;
+}
+
+.contents a:hover::before {
+  background: var(--color-brand-blue-bright);
+}
+
+@media (max-width: 860px) {
+  .article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .answerText {
+    font-size: var(--text-large);
+  }
+}

@@ -1,0 +1,47 @@
+/* The cookie and analytics notice: each part is a heading beside its text.
+   The page wrapper and shared pieces are in src/components/shared/page.module.css. */
+
+.cookiesIntro {
+  padding-top: var(--opening-space);
+}
+
+.notice {
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(4.5rem, 9vw, 8rem);
+}
+
+.part + .part {
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+
+.partText p {
+  max-width: var(--measure);
+  color: var(--ink-medium);
+  line-height: 1.75;
+}
+
+.partText p + p {
+  margin-top: 1.25rem;
+}
+
+/* A link inside a sentence is underlined, so it is not told apart by colour alone. */
+.partText a {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.partText a:hover {
+  color: #fff;
+}
+
+.partText .smallPrint {
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  line-height: 1.65;
+}
+
+.settings {
+  margin-top: 1.75rem;
+}

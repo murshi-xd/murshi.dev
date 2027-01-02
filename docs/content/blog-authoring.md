@@ -25,5 +25,10 @@ Every article should:
 - Verify external links and citations.
 - Only published articles belong in the public blog index and sitemap.
 
-## Future content structure
-When the first article is ready, introduce a validated article content model in `src/content/`, a statically generated `/blog/[slug]` route, and tests for metadata, navigation, content blocks and sitemap inclusion. Do not create empty article routes in advance.
+## How an article goes live
+1. Write it in `src/content/articles.ts` with the status `draft`. The code never publishes an article by itself.
+2. Run `node scripts/create-article-sql.mjs <slug>` and read the SQL it prints.
+3. Run that SQL on the development database, and read the article on the local site.
+4. After the owner approves it, run the same SQL on the production database.
+
+Within about a minute the article appears on the blog, in the sitemap, and in `llms.txt` and `llms-full.txt`, with its own title, description, preview image and structured data. Running the SQL again updates the words and keeps the first publication date.

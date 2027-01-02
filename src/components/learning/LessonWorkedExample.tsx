@@ -1,34 +1,30 @@
-'use client';
-
-import { useId } from 'react';
+import reading from '@/components/shared/reading.module.css';
 import type { LessonBlock } from '@/content/lessons';
 
 type WorkedExampleBlock = Extract<LessonBlock, { type: 'worked_example' }>;
 
+/**
+ * A worked example, written as part of the chapter rather than set apart in a box: a heading,
+ * the situation, numbered steps that each open with a bold lead, and the takeaway as a callout.
+ * It returns its parts side by side so they take the chapter's own spacing.
+ */
 export function LessonWorkedExample({ block }: { block: WorkedExampleBlock }) {
-  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   return (
-    <section className="lesson-worked-example" aria-labelledby={`worked-example-title-${id}`}>
-      <header className="lesson-learning-header">
-        <span className="lesson-visual-kicker">Worked example</span>
-        <h3 id={`worked-example-title-${id}`}>{block.title}</h3>
-        <p>{block.scenario}</p>
-      </header>
-      <ol className="lesson-worked-steps">
-        {block.steps.map((step, index) => (
+    <>
+      <h2 className={reading.heading}>{block.title}</h2>
+      <p className={reading.paragraph}>{block.scenario}</p>
+      <ol role="list" className={reading.list}>
+        {block.steps.map((step) => (
           <li key={step.title}>
-            <span className="lesson-worked-step-number" aria-hidden="true">{index + 1}</span>
-            <div>
-              <h4>{step.title}</h4>
-              <p>{step.explanation}</p>
-              {step.evidence ? <pre><code>{step.evidence}</code></pre> : null}
-            </div>
+            <strong>{step.title}.</strong> {step.explanation}
+            {step.evidence ? <code className={reading.evidence}>{step.evidence}</code> : null}
           </li>
         ))}
       </ol>
-      <p className="lesson-worked-takeaway">
-        <strong>Key takeaway:</strong> {block.takeaway}
-      </p>
-    </section>
+      <aside className={reading.callout} data-tone="info">
+        <h3>Key takeaway</h3>
+        <p>{block.takeaway}</p>
+      </aside>
+    </>
   );
 }

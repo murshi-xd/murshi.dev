@@ -21,7 +21,7 @@ export const articleSchema = z.object({
   status: z.enum(['draft', 'published']),
   sections: z.array(blockSchema).min(3),
   faqs: z.array(z.object({ question: z.string().min(1), answer: z.string().min(1) })).default([]),
-  sources: z.array(z.object({ title: z.string().min(1), publisher: z.string().min(1), url: z.string().url() })).min(1),
+  sources: z.array(z.object({ title: z.string().min(1), publisher: z.string().min(1), url: z.string().url(), note: z.string().min(1).max(160).optional() })).min(1),
   relatedLinks: z.array(z.object({ label: z.string().min(1), href: z.string().startsWith('/') })).default([]),
 });
 
@@ -48,7 +48,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
       { type: 'list', style: 'ordered', items: ['Authenticate the caller and validate the incoming request.', 'Resolve permissions against trusted application data.', 'Retrieve only records and context required for this task.', 'Construct a bounded model request with clear instructions and structured inputs.', 'Handle model text, structured output, refusals and tool requests as distinct outcomes.', 'Validate results before displaying them or passing them to another service.', 'Record operational metadata and return an application-owned response.'] },
       { type: 'heading', id: 'bounded-tools', text: 'Keep tools bounded and application-owned' },
       { type: 'paragraph', text: 'Tool calling allows a model to request an operation that the application has explicitly exposed. It does not grant the model authority to execute arbitrary code. Resolve tool names from a fixed registry, parse arguments against a schema, establish the caller identity from the session and enforce resource-level permissions in the service that performs the operation.' },
-      { type: 'code', language: 'typescript', label: 'Validate an untrusted tool payload', code: 'const parsed = UpdateProfileInput.safeParse(toolArguments);\\n\\nif (!parsed.success) {\\n  return { ok: false, code: "INVALID_ARGUMENTS" };\\n}\\n\\nawait assertCanUpdateProfile(principal, parsed.data.profileId);\\nreturn updateProfile(parsed.data);' },
+      { type: 'code', language: 'typescript', label: 'Validate an untrusted tool payload', code: 'const parsed = UpdateProfileInput.safeParse(toolArguments);\n\nif (!parsed.success) {\n  return { ok: false, code: "INVALID_ARGUMENTS" };\n}\n\nawait assertCanUpdateProfile(principal, parsed.data.profileId);\nreturn updateProfile(parsed.data);' },
       { type: 'callout', tone: 'warning', title: 'A valid schema is not authorisation', text: 'A payload can be structurally valid and still request an operation the caller is not allowed to perform. Keep identity, permission and domain-state checks in trusted application code.' },
       { type: 'heading', id: 'failure-behaviour', text: 'Make failure behaviour explicit' },
       { type: 'paragraph', text: 'Model APIs and downstream tools can time out, return errors, produce incomplete output or become unavailable. Define bounded retries, request deadlines, idempotency for side effects, fallbacks and user-facing failure states. Do not retry a write operation blindly when the first attempt may already have succeeded.' },
@@ -94,7 +94,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
       { type: 'list', style: 'unordered', items: ['Lexical search is useful for identifiers, exact phrases, rare terms and codes.', 'Dense semantic retrieval can find related concepts when wording differs.', 'Hybrid retrieval combines lexical and semantic signals.', 'Reranking can refine a candidate set using both the query and each passage.', 'Metadata filters enforce eligibility and permissions, not just relevance.'] },
       { type: 'heading', id: 'grounded-answers', text: 'Ground answers in traceable evidence' },
       { type: 'paragraph', text: 'Pass the model a focused set of source passages with identifiers and location metadata. Ask it to distinguish supported facts from missing evidence. The application should verify that returned citations refer to retrieved sources and that those sources support the nearby claim. If evidence is absent or conflicting, the system should say so or route the request for review.' },
-      { type: 'code', language: 'typescript', label: 'Provider-neutral retrieval and answer flow', code: 'const candidates = await retrieve({ query, filters: authorisedFilters });\\nconst ranked = await rerank(query, candidates);\\nconst evidence = selectWithinContextBudget(ranked);\\n\\nif (evidence.length === 0) return { status: "no-evidence" };\\n\\nconst draft = await generateAnswer({ query, evidence });\\nreturn validateCitations(draft, evidence);' },
+      { type: 'code', language: 'typescript', label: 'Provider-neutral retrieval and answer flow', code: 'const candidates = await retrieve({ query, filters: authorisedFilters });\nconst ranked = await rerank(query, candidates);\nconst evidence = selectWithinContextBudget(ranked);\n\nif (evidence.length === 0) return { status: "no-evidence" };\n\nconst draft = await generateAnswer({ query, evidence });\nreturn validateCitations(draft, evidence);' },
       { type: 'heading', id: 'evaluation', text: 'Evaluate retrieval separately from generation' },
       { type: 'paragraph', text: 'Create a labelled query set containing answerable questions, paraphrases, ambiguous questions and questions with no answer in the corpus. Record expected source IDs and facts. Measure retrieval quality independently from generated answers so a weak retriever is not hidden by a model that already knows the answer.' },
       { type: 'list', style: 'unordered', items: ['Precision at k: how many of the top-k retrieved results are relevant.', 'Recall at k: how many known relevant results appear in the top-k.', 'Mean reciprocal rank: how highly the first relevant result appears.', 'Faithfulness: whether answer claims are supported by supplied evidence.', 'Citation correctness: whether citations identify the correct supporting source.', 'No-answer behaviour: whether the system avoids guessing when evidence is missing.'] },
@@ -134,7 +134,7 @@ export const articles: Article[] = z.array(articleSchema).parse([
       { type: 'paragraph', text: 'A review screen should not ask someone to approve an opaque model output. Show the requested action, relevant source material, uncertainty or missing information, validation results and the effect of approval. Make the difference between source facts, model-generated interpretation and system-derived data visible.' },
       { type: 'heading', id: 'backend-enforcement', text: 'Enforce approval in the backend' },
       { type: 'paragraph', text: 'The user interface is not a security boundary. The execution endpoint must verify the approval record, authenticated reviewer, permission, operation identity, expiry and current domain state immediately before performing the action.' },
-      { type: 'code', language: 'typescript', label: 'Simplified approval verification', code: 'const approval = await approvals.get(approvalId);\\nassertApprovalMatches(approval, requestedOperation);\\nawait assertCanApprove(reviewer, approval);\\nawait assertOperationStillValid(requestedOperation);\\n\\nif (approval.status !== "approved" || approval.expiresAt < now) {\\n  throw new Error("APPROVAL_NOT_VALID");\\n}\\n\\nreturn executeWithIdempotencyKey(requestedOperation, approval.id);' },
+      { type: 'code', language: 'typescript', label: 'Simplified approval verification', code: 'const approval = await approvals.get(approvalId);\nassertApprovalMatches(approval, requestedOperation);\nawait assertCanApprove(reviewer, approval);\nawait assertOperationStillValid(requestedOperation);\n\nif (approval.status !== "approved" || approval.expiresAt < now) {\n  throw new Error("APPROVAL_NOT_VALID");\n}\n\nreturn executeWithIdempotencyKey(requestedOperation, approval.id);' },
       { type: 'heading', id: 'measure-oversight', text: 'Measure the quality of oversight' },
       { type: 'paragraph', text: 'Track approval, rejection, edit and escalation rates, review time, expired approvals and downstream validation blocks. These are operational signals, not a score of reviewer quality. Review samples and incidents with the appropriate domain experts. Human review can become a bottleneck or a rubber stamp if reviewers lack time, context or authority.' },
       { type: 'callout', tone: 'warning', title: 'Approval is not a substitute for validation', text: 'A human may approve an action based on the information shown, but the backend must still enforce permissions, current-state constraints and technical invariants at execution time.' }
@@ -150,7 +150,243 @@ export const articles: Article[] = z.array(articleSchema).parse([
       { title: 'OWASP GenAI Security Project', publisher: 'OWASP', url: 'https://genai.owasp.org/' }
     ],
     relatedLinks: [{ label: 'AI Engineering Foundations', href: '/learn' }, { label: 'Engineering projects', href: '/projects' }]
-  }
+  },
+  {
+    slug: 'ai-achievements-2026',
+    title: 'AI Achievements in 2026: What Really Changed',
+    description: 'The AI results that mattered in 2026, in maths, software, medicine, biology, weather and driverless cars, with how well each one has been checked.',
+    answer: 'The biggest AI achievement of 2026 was in mathematics: Science magazine named AI’s effect on maths its Breakthrough of the Year. AI also took on longer software tasks, a drug found and designed with AI entered a Phase 3 trial, and driverless cars passed 925,000 rides in a week. Several headline results are still being checked.',
+    category: 'AI in Practice',
+    tags: [
+      'AI achievements 2026',
+      'AI research',
+      'AI agents',
+      'AI in healthcare',
+      'AI regulation'
+    ],
+    publishedAt: '2027-01-02T00:00:00.000Z',
+    updatedAt: '2027-01-02T00:00:00.000Z',
+    status: 'draft',
+    sections: [
+      {
+        type: 'lead',
+        text: 'In 2026 the useful question about AI changed. It used to be “can it do this?” More and more, it is “who checked it?” This is a short review of what AI achieved in the year, and how strong the evidence is for each result.'
+      },
+      {
+        type: 'heading',
+        id: 'at-a-glance',
+        text: 'The year at a glance'
+      },
+      {
+        type: 'list',
+        style: 'unordered',
+        items: [
+          'Mathematics: an AI model disproved a conjecture from 1946, and a computer-checked proof of the Riemann hypothesis was released.',
+          'Software: the length of task that AI agents can finish kept doubling, roughly every 3.6 months by one measure.',
+          'Medicine: a drug found and designed with AI gave its first Phase 3 dose. It is not approved.',
+          'Biology: AI helped write complete virus genomes, and 16 of them worked in the lab.',
+          'Weather: Google released a global model that makes a new forecast every hour.',
+          'Transport: Waymo gave more than 925,000 driverless rides in one week in December.'
+        ]
+      },
+      {
+        type: 'heading',
+        id: 'mathematics',
+        text: 'Mathematics had the biggest year'
+      },
+      {
+        type: 'paragraph',
+        text: 'In May, OpenAI said one of its internal models had disproved a conjecture Paul Erdős made in 1946. The question sounds simple: if you place points on a flat surface, how many pairs can be exactly one unit apart? The model found arrangements with more pairs than the conjecture allowed. OpenAI says outside mathematicians checked the proof.'
+      },
+      {
+        type: 'paragraph',
+        text: 'In November, Levent Alpöge, a mathematician at Anthropic, released a proof of the Riemann hypothesis, a question about prime numbers that had been open for 167 years. It was developed with Anthropic’s Claude, and it was written in Lean, a language that lets a computer check every step. Two groups that look after Lean and its maths library said the next day that they had verified it. The Wall Street Journal reported that Claude did not work alone: Alpöge guided it.'
+      },
+      {
+        type: 'callout',
+        tone: 'warning',
+        title: 'Checked by computer is not the same as reviewed',
+        text: 'The Riemann proof had not been through journal peer review at the start of January 2027. The first version ran to about 17 million lines, some papers dispute it, and the Clay Mathematics Institute had not decided on its prize. OpenAI’s separate claim about the Navier–Stokes equations also still needs to be settled by experts.'
+      },
+      {
+        type: 'heading',
+        id: 'software',
+        text: 'Software agents worked for longer'
+      },
+      {
+        type: 'paragraph',
+        text: 'METR, a research group that tests AI models, measures how long a task can be, in human working time, before an AI agent fails half the time. In its November update, that length was doubling roughly every 3.6 months. METR also warns that its results for very long tasks are uncertain, because there are few tasks hard enough to test them.'
+      },
+      {
+        type: 'paragraph',
+        text: 'Passing a test is still not the same as doing good work. In March, METR asked project maintainers to review code changes that had passed a well-known coding benchmark, SWE-bench Verified. They would have turned down roughly half of them. In February, OpenAI had already stopped using the same benchmark, after finding serious problems in 59.4% of the 138 tasks it examined.'
+      },
+      {
+        type: 'heading',
+        id: 'medicine-and-biology',
+        text: 'Medicine and biology moved from design to testing'
+      },
+      {
+        type: 'paragraph',
+        text: 'Insilico Medicine started a Phase 3 trial of rentosertib, a treatment for a serious lung disease called idiopathic pulmonary fibrosis. AI was used both to find the target and to design the drug. The company announced the first patient’s dose in September. The trial plans to compare the drug with a placebo in 320 people over 52 weeks, and no regulator has approved it.'
+      },
+      {
+        type: 'paragraph',
+        text: 'In August, Science published work from Stanford and the Arc Institute in which AI models wrote complete genomes for viruses that infect bacteria. The team built nearly 300 designs in the lab, and 16 produced working viruses that killed E. coli. That is an early step towards new treatments for resistant infections. It also shows why this kind of work needs strong safety rules.'
+      },
+      {
+        type: 'heading',
+        id: 'everyday-world',
+        text: 'AI reached more of daily life'
+      },
+      {
+        type: 'paragraph',
+        text: 'In September, Google released WeatherNext 3, which uses live satellite images to make a global forecast every hour. Google says it now supports weather in Search, Gemini and Maps. Its accuracy figures are the company’s own best cases, so read them with care.'
+      },
+      {
+        type: 'paragraph',
+        text: 'Waymo’s driverless cars gave more than 925,000 rides in one week in December, according to the company. That makes it one of the clearest examples of AI working in public, every day, at scale.'
+      },
+      {
+        type: 'heading',
+        id: 'rules',
+        text: 'The rules started to catch up'
+      },
+      {
+        type: 'paragraph',
+        text: 'In Europe, most of the AI Act’s transparency duties began to apply on 2 August 2026, such as telling people when they are talking to a chatbot. The stricter rules for high-risk systems were delayed: to 2 December 2027 for uses such as recruitment and education, and to 2 August 2028 for AI built into regulated products such as medical devices.'
+      },
+      {
+        type: 'heading',
+        id: 'what-it-means',
+        text: 'What this means if you build with AI'
+      },
+      {
+        type: 'paragraph',
+        text: 'I build AI agents for healthcare software, where a confident wrong answer can do harm. The lesson I take from 2026 is that checking has become the main job. These habits help:'
+      },
+      {
+        type: 'list',
+        style: 'unordered',
+        items: [
+          'Decide how you will check a result before you ask AI to produce it.',
+          'Test with your own tasks. A public benchmark may be too easy, or already known to the model.',
+          'Keep a named person responsible for any decision that affects someone’s health, money or rights.',
+          'Write down what the system was given, what it did and who approved it.',
+          'Ask who measured a claim. A company’s own figure is a starting point, not proof.'
+        ]
+      },
+      {
+        type: 'heading',
+        id: 'limits',
+        text: 'What this review leaves out'
+      },
+      {
+        type: 'paragraph',
+        text: 'This is a selection, not a full list, and it was written on 2 January 2027. Some results come from the companies that made them, and I say so where that is the case. The maths claims are moving quickly, so their status may have changed since.'
+      }
+    ],
+    faqs: [
+      {
+        question: 'What was the biggest AI achievement of 2026?',
+        answer: 'Mathematics. Science magazine named AI’s effect on maths its 2026 Breakthrough of the Year, and its coverage included the Riemann hypothesis proof.'
+      },
+      {
+        question: 'Did AI solve the Riemann hypothesis?',
+        answer: 'A mathematician working with AI released a proof in November 2026, and computers have checked it. It was not the work of AI alone, and it had not been peer reviewed by a journal at the start of January 2027.'
+      },
+      {
+        question: 'Was a drug designed by AI approved in 2026?',
+        answer: 'Rentosertib, the best-known example, was not. It entered a Phase 3 trial in 2026, and its maker says no regulator has approved it.'
+      },
+      {
+        question: 'Can AI agents replace software engineers?',
+        answer: 'The evidence from 2026 does not show that. Agents can finish longer tasks, but maintainers in one study would have turned down roughly half of the code changes that passed automated tests.'
+      }
+    ],
+    sources: [
+      {
+        title: 'The AI revolution in math is Science’s 2026 Breakthrough of the Year',
+        publisher: 'Science',
+        url: 'https://www.science.org/toc/science/394/6830',
+        note: 'The issue that names the award, published in December 2026.'
+      },
+      {
+        title: 'An OpenAI model has disproved a central conjecture in discrete geometry',
+        publisher: 'OpenAI',
+        url: 'https://openai.com/index/model-disproves-discrete-geometry-conjecture/',
+        note: 'The company’s account of the 1946 conjecture and how the proof was checked.'
+      },
+      {
+        title: 'Alpöge’s proof of the Riemann hypothesis',
+        publisher: 'Wikipedia',
+        url: 'https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis',
+        note: 'A summary with links to the statements, reviews and criticism.'
+      },
+      {
+        title: 'Q4 2026 capability update',
+        publisher: 'METR',
+        url: 'https://metr.org/blog/2026-11-20-q4-2026-capability-update/',
+        note: 'How quickly the length of task AI agents can finish is growing.'
+      },
+      {
+        title: 'Many SWE-bench-passing PRs would not be merged into main',
+        publisher: 'METR',
+        url: 'https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/',
+        note: 'Maintainers review code changes that passed the tests.'
+      },
+      {
+        title: 'Why we no longer evaluate SWE-bench Verified',
+        publisher: 'OpenAI',
+        url: 'https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/',
+        note: 'The problems found in a widely used coding benchmark.'
+      },
+      {
+        title: 'First patient dosed in the rentosertib Phase 3 trial',
+        publisher: 'Insilico Medicine',
+        url: 'https://insilico.com/news/isn1009261-insilico-medicine-doses-first-patient-genesis-ipf-3',
+        note: 'The trial’s design and the drug’s status, from its maker.'
+      },
+      {
+        title: 'Generative design of novel bacteriophages with genome language models',
+        publisher: 'bioRxiv',
+        url: 'https://www.biorxiv.org/content/10.1101/2025.09.12.675911',
+        note: 'The early version of the paper that Science published in August 2026.'
+      },
+      {
+        title: 'Introducing WeatherNext 3',
+        publisher: 'Google DeepMind',
+        url: 'https://blog.google/innovation-and-ai/models-and-research/google-deepmind/introducing-weathernext-3/',
+        note: 'What the weather model does, with the company’s own figures.'
+      },
+      {
+        title: '2026 year in review',
+        publisher: 'Waymo',
+        url: 'https://waymo.com/blog/2026/12/2026-year-in-review/',
+        note: 'Weekly rides and miles, from the company.'
+      },
+      {
+        title: 'AI Act: regulatory framework',
+        publisher: 'European Commission',
+        url: 'https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai',
+        note: 'The official dates for each part of the law.'
+      }
+    ],
+    relatedLinks: [
+      {
+        label: 'How I built one platform for 25+ AI agents',
+        href: '/projects/ai-agent-platform'
+      },
+      {
+        label: 'Testing speech to text on difficult audio',
+        href: '/projects/speech-to-text-evaluation'
+      },
+      {
+        label: 'Learn AI engineering',
+        href: '/learn'
+      }
+    ]
+  },
 ]);
 
 export function getPublishedArticles(): Article[] {

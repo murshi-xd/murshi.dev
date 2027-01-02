@@ -15,7 +15,7 @@ The GA4 Measurement ID belongs in the owner-managed Google Tag Manager workspace
 - Rejecting analytics prevents the container from being loaded on later visits.
 - Withdrawing consent after the container has already loaded updates consent to denied and stops the application's manual route page views. A loaded third-party script cannot be reliably unloaded from the current page.
 - Advertising consent remains denied in the website integration.
-- The choice is saved in local browser storage and can be changed from the footer's Cookie settings control.
+- The choice is saved in local browser storage and can be changed from the Cookie settings control on the cookie notice, which the footer links to.
 - App Router path changes emit manual `page_view` events only while the saved preference is accepted.
 
 ## Required remote GTM controls

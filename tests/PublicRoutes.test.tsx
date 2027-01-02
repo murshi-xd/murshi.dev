@@ -1,7 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import BlogPage from '@/app/blog/page';
-import ContactPage from '@/app/contact/page';
 import CookiesPage from '@/app/cookies/page';
 import CourseDetailPage from '@/app/courses/[slug]/page';
 import HomePage from '@/app/page';
@@ -25,7 +24,7 @@ describe('public information pages', () => {
     expect(document.body.textContent).not.toMatch(/G-[A-Z0-9]{6,}/);
   });
 
-  it('provides accessible page landmarks, skip navigation and a native mobile menu', async () => {
+  it('provides accessible page landmarks, skip navigation and one named menu', async () => {
     render(await HomePage());
 
     expect(screen.getAllByRole('main')).toHaveLength(1);
@@ -37,9 +36,26 @@ describe('public information pages', () => {
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Footer navigation' })).toBeInTheDocument();
 
-    const menuSummary = screen.getByLabelText('Toggle navigation menu');
-    expect(menuSummary.tagName).toBe('SUMMARY');
-    expect(menuSummary.parentElement?.tagName).toBe('DETAILS');
+    // The same links serve every width, so there is nothing to open, and each keeps its name when
+    // a small screen shows only its icon.
+    const menu = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Learn',
+      'Blog',
+      'Projects',
+      'About',
+      'Get in touch',
+    ]);
+    expect(document.querySelector('.site-header details')).toBeNull();
+    expect(screen.getAllByRole('navigation', { name: /Main|Mobile/ })).toHaveLength(1);
+
+    const footer = within(screen.getByRole('contentinfo'));
+    expect(footer.getByRole('link', { name: 'GitHub' })).toBeInTheDocument();
+    expect(footer.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+    expect(footer.getByRole('link', { name: 'Email' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    );
   });
 
 
@@ -56,19 +72,6 @@ describe('public information pages', () => {
     for (const [label, href] of destinations) {
       expect(screen.getByRole('link', { name: new RegExp(label) })).toHaveAttribute('href', href);
     }
-  });
-
-  it('uses the landing page as the About destination and preserves profile content', async () => {
-    render(await HomePage());
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Muhammed Murshid.',
-    );
-    expect(screen.getByRole('heading', { name: 'Professional journey' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'An engineering toolkit across the stack.' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Education and professional development.' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Selected credentials' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Lead Software Engineer · SAHA Care' })).toBeInTheDocument();
   });
 
   it('renders concise learning cards that link directly to each course', async () => {
@@ -93,7 +96,7 @@ describe('public information pages', () => {
     expect(screen.queryByText(/planned chapters/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Who this path is for/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/What you will work towards/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Browse resources/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Resources' })).toHaveAttribute(
       'href',
       '/resources',
     );
@@ -119,14 +122,10 @@ describe('public information pages', () => {
     render(await BlogPage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Notes from designing, building and improving real systems.',
+      'AI and software engineering, explained clearly.',
     );
-    expect(screen.getByRole('heading', { name: 'Architecture breakdowns' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Build notes' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Experiments and evaluation' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Production engineering' })).toBeInTheDocument();
-    expect(screen.getAllByText(/article drafts prepared for editorial review/i)).toHaveLength(2);
-    expect(screen.getAllByRole('link', { name: /Read article/i })).toHaveLength(3);
+    expect(screen.getByText(/article drafts prepared for editorial review/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Read article/i })).toHaveLength(4);
     expect(screen.getAllByText(/Draft for review/i).length).toBeGreaterThanOrEqual(3);
   });
 
@@ -142,22 +141,6 @@ describe('public information pages', () => {
     expect(screen.getByRole('heading', { name: 'Computer and Programming Fundamentals' })).toBeInTheDocument();
   });
 
-  it('provides working direct contact channels', () => {
-    render(<ContactPage />);
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Let’s talk about thoughtful engineering.',
-    );
-    expect(screen.getByRole('link', { name: /muhammedmurshidpp0@gmail.com/i })).toHaveAttribute(
-      'href',
-      'mailto:muhammedmurshidpp0@gmail.com',
-    );
-    expect(screen.getByRole('link', { name: 'Explore GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/murshi-xd',
-    );
-  });
-
   it('renders a useful branded not-found page', () => {
     render(<NotFound />);
 
@@ -171,15 +154,16 @@ describe('public information pages', () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(urls).toContain('https://murshi.dev/');
     expect(urls).toContain('https://murshi.dev/learn');
-    expect(urls).toContain('https://murshi.dev/blog');
+    // The blog joins the sitemap with its first published article.
+    expect(urls).not.toContain('https://murshi.dev/blog');
     expect(urls).toContain('https://murshi.dev/projects');
     for (const project of getCaseStudyProjects()) {
       expect(urls).toContain('https://murshi.dev/projects/' + project.slug);
     }
-    expect(urls).not.toContain('https://murshi.dev/projects/energy-efficient-neural-networks');
     expect(urls).not.toContain('https://murshi.dev/courses');
     expect(urls).not.toContain('https://murshi.dev/notes');
-    expect(urls).not.toContain('https://murshi.dev/about');
+    expect(urls).toContain('https://murshi.dev/about');
+    expect(urls).not.toContain('https://murshi.dev/author/muhammed-murshid');
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering-foundations');
     expect(urls).not.toContain('https://murshi.dev/courses/production-ready-llm-systems');
     expect(urls).not.toContain('https://murshi.dev/courses/ai-engineering');

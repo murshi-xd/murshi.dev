@@ -58,7 +58,8 @@ describe('SEO and public content contracts', () => {
     }
     expect(urls.has('https://murshi.dev/courses/ai-engineering-foundations/lessons/llm-application-landscape')).toBe(false);
     expect(urls.has('https://murshi.dev/courses/production-ready-llm-systems/lessons/designing-reliable-llm-request-pipelines')).toBe(false);
-    expect(urls.has('https://murshi.dev/author/muhammed-murshid')).toBe(true);
+    expect(urls.has('https://murshi.dev/about')).toBe(true);
+    expect(urls.has('https://murshi.dev/author/muhammed-murshid')).toBe(false);
   });
 
   it('does not assign modification dates to unchanged static routes', async () => {

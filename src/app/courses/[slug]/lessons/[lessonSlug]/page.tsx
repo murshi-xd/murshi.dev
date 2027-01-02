@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, Clock3, ExternalLink } from 'lucide-react';
-import Image from 'next/image';
-import { LessonVisualBlock } from '@/components/learning/LessonVisualBlock';
-import { LessonMath } from '@/components/learning/LessonMath';
-import { LessonCodeBlock } from '@/components/learning/LessonCodeBlock';
-import { applyLessonTeachingReview } from '@/content/lesson-reviews';
 import { PageLayout } from '@/components/layout/PageLayout';
-import { Container } from '@/components/ui/Container';
-import { Card } from '@/components/ui/Card';
+import { CountChapterView } from '@/components/learning/CountChapterView';
+import { LessonView } from '@/components/learning/LessonView';
+import {
+  loadPublicCourseBySlug,
+  loadPublicLessonBySlug,
+  loadPublicLessonRefs,
+} from '@/content/cms-readers';
+import { applyLessonTeachingReview } from '@/content/lesson-reviews';
+import { loadChapterViews } from '@/lib/chapter-views';
 import { createPageMetadata } from '@/lib/metadata';
-import { loadPublicCourseBySlug, loadPublicLessonBySlug, loadPublicLessonRefs } from '@/content/cms-readers';
-import type { LessonBlock } from '@/content/lessons';
-import { PageHero } from '@/components/shared/PageHero';
-import { breadcrumbStructuredData, serializeJsonLd, PERSON_ID, webPageStructuredData } from '@/lib/site';
+import {
+  breadcrumbStructuredData,
+  serializeJsonLd,
+  PERSON_ID,
+  webPageStructuredData,
+} from '@/lib/site';
 
 type LessonPageProps = {
   params: Promise<{ slug: string; lessonSlug: string }>;
@@ -37,7 +39,10 @@ async function isReviewPreview(searchParams: LessonPageProps['searchParams']) {
   return (await searchParams)?.review === 'teaching-v2';
 }
 
-export async function generateMetadata({ params, searchParams }: LessonPageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: LessonPageProps): Promise<Metadata> {
   const { slug, lessonSlug } = await params;
   const reviewPreview = await isReviewPreview(searchParams);
   const [lesson, course] = await Promise.all([
@@ -63,84 +68,11 @@ export async function generateMetadata({ params, searchParams }: LessonPageProps
       path: `/courses/${course.slug}/lessons/${lesson.slug}`,
     }),
     ...(reviewPreview ? { title: `${lesson.title} · Teaching review preview` } : {}),
-    robots: reviewPreview || lesson.status !== 'published'
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+    robots:
+      reviewPreview || lesson.status !== 'published'
+        ? { index: false, follow: false }
+        : { index: true, follow: true },
   };
-}
-
-function LessonBlock({ block }: { block: LessonBlock }) {
-  switch (block.type) {
-    case 'lead':
-      return <p className="text-lg leading-8 text-slate-200">{block.text}</p>;
-    case 'heading':
-      return block.level === 'h2'
-        ? <h2 className="font-heading text-2xl font-semibold tracking-tight text-white">{block.text}</h2>
-        : <h3 className="font-heading text-xl font-semibold text-white">{block.text}</h3>;
-    case 'paragraph':
-      return <p className="text-sm leading-8 text-slate-300 sm:text-base">{block.text}</p>;
-    case 'code':
-      return <LessonCodeBlock block={block} />;
-    case 'list': {
-      const items = block.items.map((item) => (
-        <li key={item} className="pl-1 text-sm leading-7 text-slate-300 sm:text-base">{item}</li>
-      ));
-      return block.style === 'ordered'
-        ? <ol className="list-decimal space-y-3 pl-6 marker:text-blue-300">{items}</ol>
-        : <ul className="list-disc space-y-3 pl-6 marker:text-blue-300">{items}</ul>;
-    }
-    case 'architecture':
-    case 'interactive_diagram':
-    case 'process_flow':
-    case 'infographic':
-    case 'diagram':
-    case 'chart':
-    case 'worked_example':
-    case 'knowledge_check':
-    case 'practice':
-      return <LessonVisualBlock block={block} />;
-    case 'math':
-      return <LessonMath block={block} />;
-    case 'image': {
-      const storageBaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
-      const encodedAssetPath = block.assetPath.split('/').map(encodeURIComponent).join('/');
-      const imageSrc = storageBaseUrl
-        ? `${storageBaseUrl}/storage/v1/object/public/lesson-media/${encodedAssetPath}`
-        : `/lesson-assets/${encodedAssetPath}`;
-
-      return (
-        <figure className="lesson-visual lesson-image">
-          <div className="lesson-image-frame">
-            <Image
-              src={imageSrc}
-              alt={block.alt}
-              width={block.width}
-              height={block.height}
-              sizes="(max-width: 768px) 100vw, 860px"
-              className="lesson-image-media"
-            />
-          </div>
-          {block.caption ? <figcaption className="lesson-image-caption">{block.caption}</figcaption> : null}
-          {block.description ? (
-            <details className="lesson-image-description">
-              <summary>Read image description</summary>
-              <p>{block.description}</p>
-            </details>
-          ) : null}
-        </figure>
-      );
-    }
-    case 'callout':
-      return (
-        <aside className={block.tone === 'warning'
-          ? 'rounded-sm border border-amber-300/20 bg-amber-300/[0.05] p-5'
-          : 'rounded-sm border border-blue-300/20 bg-blue-300/[0.05] p-5'}
-        >
-          <h3 className="font-semibold text-white">{block.title}</h3>
-          <p className="mt-2 text-sm leading-7 text-slate-300">{block.text}</p>
-        </aside>
-      );
-  }
 }
 
 export default async function LessonPage({ params, searchParams }: LessonPageProps) {
@@ -155,132 +87,68 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
 
   const lesson = reviewPreview ? applyLessonTeachingReview(sourceLesson) : sourceLesson;
   const isAvailable = lesson.status === 'published';
+  const views = isAvailable ? await loadChapterViews(course.slug, lesson.slug) : null;
   // The outline is already in course order: phase, then module, then lesson.
-  const courseLessons = course.modules.flatMap((module) => module.lessons).filter((item) => item.status === 'published');
+  const courseLessons = course.modules
+    .flatMap((module) => module.lessons)
+    .filter((item) => item.status === 'published');
   const lessonIndex = courseLessons.findIndex((item) => item.slug === lesson.slug);
   const previousLesson = lessonIndex > 0 ? courseLessons[lessonIndex - 1] : undefined;
   const nextLesson = lessonIndex >= 0 ? courseLessons[lessonIndex + 1] : undefined;
   const structuredData = [
-    webPageStructuredData({ path: '/courses/' + course.slug + '/lessons/' + lesson.slug, name: lesson.title, description: lesson.summary }),
-    breadcrumbStructuredData([{ name: 'Home', path: '/' }, { name: 'Learn', path: '/learn' }, { name: course.title, path: '/courses/' + course.slug }, { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug }]),
-    ...(isAvailable ? [{ '@context': 'https://schema.org', '@type': 'LearningResource', '@id': 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug + '#learning-resource', name: lesson.title, description: lesson.summary, learningResourceType: 'Lesson', author: { '@id': PERSON_ID }, isAccessibleForFree: true, inLanguage: 'en-GB', url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug, ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}), ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}) }] : []),
+    webPageStructuredData({
+      path: '/courses/' + course.slug + '/lessons/' + lesson.slug,
+      name: lesson.title,
+      description: lesson.summary,
+    }),
+    breadcrumbStructuredData([
+      { name: 'Home', path: '/' },
+      { name: 'Learn', path: '/learn' },
+      { name: course.title, path: '/courses/' + course.slug },
+      { name: lesson.title, path: '/courses/' + course.slug + '/lessons/' + lesson.slug },
+    ]),
+    ...(isAvailable
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'LearningResource',
+            '@id':
+              'https://murshi.dev/courses/' +
+              course.slug +
+              '/lessons/' +
+              lesson.slug +
+              '#learning-resource',
+            name: lesson.title,
+            description: lesson.summary,
+            learningResourceType: 'Lesson',
+            author: { '@id': PERSON_ID },
+            isAccessibleForFree: true,
+            inLanguage: 'en-GB',
+            url: 'https://murshi.dev/courses/' + course.slug + '/lessons/' + lesson.slug,
+            ...(lesson.publishedAt ? { datePublished: lesson.publishedAt } : {}),
+            ...(lesson.updatedAt ? { dateModified: lesson.updatedAt } : {}),
+          },
+        ]
+      : []),
   ];
 
   return (
     <PageLayout>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }} />
-      <PageHero
-        className="page-hero--compact"
-        beforeTitle={
-          <Link href={`/courses/${course.slug}`} className="page-hero-backlink">
-            <ArrowLeft size={14} aria-hidden="true" /> {course.title}
-          </Link>
-        }
-        eyebrow={
-          <>
-            <span className={isAvailable ? 'page-status page-status--published' : 'page-status page-status--draft'}>
-              <BookOpen size={12} aria-hidden="true" /> {isAvailable ? 'Available' : 'Coming soon'}
-            </span>
-            <span className="page-hero-reading-time">
-              <Clock3 size={14} aria-hidden="true" /> {lesson.durationMinutes} min read
-            </span>
-          </>
-        }
-        title={lesson.title}
-        description={lesson.summary}
-      >
-        {reviewPreview ? (
-          <p className="lesson-review-preview-notice">
-            Teaching revision preview · not yet applied to the published Supabase lesson
-          </p>
-        ) : null}
-        {!isAvailable ? (
-          <p className="page-hero-note">
-            This lesson is being prepared and will be available soon.
-          </p>
-        ) : null}
-      </PageHero>
-
-      <section className="py-12 sm:py-16">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14">
-          <article aria-labelledby="lesson-content-title" className="min-w-0">
-            <h2 id="lesson-content-title" className="sr-only">Lesson content</h2>
-            <div className="space-y-8">
-              {lesson.blocks.map((block, index) => (
-                <LessonBlock key={`${block.type}-${index}`} block={block} />
-              ))}
-            </div>
-            <div className="mt-12 border-t border-white/10 pt-7">
-              <h2 className="font-heading text-xl font-semibold text-white">References and further reading</h2>
-              <ul className="mt-5 space-y-4">
-                {lesson.sources.map((source) => (
-                  <li key={source.url}>
-                    <a
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white"
-                    >
-                      {source.title} <ExternalLink size={14} aria-hidden="true" />
-                    </a>
-                    <p className="mt-1 text-xs text-slate-500">{source.publisher}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </article>
-
-          <aside className="lesson-sidebar self-start space-y-5">
-            <Card className="h-fit border-white/10 p-5">
-              <h2 className="font-heading text-base font-semibold text-white">In this lesson</h2>
-              <ul className="mt-4 space-y-3">
-                {lesson.outcomes.map((outcome) => (
-                  <li key={outcome} className="flex gap-2 text-xs leading-6 text-slate-400">
-                    <span className="mt-2 size-1.5 shrink-0 rounded-full bg-blue-400" aria-hidden="true" />
-                    {outcome}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card className="h-fit border-blue-300/20 bg-blue-400/[0.035] p-5">
-              <h2 className="font-heading text-base font-semibold text-white">Course progress</h2>
-              <p className="mt-2 text-xs leading-6 text-slate-400">
-                Learner accounts and progress tracking are not connected yet.
-              </p>
-              <Link
-                href={`/courses/${course.slug}`}
-                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-blue-300 hover:text-white"
-              >
-                View course outline
-              </Link>
-            </Card>
-          </aside>
-        </Container>
-        <Container className="mt-12">
-          <nav aria-label="Lesson navigation" className="grid gap-3 border-t border-white/10 pt-7 sm:grid-cols-2">
-            {previousLesson ? (
-              <Link
-                href={`/courses/${slug}/lessons/${previousLesson.slug}`}
-                aria-label={`Previous lesson: ${previousLesson.title}`}
-                className="rounded-sm border border-white/10 p-5 transition-colors hover:border-blue-300/30"
-              >
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Previous lesson:</span>
-                <span className="mt-2 block text-sm font-semibold text-blue-300">{previousLesson.title}</span>
-              </Link>
-            ) : <span />}
-            {nextLesson ? (
-              <Link
-                href={`/courses/${slug}/lessons/${nextLesson.slug}`}
-                aria-label={`Next lesson: ${nextLesson.title}`}
-                className="rounded-sm border border-white/10 p-5 text-left transition-colors hover:border-blue-300/30 sm:text-right"
-              >
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Next lesson:</span>
-                <span className="mt-2 block text-sm font-semibold text-blue-300">{nextLesson.title}</span>
-              </Link>
-            ) : <span />}
-          </nav>
-        </Container>
-      </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
+      <LessonView
+        course={course}
+        lesson={lesson}
+        previousLesson={previousLesson}
+        nextLesson={nextLesson}
+        reviewPreview={reviewPreview}
+        views={views}
+      />
+      {isAvailable && !reviewPreview ? (
+        <CountChapterView course={course.slug} lesson={lesson.slug} />
+      ) : null}
     </PageLayout>
   );
 }

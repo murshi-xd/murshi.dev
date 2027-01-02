@@ -90,7 +90,7 @@ describe('Analytics consent', () => {
     expect(document.getElementById('murshi-google-tag-manager')).not.toBeNull();
   });
 
-  it('reopens preferences from the footer settings control', async () => {
+  it('reopens preferences from the cookie settings control', async () => {
     window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, 'rejected');
 
     render(

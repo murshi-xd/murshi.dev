@@ -1,3 +1,4 @@
+import { drawingIconNames } from '@/components/learning/drawing-icon-names';
 import { z } from 'zod';
 import { additionalLessons } from './advanced-lessons';
 
@@ -15,6 +16,73 @@ const contentBlockSchema = z.discriminatedUnion('type', [
     type: z.literal('list'),
     style: z.enum(['ordered', 'unordered']),
     items: z.array(z.string().min(1)).min(1),
+  }),
+  // One fixed drawing: a screen showing a moment, and the name of each part of it. The limits
+  // keep every line inside the drawing, which is scaled as a whole and never reflows.
+  z.object({
+    type: z.literal('scene'),
+    title: z.string().min(1).max(80),
+    /** What the picture shows, read out in place of the drawing. */
+    about: z.string().min(1).max(400),
+    caption: z.string().max(200).optional(),
+    tone: z.enum(['blue', 'sky', 'violet', 'mint']).optional(),
+    screen: z.object({
+      title: z.string().min(1).max(24),
+      rows: z.array(z.object({
+        kind: z.enum(['you', 'device', 'status', 'note']),
+        text: z.string().min(1).max(30),
+      })).min(2).max(4),
+    }),
+    points: z.array(z.object({
+      label: z.string().min(1).max(14),
+      text: z.string().min(1).max(22),
+    })).min(2).max(4),
+  }).refine((scene) => scene.screen.rows.length === scene.points.length, {
+    message: 'A scene needs one point for each row on its screen.',
+  }),
+  // A fixed picture of cards on a grid, joined by wires. Whether each line fits its card is
+  // checked by `problems` in src/components/learning/drawing-layout.ts.
+  z.object({
+    type: z.literal('drawing'),
+    title: z.string().min(1).max(80),
+    about: z.string().min(1).max(400),
+    caption: z.string().max(200).optional(),
+    tone: z.enum(['blue', 'sky', 'violet', 'mint']).optional(),
+    nodes: z.array(z.object({
+      id: z.string().regex(/^[a-z0-9-]+$/).max(24),
+      label: z.string().min(1).max(24),
+      note: z.string().max(64).optional(),
+      col: z.number().int().min(1).max(4),
+      row: z.number().int().min(1).max(5),
+      span: z.number().int().min(1).max(4).optional(),
+      rowSpan: z.number().int().min(1).max(5).optional(),
+      step: z.number().int().min(1).max(9).optional(),
+      /** A named icon before the label, in place of a step number. */
+      icon: z.enum(drawingIconNames).optional(),
+      /** A big number, with a few words beside it. */
+      value: z.string().min(1).max(8).optional(),
+      unit: z.string().max(28).optional(),
+      /** A small table: a name on the left, its value on the right. */
+      rows: z.array(z.object({ label: z.string().min(1).max(24), value: z.string().min(1).max(16) })).min(1).max(5).optional(),
+      /** A small pill, for a status or a short figure. */
+      tag: z.string().min(1).max(20).optional(),
+      accent: z.boolean().optional(),
+    })).min(2).max(8),
+    wires: z.array(z.object({ from: z.string(), to: z.string() })).max(10),
+  }),
+  // A fixed bar picture: a few values side by side.
+  z.object({
+    type: z.literal('bars'),
+    title: z.string().min(1).max(80),
+    about: z.string().min(1).max(400),
+    caption: z.string().max(200).optional(),
+    tone: z.enum(['blue', 'sky', 'violet', 'mint']).optional(),
+    /** What the numbers count, shown in the corner. */
+    measure: z.string().min(1).max(40),
+    bars: z.array(z.object({
+      label: z.string().min(1).max(14),
+      value: z.number().nonnegative(),
+    })).min(2).max(6),
   }),
   z.object({
     type: z.literal('infographic'),
@@ -239,6 +307,8 @@ export const lessonSchema = z.object({
       title: z.string().min(1),
       publisher: z.string().min(1),
       url: z.string().url(),
+      // One line on what the reader will find there.
+      note: z.string().min(1).max(160).optional(),
     }),
   ).min(1),
 });

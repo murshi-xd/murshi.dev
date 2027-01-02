@@ -1,0 +1,69 @@
+/* The way from a lesson to its neighbours. The lesson's reading layout is in
+   src/components/shared/reading.module.css; its figures are styled in LessonVisuals.module.css. */
+
+.lessonNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 3rem;
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.lessonNav a {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+}
+
+.navNext {
+  justify-items: end;
+  text-align: right;
+}
+
+.navLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+.navLabel svg {
+  transition: transform 0.2s ease;
+}
+
+.lessonNav a:hover .navLabel svg {
+  transform: translateX(-3px);
+}
+
+.lessonNav a.navNext:hover .navLabel svg {
+  transform: translateX(3px);
+}
+
+.navTitle {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+  transition: color 0.2s ease;
+}
+
+.lessonNav a:hover .navTitle {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 520px) {
+  .lessonNav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .navNext {
+    justify-items: start;
+    text-align: left;
+  }
+}

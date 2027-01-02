@@ -16,8 +16,24 @@ function getLessonMediaHostname(): string | undefined {
 const lessonMediaHostname = getLessonMediaHostname();
 
 const nextConfig: NextConfig = {
+  // Development only: keep Next's badge off the bottom menu.
+  devIndicators: { position: 'top-right' },
   poweredByHeader: false,
   reactStrictMode: true,
+  // The original portfolio is kept in the repository, but visitors and search engines get the new site.
+  async redirects() {
+    return [
+      ...['/portfolio', '/portfolio/index.html'].map((source) => ({
+        source,
+        destination: '/',
+        permanent: true,
+      })),
+      // The homepage ends with the ways to get in touch.
+      { source: '/contact', destination: '/#contact', permanent: true },
+      // A project that is no longer shown.
+      { source: '/projects/pizza-sales-analytics', destination: '/projects', permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },

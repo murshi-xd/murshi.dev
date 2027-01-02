@@ -80,7 +80,7 @@ describe('published curriculum lessons', () => {
     expect(requests).toHaveLength(0);
   });
 
-  it('links to the neighbouring lessons across modules in course order', async () => {
+  function respondWithCourse() {
     const chapter = (id: number, order: number, status = 'published') => ({
       id: uuid(id), slug: `lesson-${id}`, title: `Lesson ${id}`, summary: '', status, sequence_order: order,
     });
@@ -100,10 +100,37 @@ describe('published curriculum lessons', () => {
             ],
           }],
         }]);
+  }
+
+  it('links to the neighbouring lessons across modules in course order', async () => {
+    respondWithCourse();
 
     render(await LessonPage({ params: Promise.resolve({ slug: courseSlug, lessonSlug: 'lesson-2' }) }));
 
     expect(screen.getByRole('link', { name: 'Previous lesson: Lesson 1' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Next lesson: Lesson 4' })).toBeInTheDocument();
+    expect(screen.getByText('Lesson body.')).toBeInTheDocument();
+    expect(screen.queryByText(/Teaching revision preview/)).toBeNull();
+  });
+
+  it('marks a lesson as a revision preview only on a preview deployment that asks for it', async () => {
+    const address = {
+      params: Promise.resolve({ slug: courseSlug, lessonSlug: 'lesson-2' }),
+      searchParams: Promise.resolve({ review: 'teaching-v2' }),
+    };
+    const notice = 'Teaching revision preview · not yet applied to the published Supabase lesson';
+
+    respondWithCourse();
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    const preview = render(await LessonPage(address));
+    expect(screen.getByText(notice)).toBeInTheDocument();
+    expect(screen.queryByText('Coming soon')).toBeNull();
+    expect(screen.queryByText(/being prepared/)).toBeNull();
+    preview.unmount();
+
+    vi.stubEnv('VERCEL_ENV', 'production');
+    render(await LessonPage(address));
+    expect(screen.queryByText(notice)).toBeNull();
+    expect(screen.queryByText('Coming soon')).toBeNull();
   });
 });

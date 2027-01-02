@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EMBEDDABLE_HOSTS } from '@/lib/embeddable-sources';
 import nextConfig from '../next.config';
 
 describe('security headers', () => {
@@ -14,5 +15,16 @@ describe('security headers', () => {
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
     expect(headers['Content-Security-Policy']).toContain("frame-ancestors 'none'");
     expect(headers['Content-Security-Policy']).not.toContain("'unsafe-eval'");
+  });
+
+  it('lets only the listed reference sites be shown in a frame', async () => {
+    const rules = await nextConfig.headers?.();
+    const policy = rules?.[0].headers.find(({ key }) => key === 'Content-Security-Policy')?.value;
+    const frames = policy?.split('; ').find((rule) => rule.startsWith('frame-src '));
+    expect(frames?.split(' ').slice(1)).toEqual([
+      "'self'",
+      ...EMBEDDABLE_HOSTS.map((host) => `https://${host}`),
+    ]);
+    expect(frames).not.toContain('*');
   });
 });

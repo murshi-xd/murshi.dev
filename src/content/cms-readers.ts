@@ -8,6 +8,7 @@ import { learningPathSchema, learningPaths, type LearningPath } from '@/content/
 import { projectSchema, getProjects, type Project } from '@/content/projects';
 import { profileSchema, profile, type Profile } from '@/content/profile';
 import { editorialTitle, editorialSummary } from '@/content/curriculum-editorial';
+import { getLocalLesson, getLocalLessons } from './local-lessons';
 
 type JsonObject = Record<string, unknown>;
 const body = (entry: CmsEntry): JsonObject => entry.content;
@@ -258,11 +259,13 @@ function toCourse(row: CurriculumCourseRow): Course {
           lessons: module.curriculum_chapters
             .filter((chapter) => chapter.status !== 'archived')
             .sort((a, b) => a.sequence_order - b.sequence_order)
-            .map((chapter) => ({
+            .map((chapter) => ({ chapter, local: getLocalLesson(row.slug, chapter.slug) }))
+            .map(({ chapter, local }) => ({
               slug: chapter.slug,
               title: editorialTitle(chapter.title, chapter.display_title),
-              summary: chapter.summary,
-              status: chapter.status === 'published'
+              summary: chapter.summary || local?.summary || '',
+              // A chapter written on this machine reads as available here, and only here.
+              status: chapter.status === 'published' || local
                 ? 'published' as const
                 : chapter.status === 'draft'
                   ? 'draft' as const
@@ -302,6 +305,11 @@ export async function loadPublicLessonRefs(): Promise<LessonRef[]> {
     fetchPublishedCurriculumLessonRefs(),
   ]);
   const refs = [
+    ...getLocalLessons().map((lesson) => ({
+      courseSlug: lesson.courseSlug,
+      slug: lesson.slug,
+      updatedAt: lesson.updatedAt ?? lesson.publishedAt ?? '',
+    })),
     ...curriculumRefs.map((row) => ({
       courseSlug: row.curriculum_modules.curriculum_phases.curriculum_courses.slug,
       slug: row.slug,
@@ -347,6 +355,9 @@ export async function loadPublicLessonBySlug(
       sources: content.sources,
     });
   }
+
+  const local = getLocalLesson(courseSlug, lessonSlug);
+  if (local) return local;
 
   const legacyEntries = await getPublicCmsEntries('lesson', lessonSlug);
   const entry = legacyEntries?.find((item) => item.content.courseSlug === courseSlug);
@@ -401,6 +412,8 @@ export async function loadPublicProjects(): Promise<Project[]> {
       tags: entry.tags,
       ...(typeof content.context === 'string' ? { context: content.context } : {}),
       ...(typeof content.repositoryUrl === 'string' ? { repositoryUrl: content.repositoryUrl } : {}),
+      ...(content.website ? { website: content.website } : {}),
+      ...(typeof content.updatedAt === 'string' ? { updatedAt: content.updatedAt } : {}),
       ...(content.caseStudy ? { caseStudy: content.caseStudy } : {}),
     });
   });

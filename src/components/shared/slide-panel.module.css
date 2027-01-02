@@ -1,0 +1,386 @@
+/* A panel that keeps the reader on the page: a sheet from the bottom on a phone, a side panel
+   on a wider screen. The dialog itself is the dimmed page behind the sheet. Opening mirrors
+   closing: the same pace and the same easy curve, so neither end snaps. */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* The sheet starts off screen. Opening a dialog focuses a control inside it, and a browser
+     would scroll the dialog to reach that control, then snap back as the sheet arrives: a
+     bounce. Clipping leaves nothing to scroll. */
+  overflow: clip;
+  background: rgb(3 7 18 / 62%);
+  color: var(--color-brand-off-white);
+  animation: dim 0.46s ease both;
+}
+
+.panel::backdrop {
+  background: transparent;
+}
+
+.sheet {
+  display: flex;
+  width: 100%;
+  height: 90dvh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  position: relative;
+  background: var(--color-brand-navy);
+  box-shadow: 0 -1.5rem 4rem rgb(0 0 0 / 45%);
+  animation: rise 0.46s cubic-bezier(0.3, 0.8, 0.6, 1) both;
+  will-change: transform;
+}
+
+/* Leaving has keyframes of its own. Reversing the opening animation does not replay it once it
+   has finished, so the sheet would jump away. */
+.panel[data-leaving] {
+  animation: undim 0.42s ease both;
+}
+
+.panel[data-leaving] .sheet {
+  animation: sink 0.42s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  z-index: 2;
+  padding: 1.4rem 1rem 0.9rem 1.25rem;
+  /* A faint wash of the page's own light, and a soft shadow in place of a hard line. */
+  background:
+    radial-gradient(120% 180% at 0% 0%, rgb(37 99 235 / 22%), transparent 62%),
+    var(--color-brand-navy);
+  box-shadow: 0 0.75rem 1.5rem -0.5rem rgb(9 11 16 / 45%);
+}
+
+.grip {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 22%);
+  transform: translateX(-50%);
+}
+
+.names {
+  min-width: 0;
+  flex: 1;
+}
+
+.publisher {
+  color: var(--color-ink-medium);
+  font-size: var(--text-caption);
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--text-large);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 5%);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.close:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.page {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  background: #fff;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.waiting {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: #475569;
+  font-size: var(--text-small);
+}
+
+.apart {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  place-items: center;
+  padding: 2rem 1.5rem;
+  color: var(--color-ink-medium);
+  text-align: center;
+}
+
+.apart p {
+  max-width: 26rem;
+  line-height: 1.6;
+}
+
+/* Floats over the foot of the page like the site's own navigation, so the page runs to the
+   edge of the sheet instead of stopping at a bar. */
+.foot {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.out {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: rgb(17 19 25 / 82%);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 38%);
+  color: var(--color-brand-off-white);
+  font-size: var(--text-small);
+  font-weight: 600;
+  pointer-events: auto;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.out:hover {
+  color: #fff;
+}
+
+/* ---------- Course outline ---------- */
+
+/* On a phone the outline is only as tall as its list. */
+.panel[data-side='left'] .sheet {
+  height: auto;
+  max-height: 85dvh;
+}
+
+.outline {
+  min-height: 0;
+  flex: 1;
+  padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.outline section + section {
+  margin-top: 1.5rem;
+}
+
+.outline h3 {
+  color: var(--color-ink-medium);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.outline ol {
+  margin-top: 0.4rem;
+}
+
+.outline li a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0 -0.75rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.7rem;
+  color: var(--color-ink-medium);
+  line-height: 1.35;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.outline li a span {
+  flex: none;
+  color: var(--color-ink-weak, rgb(255 255 255 / 45%));
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.outline li a:hover {
+  background: rgb(255 255 255 / 5%);
+  color: #fff;
+}
+
+.outline li a[aria-current='page'] {
+  background: rgb(124 168 255 / 12%);
+  color: #fff;
+  font-weight: 600;
+}
+
+.outline li a[aria-current='page'] span {
+  color: var(--color-brand-blue-bright);
+}
+
+.whole {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  color: var(--color-brand-off-white);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.whole:hover {
+  color: #fff;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dim {
+  from {
+    background: rgb(3 7 18 / 0%);
+  }
+}
+
+@keyframes undim {
+  to {
+    background: rgb(3 7 18 / 0%);
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes slideOut {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideLeft {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slideOutLeft {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .panel {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  .sheet {
+    width: min(46rem, 52vw);
+    height: 100%;
+    border: 0;
+    border-left: 1px solid var(--color-border);
+    border-radius: 0;
+    box-shadow: -1.5rem 0 4rem rgb(0 0 0 / 45%);
+    animation-name: slide;
+  }
+
+  .panel[data-leaving] .sheet {
+    animation-name: slideOut;
+  }
+
+  .panel[data-side='left'] {
+    justify-content: flex-start;
+  }
+
+  .panel[data-side='left'] .sheet {
+    width: min(26rem, 44vw);
+    height: 100%;
+    max-height: none;
+    border-right: 1px solid var(--color-border);
+    border-left: 0;
+    box-shadow: 1.5rem 0 4rem rgb(0 0 0 / 45%);
+    animation-name: slideLeft;
+  }
+
+  .panel[data-side='left'][data-leaving] .sheet {
+    animation-name: slideOutLeft;
+  }
+
+  .head {
+    padding-top: 1rem;
+  }
+
+  .foot {
+    justify-content: flex-end;
+    padding-right: 1.5rem;
+  }
+
+  .grip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .sheet,
+  .panel[data-leaving],
+  .panel[data-leaving] .sheet {
+    animation: none;
+  }
+}

@@ -1,3 +1,5 @@
+import { EMBEDDABLE_HOSTS } from './embeddable-sources';
+
 const isDevelopment = process.env.NODE_ENV === 'development';
 
 /**
@@ -41,6 +43,8 @@ const contentSecurityPolicy = {
     'https://*.google-analytics.com',
     'https://*.analytics.google.com',
   ],
+  // Reference pages opened in the reading panel. Only sites that allow framing are listed.
+  'frame-src': ["'self'", ...EMBEDDABLE_HOSTS.map((host) => `https://${host}`)],
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
   'form-action': ["'self'"],

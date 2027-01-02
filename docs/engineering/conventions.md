@@ -8,7 +8,7 @@
 - Avoid duplicated business logic and speculative abstractions.
 
 ## UI and accessibility
-- Follow `docs/brand/brand-guidelines.md` and `docs/design/design-system.md`. Core colours are navy `#10151F`, electric blue `#2563EB`, off-white `#F8FAFC` and slate `#94A3B8`; cyan is a supporting accent.
+- Follow `docs/brand/brand-guidelines.md` and `docs/design/design-system.md`. Core colours are near-black `#090B10`, electric blue `#2563EB`, white, and neutral `#E0E0E0` for body text; cyan is a supporting accent.
 - Use semantic landmarks, meaningful heading order, labels, keyboard support and visible focus.
 - Respect reduced-motion preferences and test narrow screens and desktop.
 - Avoid unnecessary gradients, decorative motion and generic AI-product styling.
@@ -34,10 +34,10 @@
 
 ## Visual language and interaction
 
-Murshi.dev follows the documented personal-brand system: official navy and electric-blue palette, the original `murshi-mark.png` symbol, pill-shaped primary actions, a full-width blurred sticky navigation, animated link underlines, editorial section bands and restrained card hover treatments. Use the exact tokens and component variants rather than inventing new colours or treatments.
+Murshi.dev follows the documented personal-brand system: a near-black page with an electric-blue accent, the original `murshi-mark.png` symbol, pill-shaped actions, a centred floating menu, open sections divided by space and hairlines, and drawn diagrams in place of decorative cards. Use the exact tokens and component variants rather than inventing new colours or treatments.
 
-Keep shared styling in `src/app/globals.css` and reusable primitives in `src/components/ui/` and `src/components/layout/`. Use the original symbol asset rather than recreating the mark with text or a generic icon. Keep card and section treatments consistent across Home, Learn, Blog and Projects.
+Keep shared tokens and the site shell in `src/app/globals.css`, reusable primitives in `src/components/ui/` and `src/components/layout/`, the page language every page shares in `src/components/shared/page.module.css`, the reading layout a lesson and an article share in `src/components/shared/reading.module.css`, and a page's own sections beside their CSS module (`src/components/home/` for the homepage, `src/components/projects/` for project cards, pictures and case studies, `src/components/learn/` for the Learn page's stylesheet (its sections are in `src/app/learn/page.tsx`), `src/components/courses/` for a course page and its outline, `src/components/learning/` for the lesson page and lesson figures, `src/components/contact/` for the “Email me” link, `src/components/blog/` for the list of articles and an article, `src/components/resources/` and `src/components/about/` for those pages' stylesheets, and `src/components/analytics/` for the cookie notice's). A class taken from a CSS module must exist in it: a misspelt one fails silently, so `tests/CssModuleClasses.test.ts` checks them all. A class in one CSS module must not restyle a property that another module's class already sets on the same element; add a class for a new property instead. Use the original symbol asset rather than recreating the mark with text or a generic icon. Keep card and section treatments consistent across Home, Learn, Blog and Projects.
 
-Motion is progressive enhancement. Scroll-reveal elements must render visible by default, activate only when IntersectionObserver is available, and respect `prefers-reduced-motion`. Avoid parallax, continuous motion on large surfaces, and animations that delay access to content.
+Motion is progressive enhancement. Scroll-reveal elements must render visible by default, activate only when IntersectionObserver is available, and respect `prefers-reduced-motion`. Avoid parallax and animations that delay access to content. Continuous motion is limited to the homepage signal field and four-layer picture described in `docs/design/motion-and-interactions.md`; both stop under reduced motion.
 
-The homepage should present one platform-introduction/learning-path section. Do not split the platform explanation and the four learning paths into two sections that repeat the same message. The hero architecture visual should remain distinct from the five-stage engineering-process section.
+The homepage should present one platform-introduction/learning-path section. Do not split the platform explanation and the four learning paths into two sections that repeat the same message. The hero's four-layer picture should remain distinct from the five-stage engineering-process section.

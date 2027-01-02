@@ -1,6 +1,63 @@
 # Changelog
 
 ## Unreleased
+
+- Write case studies for the last two projects, the MSc dissertation and the image classification coursework, from their original code and report. The dissertation's timing comparison is left out because one of its two figures measured the whole training run.
+- Add a case study of the geometry-aware retrieval research, with its own picture. Remove the taxi data analysis, which repeated the taxi prediction project, and the pizza sales dashboards. The old pizza sales address redirects to Projects.
+- Remove the Contact page. Its address redirects to the homepage's contact section, where “Get in touch” already leads.
+- Change the blog heading to “AI and software engineering, explained clearly.”, remove the note about drafts from the About page, and shorten the message on an empty blog.
+- Write the article “AI Achievements in 2026: What Really Changed”, add `scripts/create-article-sql.mjs` to publish an article from `src/content/articles.ts`, and name the author plainly on published articles.
+- Improve search and AI discovery: build `llms.txt` and `llms-full.txt` from the published content, redirect the old portfolio page to the homepage, keep the empty blog out of search, follow links from courses in development, shorten long descriptions, give pages clearer titles and each project its own preview image, describe the author's role and employer, date case studies in the sitemap and add `favicon.ico`.
+- Add a Saha case study written only from its public website, case studies for three freelance team projects written from AuraDev's public pages, and a hotel cancellations case study. Rewrite the taxi case study around its corrected result, and add the dissertation's results. A project can now link to a public `website` when its code is not public.
+- Update the experience, skills and impact content. The Docker, build-time and cold-start figures are replaced by twelve facts about speed, scale, quality and ownership in professional work, with no before-and-after comparisons. Each opens a "How I did it" panel with the problem, the steps, the skills used and the result. The section has a soft blue glow, and its numbers fade from white to light blue. On phones they sit two to a row. `scripts/create-projects-sql.mjs` prints the SQL that brings the database in line.
+- Add four engineering case studies from the Saha work, each with its own picture: the AI agent platform, speech to text for difficult audio, multilingual knowledge search, and cloud and releases as code. The homepage shows the agent platform in place of the taxi project.
+- Add an About page with a name card and photo that stay in view, the introduction, journey, skills and editorial approach. The homepage keeps a short About section that links to it. The Author page is merged into it, and its address redirects there.
+- Redesign the homepage and site shell: near-black page, Geist type, a floating menu, a moving signal-field background, a drawn four-layer hero picture, a filterable journey, learning paths as routes, drawn project pictures, and open sections in place of cards. Wording is unchanged.
+- Redesign the Projects page and the case studies in the same look: every project has its own drawn picture, a case study opens with that picture, and each part of a study is an open two-column row. Four new pictures are added (FitTalk, transfer learning, NYC taxi analysis, pizza sales). Wording is unchanged; a “More projects” row is added at the end of each case study.
+- Redesign Learn, course and lesson pages in the same look: the four paths are lines leaving one trunk, the course outline is a route of numbered stops with modules on a branch and chapters beneath, and a lesson keeps its text to a reading width, with figures running wider in the same column and what it covers kept at the side. Lesson figure styles are re-toned to the site's colours with larger text. Wording is unchanged. The old Learn and course styles are removed from `globals.css`.
+- Redesign Contact in the same look: “Email me” with the address beside it, and the other channels as three open columns. The homepage's last section keeps “Email me”, LinkedIn and GitHub.
+- Redesign the Blog, article, Resources, Author, Cookie notice, not-found and error pages in the same look, so no page is left in the old one. Articles are rows under hairlines with one link each; an article shares the lesson's reading layout, with its headings listed at the side; Resources gains a row of links that jump to each collection; experience and education on the Author page are stops on a line. Wording is unchanged, except that the four “01” to “04” numbers on the Blog's themes are gone.
+- Replace dot grids and right-angle routes with flowing lines everywhere: the homepage background, the motif beside page titles, the course sketch and the project pictures, which now sit on a soft blurred wash.
+- Draw lesson diagrams in the same look as the project pictures: a light flowing wash, white frosted cards, dark text and curved wires. The small label above each diagram, the diagram's dot background, minimap and zoom controls are gone, and the step walkthrough counts steps instead of a percentage.
+- Draw the motif beside page titles as three soft sheets in the same blue and cyan, in place of fine lines.
+- Show each chapter’s reads beside its reading time, counted after 5 seconds and a scroll, once per reader per day, and drop the “Available” label from chapters.
+- Count daily views and unique visitors for each chapter on the site itself, without cookies or stored IP addresses, and say so on the cookie page. It needs a database migration and `VIEW_COUNTER_SECRET`.
+- Simplify the course page: chapter names only, without underline or summary, with an arrow on readable chapters, and the same soft sheets beside the title as other pages. Drop the line under the references heading.
+- Open the course outline beside a chapter, from the left on a wide screen and from the bottom on a phone, with the current chapter marked; the reference panel now opens and closes at the same easy pace.
+- Say what each chapter reference holds, and explain in the text the words that chapters 2 to 7 use in their pictures.
+- Write worked examples as part of the chapter (a heading, numbered bold-lead steps and a standard callout) instead of a separate box, place them before each chapter's closing paragraph, and make chapter 6's example follow its own folder picture, with a new picture of the path.
+- Let lesson drawings hold an icon, a big number, a small table and a tag, and let a card span several rows. Chapters 2 to 8 gain icons, and chapter 3 gains a sample laptop listing that uses the new parts.
+- Slow and smooth the reference panel, load the outside page only once the panel has opened, and replace its bottom bar with a floating pill.
+- Open references at the end of chapters and articles in a panel on the page (a sheet from the bottom on phones, a side panel from the right on wider screens) instead of leaving the site. The content security policy gains a `frame-src` rule limited to the reference sites that allow framing; other references offer a new tab from the panel.
+- Redraw every diagram in chapters 2 to 8 of “Understanding computers” as a fixed picture that looks the same on a phone and a desktop, using two new lesson blocks: `drawing` (cards on a grid joined by wires) and `bars`. A test checks that every label fits its card.
+- Rewrite chapters 2 to 8 of “Understanding computers” around the same running example, each opening from the last chapter's question and ending on the next, with card grids turned into bold-lead lists.
+- Put chapter notes on the left with the text on the right, and let list items open with a bold lead.
+- Add the `scene` lesson picture, one fixed drawing that looks the same on every screen, and rewrite chapter 1 of “Understanding computers” around one running example as a sample.
+- Carry a faint blue wash down the body of every page, under the glow at the top.
+- Leave the exercise, the quiz and the progress note off chapter pages for now (the lessons keep them); let the homepage opening's light run on into the next section; and set journey text smaller on phones.
+- Redraw the journey entries as a dot, the title with its date at the far side, the organisation and bullet points; let the background bands lean and cross; and remove the line above the footer.
+- Shorten the homepage opening to the name, the tagline and one sentence, in place of two paragraphs.
+- Put font sizes and text widths on one scale (`--text-*`, `--measure`), start card text on the picture's left edge, and left-align the case study takeaway.
+- Add the eight “Understanding computers” chapters as test content (`src/content/understanding-computers-lessons.ts`), shown only by the development server, with a database file for later (`supabase/seeds/dev-understanding-computers.sql`).
+- Draw the moving background as six broad, nearly level, blurred sheets of light in the logo's blue and cyan, each with one soft streak through its middle, in place of many fine lines, and let it run behind the words of the last section.
+- Put the heading at the same height for every menu destination, page or homepage section, and open new pages at the top at once.
+- Reduce the footer to one small line: the copyright, Resources, Cookies and three icons. Cookie settings are on the cookie notice.
+- On small screens, move the menu to the bottom as icons, and reduce the course outline's controls to its search.
+- Shorten the homepage on phones (three latest jobs with “Show all”, learning paths without drawings), reduce its largest text, and keep the dotted route pattern to page openings.
+- Remove the five-step “Good engineering makes complexity usable” section from the homepage; projects now lead straight into results.
+- Open every case study in one column: its card's title and line, and one “View source code” button. The introduction and technologies move into the overview part.
+- Make text neutral across the site: white headings and links, `#E0E0E0` body text and `#B2B2B2` small details, in place of blue links and blue-grey text. Blue stays in icons, diagrams and glows.
+- Remove the small label above every heading, and cut project cards to a picture, a short title, a short line and one link.
+- Cut repeated text: three small lines from the homepage hero, the shared education heading (studies and certificates now have a heading each), “Keep learning” from Learn, and everything but the opening and the articles from the Blog page. Resources and the Author page are now linked from the footer.
+- Remove the “More of my engineering background” block from the end of the Projects page.
+- Fix the code samples in the three sample articles, which showed on one line with `\n` written out; they now break into lines.
+- Move the reading layout a lesson uses into `src/components/shared/reading.module.css`, shared with articles, and a code sample's styles into `LessonCodeBlock.module.css`.
+- Remove what the old look needed and nothing uses now: `PageHero`, `Section`, `Card`, `Container`, `SectionHeading` and about 350 lines of global styles.
+- `Button` no longer submits a form by default; pass `type="submit"` where that is wanted.
+- Add a test that every class a component takes from a stylesheet is defined there.
+- Fix four lesson-figure states that never showed because their class names were rewritten at build time: a correct answer in a knowledge check now turns green, the current step of a walkthrough is lit, a dashed legend line is dashed, and an architecture figure with side notes places them beside its layers on wide screens.
+- Move the shared page styles and section heading out of the homepage folder into `src/components/shared/`, and project pieces into `src/components/projects/`.
+- Fix fonts not loading: the font variables are now set on `<html>`, where the `:root` tokens can read them.
 - Establish Next.js App Router, strict TypeScript and Tailwind CSS foundation.
 - Preserve the verified static portfolio under `/portfolio/index.html` as a migration bridge.
 - Add reusable UI/layout primitives, quality tooling, tests and engineering documentation.

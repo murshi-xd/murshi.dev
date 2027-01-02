@@ -1,0 +1,273 @@
+/* The Learn page: four paths drawn as lines that leave one trunk, then where to go next.
+   The page wrapper and shared pieces are in src/components/shared/page.module.css. */
+
+.learnIntro {
+  padding-top: var(--opening-space);
+}
+
+.learnPaths {
+  padding: clamp(2rem, 5vw, 3.5rem) 0 clamp(4.5rem, 9vw, 8rem);
+}
+
+/* ---------- The four paths ---------- */
+
+/* One trunk runs down the left; each path leaves it at a junction. */
+.lanes {
+  --trunk: 3.5rem;
+  --trunk-x: 0.55rem;
+  --junction: 2.1rem;
+  --lane-gap: clamp(3rem, 6vw, 4.5rem);
+
+  position: relative;
+  display: grid;
+  gap: var(--lane-gap);
+  padding-left: var(--trunk);
+}
+
+/* The trunk arrives from the heading above... */
+.lanes::before {
+  position: absolute;
+  top: -2.5rem;
+  left: var(--trunk-x);
+  width: 1px;
+  height: calc(2.5rem + var(--junction));
+  content: '';
+  background: linear-gradient(to bottom, transparent, rgb(124 168 255 / 60%));
+}
+
+/* ...and runs from each junction to the next, stopping at the last one. */
+.laneSlot {
+  position: relative;
+}
+
+.laneSlot::before {
+  position: absolute;
+  top: var(--junction);
+  bottom: calc(-1 * var(--lane-gap) - var(--junction));
+  left: calc(var(--trunk-x) - var(--trunk));
+  width: 1px;
+  content: '';
+  background: rgb(255 255 255 / 16%);
+}
+
+.laneSlot:last-child::before {
+  display: none;
+}
+
+.lane {
+  --tone: 124 168 255;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: 2rem 3.5rem;
+}
+
+.lane[data-tone='1'] {
+  --tone: 96 208 244;
+}
+
+.lane[data-tone='2'] {
+  --tone: 164 152 255;
+}
+
+.lane[data-tone='3'] {
+  --tone: 98 222 190;
+}
+
+/* The junction on the trunk, and the short branch that reaches the path. */
+.lane::before {
+  position: absolute;
+  top: var(--junction);
+  left: calc(var(--trunk-x) - var(--trunk));
+  width: calc(var(--trunk) - 1.3rem);
+  height: 1px;
+  content: '';
+  background: linear-gradient(to right, rgb(var(--tone) / 80%), rgb(var(--tone) / 0%));
+}
+
+.lane::after {
+  position: absolute;
+  top: calc(var(--junction) - 5px);
+  left: calc(var(--trunk-x) - var(--trunk) - 5px);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  content: '';
+  background: rgb(var(--tone));
+  box-shadow:
+    0 0 0 4px #090b10,
+    0 0 0 5px rgb(var(--tone) / 40%);
+  transition: box-shadow 0.25s ease;
+}
+
+.lane:hover::after {
+  box-shadow:
+    0 0 0 4px #090b10,
+    0 0 0 5px rgb(var(--tone) / 90%),
+    0 0 18px 4px rgb(var(--tone) / 45%);
+}
+
+.laneIcon {
+  color: rgb(var(--tone));
+}
+
+.laneText h3 {
+  margin-top: 1rem;
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.laneLevel {
+  margin-top: 0.4rem;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+.laneAbout {
+  max-width: var(--measure-narrow);
+  margin-top: 0.85rem;
+  color: var(--ink-medium);
+}
+
+.laneFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1rem;
+}
+
+/* The path's key areas, as stops along its line */
+.laneMap {
+  position: relative;
+  isolation: isolate;
+  padding: 1.5rem clamp(1.25rem, 2.4vw, 2rem) 1.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 100%, rgb(var(--tone) / 22%), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 0% 0%, rgb(var(--tone) / 9%), transparent 70%), #0e121c;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.lane:hover .laneMap {
+  border-color: rgb(var(--tone) / 45%);
+  transform: translateY(-3px);
+}
+
+.laneMapLabel {
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.stops li {
+  position: relative;
+  padding-top: 1.75rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* The line to the next stop */
+.stops li::before {
+  position: absolute;
+  top: 5px;
+  right: -1rem;
+  left: 0;
+  height: 1.5px;
+  content: '';
+  background: rgb(var(--tone) / 70%);
+}
+
+.stops li:last-child::before {
+  right: 35%;
+  background: linear-gradient(to right, rgb(var(--tone) / 70%), rgb(var(--tone) / 0%));
+}
+
+/* The stop itself */
+.stops li::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgb(var(--tone));
+  border-radius: 50%;
+  content: '';
+  background: #0e121c;
+}
+
+.stops li:first-child::after {
+  background: rgb(var(--tone));
+}
+
+/* Just above one column the stops get more of the row, so a long word fits its stop. */
+@media (max-width: 1080px) {
+  .lane {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    column-gap: 2.5rem;
+  }
+}
+
+@media (max-width: 960px) {
+  .lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .lanes {
+    --trunk: 2rem;
+    --trunk-x: 0.3rem;
+  }
+
+  .lane::before {
+    width: calc(var(--trunk) - 0.55rem);
+  }
+
+  /* The stops run down the page instead of across it. */
+  .stops {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 1.1rem;
+  }
+
+  .stops li {
+    padding: 0 0 1.1rem 1.75rem;
+  }
+
+  .stops li:last-child {
+    padding-bottom: 0;
+  }
+
+  .stops li::before {
+    top: 0.4rem;
+    right: auto;
+    bottom: -0.4rem;
+    left: 4.75px;
+    width: 1.5px;
+    height: auto;
+  }
+
+  .stops li:last-child::before {
+    display: none;
+  }
+
+  .stops li::after {
+    top: 0.3rem;
+  }
+}

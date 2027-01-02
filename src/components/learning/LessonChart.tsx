@@ -23,7 +23,6 @@ export function LessonChart({ block }: { block: ChartBlock }) {
   return (
     <figure className="lesson-visual lesson-chart">
       <figcaption className="lesson-visual-caption">
-        <span className="lesson-visual-kicker">Data visualisation</span>
         <h3>{block.title}</h3>
         <p>{block.description}</p>
       </figcaption>

@@ -22,7 +22,9 @@ type AnalyticsConsentContextValue = {
   openSettings: () => void;
 };
 
-const AnalyticsConsentContext = createContext<AnalyticsConsentContextValue>({ openSettings: () => {} });
+const AnalyticsConsentContext = createContext<AnalyticsConsentContextValue>({
+  openSettings: () => {},
+});
 
 function updateGoogleConsent(analyticsGranted: boolean) {
   window.gtag?.('consent', 'update', {
@@ -130,26 +132,41 @@ export function AnalyticsConsentProvider({ children }: { children: ReactNode }) 
               <p className="analytics-consent-eyebrow">Privacy preferences</p>
               <h2 id="analytics-consent-title">Choose optional analytics</h2>
               <p id="analytics-consent-description">
-                We use Google Analytics to understand aggregate visits and improve Murshi.dev. The Google
-                Tag Manager container is not requested until you accept optional analytics. You
-                can change your choice later using Cookie settings in the footer.
+                We use Google Analytics to understand aggregate visits and improve Murshi.dev. The
+                Google Tag Manager container is not requested until you accept optional analytics.
+                You can change your choice later on the Cookies page, linked in the footer.
               </p>
               {preference ? (
                 <p className="analytics-consent-current">
-                  Current choice: {preference === 'accepted' ? 'analytics accepted' : 'analytics rejected'}.
+                  Current choice:{' '}
+                  {preference === 'accepted' ? 'analytics accepted' : 'analytics rejected'}.
                 </p>
               ) : null}
-              <a href="/cookies" className="analytics-consent-notice">Read the cookie notice</a>
+              <a href="/cookies" className="analytics-consent-notice">
+                Read the cookie notice
+              </a>
             </div>
             <div className="analytics-consent-actions">
-              <button type="button" className="brand-button brand-button--secondary" onClick={() => choosePreference('rejected')}>
+              <button
+                type="button"
+                className="brand-button brand-button--secondary"
+                onClick={() => choosePreference('rejected')}
+              >
                 Reject analytics
               </button>
-              <button type="button" className="brand-button brand-button--secondary" onClick={() => choosePreference('accepted')}>
+              <button
+                type="button"
+                className="brand-button brand-button--secondary"
+                onClick={() => choosePreference('accepted')}
+              >
                 Accept analytics
               </button>
               {preference ? (
-                <button type="button" className="analytics-consent-close" onClick={() => setIsPanelOpen(false)}>
+                <button
+                  type="button"
+                  className="analytics-consent-close"
+                  onClick={() => setIsPanelOpen(false)}
+                >
                   Close
                 </button>
               ) : null}

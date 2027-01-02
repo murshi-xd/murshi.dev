@@ -18,20 +18,21 @@ Do not change the spelling, punctuation or core tagline without an explicit bran
 ## Official colour palette
 | Token | Value | Role |
 |---|---|---|
-| Brand navy | `#10151F` | Primary page background |
-| Electric blue | `#2563EB` | Primary brand accent, CTA and links |
-| Off-white | `#F8FAFC` | Main text on dark surfaces |
-| Slate | `#94A3B8` | Secondary text and metadata |
+| Brand near-black | `#090B10` | Primary page background |
+| Electric blue | `#2563EB` | Primary brand accent, glows and fills |
+| White | `#FFFFFF` | Headings, links and controls |
+| Soft white | `#E0E0E0` | Body text |
+| Grey | `#B2B2B2` | Dates, captions and other small supporting text |
 | Supporting cyan | `#22D3EE` | Small technical highlights, focus and signal accents |
-| Secondary navy | `#151E2B` | Alternate sections and standard surfaces |
-| Raised navy | `#1B2636` | Cards, panels and elevated surfaces |
+| Bright blue | `#7CA8FF` | Icons, diagram lines and highlights; not text |
+| Surface | `#11141C` | Standard surfaces |
+| Raised surface | `#171B25` | Elevated surfaces |
 
-Use semantic CSS tokens from `src/app/globals.css`. Cyan supports the electric-blue identity; it must not compete as a second primary brand colour. Do not introduce one-off colours in components.
+Use semantic CSS tokens from `src/app/globals.css`. Cyan supports the electric-blue identity; it must not compete as a second primary brand colour. Do not introduce one-off colours in components. The drawn project pictures are the exception: their seven light washes, accent colours and ink colours are defined with the pictures in `src/components/projects/cover-parts.tsx`.
 
 ## Typography
-- Space Grotesk: display headings and editorial statements.
-- Inter: body copy, forms and interface text.
-- JetBrains Mono: code, technical labels and structured metadata.
+- Geist: headings, body copy, forms and interface text.
+- Geist Mono: code and structured metadata.
 - Noto Sans Malayalam may be introduced when Malayalam content is published.
 
 Use the scale and responsive rules in `docs/design/typography.md`.
@@ -40,8 +41,9 @@ Use the scale and responsive rules in `docs/design/typography.md`.
 - Editorial dark-tech, not generic neon cyberpunk.
 - Use generous but controlled whitespace and strong content hierarchy.
 - Use asymmetric layouts where they support the story.
-- Alternate section surfaces sparingly to create rhythm.
-- Preserve the original portfolio's framed, nearly square project/card treatment. Do not round every panel.
+- Keep the page one near-black field. Create rhythm with space, large headings and hairlines rather than alternating section bands or rows of bordered cards.
+- The site's own motif is flowing light: broad, soft sheets in the logo's blue and cyan, lying almost flat. No fine line bundles, no dot grids, no right-angled routes. Use it beside headings and, moving, behind the first and last homepage sections.
+- Each project has a drawn picture of how it works, on a soft light wash with a 1rem radius. The pictures show structure, not results. A case study opens with its project's picture.
 - Primary actions are pill-shaped; secondary actions remain visually quieter.
 - Use architecture diagrams, real product evidence and technical artefacts where they clarify meaning.
 

@@ -87,7 +87,7 @@ Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` co
 
 ### Project
 
-`content` contains optional `context`, `repositoryUrl`, and `caseStudy`. A case study preserves the existing introduction, challenge, approach, architecture, evidence, limitations and takeaway fields. Do not add performance or business metrics unless independently verified.
+`content` contains optional `context`, `repositoryUrl`, `website` (`label` and `url`, for a project whose code is not public), and `caseStudy`. A case study preserves the existing introduction, challenge, approach, architecture, evidence, limitations and takeaway fields. Do not add performance or business metrics unless independently verified.
 
 ### Resource
 
@@ -95,7 +95,11 @@ Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` co
 
 ### Profile
 
-`content` contains the existing professional profile shape: experience, skill groups, impact, education, certifications, development courses, memberships and coding profile.
+`content` contains the existing professional profile shape: experience, skill groups, impact, education, certifications, development courses, memberships and coding profile. An impact entry may include an optional `story`.
+
+### Updating projects and the profile
+
+The website reads projects and the profile from the database. The files in `src/content` are only used when no database is configured, so a change to `projects.ts` or `profile.ts` does not show until the database is updated too. Print the SQL with `node scripts/create-projects-sql.mjs`, read it, and run it in the SQL editor: development first, production only after approval. It overwrites edits made to those records in the dashboard, and archives the projects listed in the script's `removedProjects`. Add a project's slug there when you remove it from `projects.ts`.
 
 ## Status and publishing rules
 
@@ -178,3 +182,27 @@ Two migrations are not yet recorded in either project's migration history, so `s
 
 - `20261230140600_editorial_display_titles.sql` updates titles and descriptions. Production already contains some of this text, so check for later wording edits and test in development before applying it.
 - `20270101203000_sync_curriculum_schema_with_production.sql` records schema changes both projects already have. It is safe to re-run.
+
+## Chapter view counter
+
+`public.chapter_view_totals` holds views and unique visitors for each chapter and day. `public.chapter_view_visitors` holds that day's visitor codes only. Neither is reachable through the public API. The server calls `record_chapter_view`, which accepts a call only with `VIEW_COUNTER_SECRET`.
+
+To set it up for a database:
+
+1. Apply the migration `20270102190000_chapter_view_counter.sql`.
+2. Run `node scripts/create-view-counter-secret.mjs` and run the SQL it prints in that database.
+3. For Vercel, add `VIEW_COUNTER_SECRET` to the environment that uses that database. Use a different secret for production.
+
+Apply `20270102200000_chapter_view_total.sql` too: it lets the site read a chapter’s total reads, shown beside its reading time and refreshed once a minute. A read is sent only after the chapter has been on screen for 5 seconds and scrolled, and the shown number counts each reader once per day.
+
+Without the secret the site counts nothing. A unique visitor is per chapter per day: one person on three days counts three times, and people sharing a network and browser type may count once. Bot filtering is basic, so treat the numbers as close, not exact.
+
+Totals by chapter:
+
+```sql
+select course_slug, lesson_slug, sum(views) as views, sum(visitors) as daily_visitors
+from public.chapter_view_totals
+group by 1, 2
+order by views desc;
+```
+

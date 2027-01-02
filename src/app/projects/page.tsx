@@ -1,16 +1,19 @@
-import { createPageMetadata } from '@/lib/metadata';
-import { ArrowUpRight, BookOpenText, ExternalLink } from 'lucide-react';
-import Link from 'next/link';
 import { PageLayout } from '@/components/layout/PageLayout';
-import { Container } from '@/components/ui/Container';
-import { Card } from '@/components/ui/Card';
+import { ProjectCard } from '@/components/projects/ProjectCard';
+import styles from '@/components/projects/projects.module.css';
+import { Reveal } from '@/components/shared/Reveal';
+import { SectionHead } from '@/components/shared/SectionHead';
+import page from '@/components/shared/page.module.css';
 import { loadPublicProjects } from '@/content/cms-readers';
-import { PageHero } from '@/components/shared/PageHero';
+import { createPageMetadata } from '@/lib/metadata';
 import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
+const description =
+  'Case studies by Muhammed Murshid: an AI agent platform, speech to text, knowledge search, cloud releases, web and mobile apps, and machine learning.';
+
 export const metadata = createPageMetadata({
-  title: 'Projects',
-  description: 'Selected software, applied AI, machine-learning and data projects by Muhammed Murshid.',
+  title: 'AI and Software Engineering Projects',
+  description,
   path: '/projects',
 });
 
@@ -19,89 +22,45 @@ export default async function ProjectsPage() {
 
   return (
     <PageLayout>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/projects', name: 'Projects', description: 'Selected software, applied AI, machine-learning and data projects by Muhammed Murshid.' })) }} />
-      <PageHero
-        eyebrow={`Selected work · ${projects.length} projects`}
-        title="Engineering ideas, made tangible."
-        description="A selection of independent and academic work across applied machine learning, AI products, MLOps and data analysis. Detailed case studies explain the problem, design choices and evidence behind selected projects."
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            webPageStructuredData({ path: '/projects', name: 'AI and Software Engineering Projects', description }),
+          ),
+        }}
       />
-
-      <section className="portfolio-section">
-        <Container>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {projects.map((project) => (
-              <Card key={project.slug} className="flex h-full flex-col border-white/10 p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-blue-300">
-                    {project.context ?? (project.caseStudy ? 'Engineering case study' : 'Selected project')}
-                  </p>
-                  {project.caseStudy ? (
-                    <span className="shrink-0 rounded-full border border-blue-300/20 bg-blue-300/[0.06] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue-200">
-                      Case study
-                    </span>
-                  ) : null}
-                </div>
-                <h2 className="mt-4 font-heading text-xl font-semibold leading-snug text-white">
-                  {project.title}
-                </h2>
-                <p className="mt-3 flex-1 text-sm leading-7 text-slate-400">
-                  {project.summary}
-                </p>
-                <ul aria-label={`Technologies for ${project.title}`} className="mt-6 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="rounded-full border border-blue-300/15 bg-blue-300/[0.04] px-2.5 py-1 text-[10px] font-medium text-slate-300"
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-white/10 pt-4">
-                  {project.caseStudy ? (
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-blue-300 transition-colors hover:text-white"
-                    >
-                      <BookOpenText size={14} aria-hidden="true" /> Read case study
-                    </Link>
-                  ) : null}
-                  {project.repositoryUrl ? (
-                    <a
-                      href={project.repositoryUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-400 transition-colors hover:text-white"
-                    >
-                      View repository <ExternalLink size={14} aria-hidden="true" />
-                    </a>
-                  ) : null}
-                  {!project.caseStudy && !project.repositoryUrl ? (
-                    <p className="text-xs text-slate-500">Research and academic work</p>
-                  ) : null}
-                </div>
-              </Card>
-            ))}
+      <div className={page.page}>
+        <div className={styles.listIntro}>
+          <div className={page.inner}>
+            <SectionHead heading="h1" title="Engineering ideas, made tangible." motif={2}>
+              A selection of professional, freelance, independent and academic work across AI
+              products, web and mobile apps, machine learning and data analysis. Detailed case studies explain the problem, design
+              choices and evidence behind selected projects.
+            </SectionHead>
           </div>
+        </div>
 
-          <div className="mt-12 flex flex-col gap-3 rounded-sm border border-white/10 bg-white/[0.025] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-            <div>
-              <h2 className="font-heading text-lg font-semibold text-white">
-                More of my engineering background
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-400">
-                The original portfolio remains available with experience, education and professional details.
-              </p>
+        <div className={styles.listBody}>
+          <div className={page.inner}>
+            <div className={styles.projects}>
+              {projects.map((project, index) => (
+                <Reveal
+                  key={project.slug}
+                  delay={index > 0 && index % 2 === 0 ? 80 : 0}
+                  className={
+                    index === 0 || (index === projects.length - 1 && index % 2 === 1)
+                      ? styles.projectLead
+                      : undefined
+                  }
+                >
+                  <ProjectCard project={project} heading="h2" />
+                </Reveal>
+              ))}
             </div>
-            <Link
-              href="/portfolio/index.html"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold text-blue-300 hover:text-white"
-            >
-              View original portfolio <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
           </div>
-        </Container>
-      </section>
+        </div>
+      </div>
     </PageLayout>
   );
 }
