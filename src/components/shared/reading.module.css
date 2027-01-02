@@ -1,0 +1,397 @@
+/* A page laid out for reading, which lessons and blog articles share: its opening, the text
+   column with figures beside it, and the notes held at the side. The page wrapper and shared
+   pieces are in src/components/shared/page.module.css. */
+
+/* ---------- Opening ---------- */
+
+.opening {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.title {
+  max-width: 58rem;
+  margin-top: 1.75rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 1.1rem;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+.readingTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.title h1 {
+  font-size: var(--text-title);
+  line-height: 1.04;
+}
+
+.intro {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.notice {
+  display: inline-flex;
+  margin-top: 1.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.8rem;
+  color: var(--ink-medium);
+  background: rgb(255 255 255 / 4%);
+  font-size: var(--text-small);
+}
+
+.notice[data-tone='review'] {
+  border-color: rgb(251 191 36 / 35%);
+  color: #fcd34d;
+  background: rgb(251 191 36 / 7%);
+}
+
+/* ---------- Reading ---------- */
+
+.body {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: clamp(4.5rem, 9vw, 8rem);
+}
+
+.columns {
+  --text: 44rem;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  align-items: start;
+  gap: 3.5rem 4.5rem;
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.reading {
+  min-width: 0;
+}
+
+/* Each block keeps its distance from the one before it. */
+.blocks > * + * {
+  margin-top: 1.75rem;
+}
+
+.lead {
+  max-width: var(--text);
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+}
+
+.paragraph {
+  max-width: var(--text);
+  color: var(--ink-medium);
+  line-height: 1.75;
+}
+
+.blocks > .heading {
+  max-width: var(--text);
+  margin-top: 4rem;
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.blocks > .subheading {
+  max-width: var(--text);
+  margin-top: 2.75rem;
+  font-size: var(--text-lead);
+  line-height: 1.3;
+}
+
+.blocks > .heading + *,
+.blocks > .subheading + * {
+  margin-top: 1rem;
+}
+
+.blocks > .heading:first-child,
+.blocks > .subheading:first-child {
+  margin-top: 0;
+}
+
+.list {
+  display: grid;
+  max-width: var(--text);
+  gap: 0.7rem;
+  counter-reset: item;
+}
+
+.list li {
+  position: relative;
+  padding-left: 1.9rem;
+  color: var(--ink-medium);
+  line-height: 1.65;
+  counter-increment: item;
+}
+
+ul.list li::before {
+  position: absolute;
+  top: 0.62em;
+  left: 0.25rem;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--color-brand-blue-bright);
+  border-radius: 50%;
+  content: '';
+}
+
+ol.list li::before {
+  position: absolute;
+  top: 0.18em;
+  left: 0;
+  color: var(--ink-weak);
+  content: counter(item);
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A point worth stopping on */
+.callout {
+  max-width: var(--text);
+  padding: 1.1rem 1.25rem 1.2rem 1.4rem;
+  border-left: 2px solid var(--color-brand-blue-bright);
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: linear-gradient(90deg, rgb(124 168 255 / 10%), rgb(124 168 255 / 0%) 85%);
+}
+
+.callout[data-tone='warning'] {
+  border-left-color: #fbbf24;
+  background: linear-gradient(90deg, rgb(251 191 36 / 10%), rgb(251 191 36 / 0%) 85%);
+}
+
+.callout h3 {
+  font-size: var(--text-large);
+  line-height: 1.35;
+}
+
+.callout p {
+  margin-top: 0.4rem;
+  color: var(--ink-medium);
+  line-height: 1.65;
+}
+
+/* ---------- References ---------- */
+
+.references {
+  max-width: var(--text);
+  margin-top: clamp(3.5rem, 7vw, 5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.references h2 {
+  font-size: var(--text-subheading);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.references ul {
+  margin-top: 0.75rem;
+}
+
+.references li {
+  padding: 0.5rem 0 0.9rem;
+}
+
+.references li + li {
+  border-top: 1px solid var(--hairline);
+}
+
+.references a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.references a:hover {
+  color: #fff;
+}
+
+.references a svg {
+  flex: none;
+}
+
+.references li p {
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  line-height: 1.6;
+}
+
+.references li p[data-publisher] {
+  margin-top: 0.2rem;
+  color: var(--ink-weak);
+  font-size: var(--text-caption);
+}
+
+/* ---------- Beside the text ---------- */
+
+/* Held in view on wide screens. If the window is too short to show all of it,
+   it scrolls on its own; the padding leaves room for a focus ring. */
+@media (min-width: 1024px) {
+  .aside {
+    position: sticky;
+    top: 6.5rem;
+    max-height: calc(100vh - 7.5rem);
+    margin: -0.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 18%) transparent;
+  }
+}
+
+.asideBlock + .asideBlock {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.asideBlock h2 {
+  font-size: var(--text-large);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.asideBlock p {
+  margin-top: 0.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+}
+
+/* What the lesson covers, as stops down a line */
+.points {
+  margin-top: 1.1rem;
+}
+
+.points li {
+  position: relative;
+  padding: 0 0 1.1rem 1.6rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.points li:last-child {
+  padding-bottom: 0;
+}
+
+.points li::before {
+  position: absolute;
+  top: 0.7rem;
+  bottom: -0.7rem;
+  left: calc(0.3rem - 0.5px);
+  width: 1px;
+  content: '';
+  background: rgb(124 168 255 / 28%);
+}
+
+.points li:last-child::before {
+  display: none;
+}
+
+.points li::after {
+  position: absolute;
+  top: 0.45rem;
+  left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--color-brand-blue-bright);
+  border-radius: 50%;
+  content: '';
+  background: #0b0d12;
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aside {
+    max-width: var(--text);
+    padding-top: 2rem;
+    border-top: 1px solid var(--hairline);
+  }
+}
+
+@media (max-width: 720px) {
+  .intro {
+    font-size: var(--text-large);
+  }
+
+  .lead {
+    font-size: var(--text-lead);
+  }
+
+  .blocks > .heading {
+    margin-top: 3rem;
+  }
+}
+
+/* A bold lead at the start of a list item, with the rest of the item in full-strength text. */
+.list li:has(> strong:first-child) {
+  color: var(--ink);
+}
+
+.list li > strong:first-child {
+  font-weight: 600;
+}
+
+/* Chapters: the notes sit on the left and stay in view, the text reads on the right. On a
+   narrow screen the notes come first, above the text. */
+.notesFirst > .aside {
+  order: -1;
+}
+
+@media (min-width: 1024px) {
+  .notesFirst {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 3.5rem 5rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .notesFirst > .aside {
+    padding: 0 0 2rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+}
+
+/* A line of code or a path shown under a step of a worked example. */
+.evidence {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  overflow-x: auto;
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 4%);
+  color: var(--ink);
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  font-weight: 400;
+  white-space: pre;
+}

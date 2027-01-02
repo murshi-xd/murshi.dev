@@ -1,65 +1,71 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import ProjectsPage from '@/app/projects/page';
-import { getCaseStudyProjects, getProjects } from '@/content/projects';
+import { getCaseStudyProjects, getProjects, projectCardText } from '@/content/projects';
 
 afterEach(cleanup);
 
 describe('ProjectsPage', () => {
   it('renders all selected projects from the validated content model', async () => {
-    expect(getProjects()).toHaveLength(7);
+    expect(getProjects()).toHaveLength(15);
 
     render(await ProjectsPage());
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Engineering ideas, made tangible.');
-    expect(screen.getByRole('heading', { name: 'Image Classification & Energy-Efficient Neural Networks' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Trip Duration Prediction' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'AutoML Studio' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'FitTalk — Conversational AI Assistant' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Image Classification with Transfer Learning' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'NYC Taxi Data Analysis' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Pizza Sales Analytics' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
+      getProjects().map((project) => projectCardText(project).title),
+    );
   });
 
   it('offers case-study pages only for projects with structured detail', async () => {
     expect(getCaseStudyProjects().map((project) => project.slug)).toEqual([
+      'saha-care',
+      'ai-agent-platform',
+      'mercantile',
+      'speech-to-text-evaluation',
+      'multilingual-knowledge-search',
+      'cloud-releases-as-code',
+      'geometry-aware-retrieval',
       'trip-duration-prediction',
       'automl-studio',
       'fittalk',
-      'pizza-sales-analytics',
+      'hotel-booking-cancellations',
+      'sculpt-pilates-club',
+      'pearl-and-oud',
+      'energy-efficient-neural-networks',
+      'image-classification-transfer-learning',
     ]);
 
     render(await ProjectsPage());
 
     const links = screen.getAllByRole('link', { name: 'Read case study' });
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(15);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/projects/saha-care',
+      '/projects/ai-agent-platform',
+      '/projects/mercantile',
+      '/projects/speech-to-text-evaluation',
+      '/projects/multilingual-knowledge-search',
+      '/projects/cloud-releases-as-code',
+      '/projects/geometry-aware-retrieval',
       '/projects/trip-duration-prediction',
       '/projects/automl-studio',
       '/projects/fittalk',
-      '/projects/pizza-sales-analytics',
+      '/projects/hotel-booking-cancellations',
+      '/projects/sculpt-pilates-club',
+      '/projects/pearl-and-oud',
+      '/projects/energy-efficient-neural-networks',
+      '/projects/image-classification-transfer-learning',
     ]);
   });
 
-  it('preserves repository links and protects new-tab navigation', async () => {
+  it('does not send visitors to the old portfolio page', async () => {
     render(await ProjectsPage());
 
-    const repositoryLinks = screen.getAllByRole('link', { name: /View repository/i });
-    const tripLink = repositoryLinks.find((link) =>
-      link.getAttribute('href')?.includes('NYC-taxi-eda-and-trip-duration-prediction'),
-    );
-    const autoMlLink = repositoryLinks.find((link) =>
-      link.getAttribute('href')?.endsWith('/AutoML'),
-    );
-
-    expect(tripLink).toBeDefined();
-    expect(tripLink).toHaveAttribute('target', '_blank');
-    expect(tripLink).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(autoMlLink).toHaveAttribute('href', 'https://github.com/murshi-xd/AutoML');
-  });
-
-  it('keeps the original portfolio available for background details', async () => {
-    render(await ProjectsPage());
-    expect(screen.getByRole('link', { name: /View original portfolio/i })).toHaveAttribute('href', '/portfolio/index.html');
+    expect(screen.queryByRole('link', { name: /original portfolio/i })).not.toBeInTheDocument();
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.getAttribute('href')).not.toMatch(/^\/portfolio\//);
+    }
+    expect(screen.queryByText(/original portfolio/i)).not.toBeInTheDocument();
   });
 });

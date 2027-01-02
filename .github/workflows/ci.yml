@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
+    # Every branch, so every pull request from this repository is checked.
     branches:
-      - 'feat/**'
-      - 'fix/**'
+      - '**'
 
 permissions:
   contents: read

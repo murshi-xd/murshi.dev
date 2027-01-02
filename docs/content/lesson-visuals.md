@@ -52,9 +52,7 @@ Use Recharts for numeric line, bar and area charts. Data is stored with the less
   "xKey": "input",
   "xLabel": "Example input",
   "yLabel": "1 = accepted, 0 = rejected",
-  "series": [
-    { "dataKey": "accepted", "label": "Schema accepted" }
-  ],
+  "series": [{ "dataKey": "accepted", "label": "Schema accepted" }],
   "data": [
     { "input": "Valid event", "accepted": 1 },
     { "input": "Missing date", "accepted": 0 },
@@ -68,8 +66,6 @@ Supported chart types are `line`, `bar` and `area`. A chart must include a title
 
 Every chart is accompanied by a `View chart data` table so the underlying values remain available to keyboard, screen-reader and text-only users. Charts use Recharts' accessibility layer and disable non-essential entrance animations.
 
-
-
 ## Editorial-grade visual blocks
 
 ### Layered architecture infographic
@@ -82,7 +78,7 @@ Supported accents are `blue`, `teal`, `green`, `violet`, `amber` and `rose`. Sup
 
 Use `interactive_diagram` when selecting a component materially improves understanding. Each node supplies a stable ID, title, short description, optional detail, icon, accent and canvas coordinates. Edges reference existing node IDs and are marked as `solid` or `dashed`.
 
-The React Flow renderer supports pan, zoom, a minimap, selected-node inspection and a mobile tap-to-inspect component list. Nodes are not draggable or connectable by learners. Keep a plain-language description and explanatory node details so the interaction is not the only source of information.
+The React Flow renderer draws a still picture: cards joined by curved wires, with selected-node inspection and a mobile tap-to-inspect component list. It does not pan or zoom and has no minimap, so the page scrolls past it. Nodes are not draggable or connectable by learners. Keep a plain-language description and explanatory node details so the interaction is not the only source of information.
 
 ### Process walkthrough
 
@@ -100,6 +96,12 @@ Use `math` for LaTeX expressions. Every formula requires a plain-language descri
 
 Code blocks render through Shiki on the server using a fixed language allow-list and a fixed theme. Code content remains text; it is never executed by the lesson renderer. Runnable exercises require a separate sandbox and explicit resource/security controls.
 
+## One look for every picture
+
+Architecture, interactive, process, concept and chart blocks are drawn like the project pictures: a soft flowing blue wash, a few white frosted cards with a wide pale edge, dark ink text, blue curved wires with white-ringed dots, and pill labels. The title and description sit on the page above the picture, with no small label over them. The values are the `--picture-*` tokens in `globals.css`; the rules are under “Pictures” at the end of `LessonVisuals.module.css`. Knowledge checks and practice are forms, not pictures, and keep the dark plate. A worked example is neither: it is written as ordinary chapter text.
+
+Keep a picture to about five cards with large text. Four concept cards sit two by two.
+
 ## Responsive and accessibility behaviour
 
 - Architecture cards reflow into a single-column layout for narrow screens; component cards use two columns where space allows.
@@ -113,15 +115,15 @@ Code blocks render through Shiki on the server using a fixed language allow-list
 
 ## Package choices
 
-| Package | Pinned version | Use |
-| --- | --- | --- |
-| `mermaid` | 12.4.1 | Text-defined technical diagrams |
-| `recharts` | 3.11.3 | Responsive SVG data charts |
-| `@xyflow/react` | 13.1.0 | Interactive node and edge architecture maps |
-| `motion` | 15.0.3 | Reduced-motion-aware staged transitions |
-| `shiki` | 4.6.1 | Server-side syntax highlighting |
-| `katex` | 0.19.4 | Mathematical notation |
-| `react-is` | 19.3.1 | Recharts peer dependency aligned with React 19 |
+| Package         | Pinned version | Use                                            |
+| --------------- | -------------- | ---------------------------------------------- |
+| `mermaid`       | 12.4.1         | Text-defined technical diagrams                |
+| `recharts`      | 3.11.3         | Responsive SVG data charts                     |
+| `@xyflow/react` | 13.1.0         | Interactive node and edge architecture maps    |
+| `motion`        | 15.0.3         | Reduced-motion-aware staged transitions        |
+| `shiki`         | 4.6.1          | Server-side syntax highlighting                |
+| `katex`         | 0.19.4         | Mathematical notation                          |
+| `react-is`      | 19.3.1         | Recharts peer dependency aligned with React 19 |
 
 The lesson visual renderer lazy-loads specialised components by block type. React Flow is not loaded for lessons without interactive diagrams; Recharts is not loaded when there is no chart; KaTeX styles load with math content. The global site stylesheet does not include the lesson-only visual styles.
 
@@ -129,11 +131,11 @@ The lesson visual renderer lazy-loads specialised components by block type. Reac
 
 The `lesson-media` bucket is provisioned in Supabase through a versioned migration. Its current configuration is:
 
-| Setting | Value |
-| --- | --- |
-| Bucket name | `lesson-media` |
-| Public bucket | Enabled (public teaching assets only) |
-| File size limit | 10 MB |
+| Setting            | Value                                                 |
+| ------------------ | ----------------------------------------------------- |
+| Bucket name        | `lesson-media`                                        |
+| Public bucket      | Enabled (public teaching assets only)                 |
+| File size limit    | 10 MB                                                 |
 | Allowed MIME types | `image/jpeg`, `image/png`, `image/webp`, `image/avif` |
 
 Upload assets using stable, descriptive paths such as `ai-engineering-foundations/request-lifecycle.webp`. Copy that path into the lesson's `assetPath` field.
@@ -153,7 +155,6 @@ If a future authenticated authoring interface needs to upload files, implement a
 CMS changes use the existing 60-second content revalidation window. Adding a new block type or changing the renderer still requires a code deployment.
 
 Every visual block is validated by the lesson Zod schema before rendering. Lesson data cannot supply arbitrary React components, callbacks or executable JavaScript. Architecture, diagram and infographic blocks use constrained icon, accent and connector enums. Interactive graph edges must reference known node IDs.
-
 
 ### Architecture infographic
 
@@ -225,7 +226,7 @@ Supported variants are `layered` and `pipeline`. Layer count is bounded from two
 
 Use `interactive_diagram` for node-based system maps. Nodes include their own positions, descriptions, detail text and accent. Edges must reference existing node IDs and use either solid or dashed styles.
 
-The renderer uses `@xyflow/react` for pan, zoom, fit-to-view, minimap, controls and node selection. Selecting a node opens a text inspector below the canvas. Nodes are intentionally not draggable or editable by learners; the graph is an explanatory model, not a diagram editor. React Flow attribution remains visible.
+The renderer uses `@xyflow/react` for layout, fit-to-view, curved wires and node selection. A wire leaves and arrives on the sides that face each other, so place nodes left to right or top to bottom and keep to six or fewer. Selecting a node opens a text inspector below the canvas. Nodes are intentionally not draggable or editable by learners; the graph is an explanatory model, not a diagram editor. React Flow attribution remains visible.
 
 Keep the node count small enough to remain readable on mobile. Provide short node descriptions and a useful detail for each node. The surrounding text description remains visible even if the interactive canvas cannot load.
 
@@ -254,3 +255,30 @@ All lesson code blocks are rendered with Shiki on the server. The supported less
 - Include at least one accessible description and explanatory prose for each complex visual.
 - Don't use animation as decoration; it should reveal sequence, relationship or state.
 - Static architecture and infographic blocks render responsively without requiring a canvas. Interactive graphs are an enhancement, not the sole source of information.
+
+## Scene: one fixed drawing
+
+`scene` is a picture of one moment: a screen on the left showing what happens (up to four rows: something you typed, a reply, a status or a note) and, on the right, one named point for each row, joined to it by a wire. It is drawn as a single 960 × 640 drawing from the same parts as the project pictures and scaled as a whole, so a phone shows the same picture as a desktop, only smaller, and nothing reflows.
+
+The limits are there so every line fits inside the drawing: a row holds at most 30 characters, a point's label 14 and its text 22, and there is one point for each row. Anything longer belongs in the text under the picture. Write `about` as the sentence read out in place of the drawing. Use a scene when the picture shows the thing itself; if it would only be text in boxes, write a list.
+
+## Drawing and bars: the other fixed pictures
+
+`drawing` and `bars` are drawn the same way as `scene`: one 960 by 640 image that scales as a whole, so a phone shows the same picture as a desktop.
+
+- `drawing` places up to eight cards on a grid (`col` 1 to 4, `row` 1 to 5, optional `span`) and joins them with `wires`. Use it for layers, a route, a tree, or numbered steps (`step`). Mark the one card that matters most with `accent`.
+- `bars` shows two to six values side by side, with `measure` naming what is counted.
+
+A card may also hold:
+
+- `icon`: one of the names in `src/components/learning/drawing-icon-names.ts`. It sits beside the label, or above it on a narrow card. A card has an icon or a `step`, not both.
+- `value` and `unit`: a big number with a few words beside it.
+- `rows`: a small table of up to five lines, a name on the left and its value on the right.
+- `tag`: a small pill for a status or a short figure.
+- `rowSpan`: how many grid rows the card covers. A card with a table usually needs two or three.
+
+Label sample figures as such in the card's `note` or the caption.
+
+Each card holds a short `label` and one short `note` on a single line. `problems()` in `src/components/learning/drawing-layout.ts` reports any line too long for its card, and the chapter tests fail if it finds one. Put detail that does not fit into the paragraph beside the picture, not into the card.
+
+Prefer these over `architecture`, `interactive_diagram`, `process_flow`, `infographic` and `chart`, which rearrange themselves on small screens.

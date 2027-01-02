@@ -1,0 +1,314 @@
+/* The page language every redesigned page shares: the wrapper, the content width, how a
+   section opens, and the small text pieces. Shared tokens are in src/app/globals.css. */
+
+.page {
+  --ink: var(--color-brand-off-white);
+  --ink-medium: var(--color-ink-medium);
+  --ink-weak: var(--color-ink-weak);
+  --hairline: var(--color-border);
+  --edge: 1.5rem;
+
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+/* Element defaults. The whole selector sits inside :where(), so it carries no weight and
+   any class rule wins over it, whichever stylesheet happens to load first. */
+:where(.page) :where(h1, h2, h3, p, ol, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.page) :where(ol, ul) {
+  list-style: none;
+}
+
+:where(.page) :where(h1, h2) {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+:where(.page) :where(h3) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.inner {
+  width: 100%;
+  max-width: calc(77.5rem + 2 * var(--edge));
+  margin: 0 auto;
+  /* Sides only: the element's own class decides any space above and below. */
+  padding-inline: var(--edge);
+}
+
+/* The moving lines behind the homepage's first and last sections */
+/* The moving background. It runs past both sides of its section, which must clip it, so
+   the blur has no faint edge there. The glow is blurred until no drawn line shows; the
+   streaks over it are only softened. */
+.field {
+  position: absolute;
+  z-index: -1;
+  inset: 0 -32px;
+  pointer-events: none;
+}
+
+.fieldGlow,
+.fieldStreaks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fieldGlow {
+  filter: blur(6px);
+}
+
+.fieldStreaks {
+  filter: blur(2.5px);
+}
+
+/* ---------- Sections ---------- */
+
+/* A link to a section puts its heading where a page's own heading sits when it opens. */
+.section {
+  --space: clamp(4.5rem, 9vw, 8rem);
+
+  position: relative;
+  padding: var(--space) 0;
+  scroll-margin-top: calc(var(--opening-top) - var(--jump-top) - var(--space));
+}
+
+.head {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.head h1 {
+  max-width: 14em;
+  font-size: var(--text-display);
+  line-height: 1.02;
+}
+
+.head h2 {
+  max-width: 17em;
+  font-size: var(--text-title);
+  line-height: 1.08;
+}
+
+.headText {
+  max-width: var(--measure);
+  margin-top: 1.1rem;
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.head h1 + .headText {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+}
+
+/* The soft sheets of light beside a heading. Blurred, like the moving background, and
+   faded out at every side so the blur has no edge. */
+.motif {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: min(52%, 40rem);
+  height: max(120%, 13rem);
+  transform: translateY(-50%);
+  filter: blur(5px);
+  mask-image:
+    linear-gradient(to left, transparent, #000 14%, transparent 94%),
+    linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+
+/* A heading on the left and what belongs to it on the right, under a line */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 1.5rem 4.5rem;
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.split h2 {
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+
+/* A page that is only an opening: nothing found here, or something went wrong */
+.solo {
+  display: grid;
+  min-height: 65vh;
+  align-items: center;
+  padding: clamp(4.5rem, 9vw, 8rem) 0;
+}
+
+.solo .head {
+  margin-bottom: 0;
+}
+
+/* ---------- Small pieces ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 2.25rem;
+}
+
+.moreLink,
+.quietLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-base);
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.moreLink {
+  color: var(--ink);
+}
+
+.quietLink {
+  color: var(--ink-medium);
+}
+
+.moreLink svg,
+.quietLink svg {
+  transition: transform 0.2s ease;
+}
+
+/* A link lights up when pointed at; so does one that sits inside a larger link. */
+a.moreLink:hover,
+a.quietLink:hover,
+a:hover .moreLink {
+  color: #fff;
+}
+
+a.moreLink:hover svg,
+a:hover .moreLink svg {
+  transform: translate(2px, -2px);
+}
+
+/* The way back to the page above this one */
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.back svg {
+  transition: transform 0.2s ease;
+}
+
+.back:hover {
+  color: #fff;
+}
+
+.back:hover svg {
+  transform: translateX(-3px);
+}
+
+/* Whether something can be read yet */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: rgb(255 255 255 / 4%);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.status::before {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  content: '';
+}
+
+.status[data-state='available'] {
+  border-color: rgb(98 222 190 / 35%);
+  color: #8fe9cf;
+  background: rgb(98 222 190 / 8%);
+}
+
+.status[data-state='available']::before {
+  background: currentcolor;
+}
+
+.sectionAction {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.tags li {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: rgb(255 255 255 / 4%);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+}
+
+@media (max-width: 960px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .motif {
+    display: none;
+  }
+
+  .section {
+    --space: 3.5rem;
+  }
+
+  .head h2 {
+    font-size: 1.75rem;
+  }
+
+  .headText {
+    font-size: var(--text-large);
+  }
+}
+
+@media (max-width: 520px) {
+  .page {
+    --edge: 1.25rem;
+  }
+}

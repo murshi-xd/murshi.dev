@@ -2,9 +2,14 @@
 
 ## Project
 
-- Supabase project: `murshi-dev`
-- Project reference: `hjzscuplpuxfdadnzksj`
-- Region: `eu-west-2` (London)
+| Environment | Supabase project | Project reference | Used by |
+| --- | --- | --- | --- |
+| Production | `murshi-dev` | `hjzscuplpuxfdadnzksj` | `murshi.dev` (Vercel Production) |
+| Development | `murshi-dev-local` | `pgucnzwaeedirxtfpmjx` | Local development and Vercel Preview |
+
+Despite its name, `murshi-dev` is the **production** project.
+
+- Region: `eu-west-2` (London) for both
 - Database: PostgreSQL 17
 
 The CMS foundation creates a content data model, imports the existing structured content, and connects the public Next.js pages through a server-side content adapter. It does not add an admin dashboard, learner accounts, enrolment, or a public write API.
@@ -82,7 +87,7 @@ Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` co
 
 ### Project
 
-`content` contains optional `context`, `repositoryUrl`, and `caseStudy`. A case study preserves the existing introduction, challenge, approach, architecture, evidence, limitations and takeaway fields. Do not add performance or business metrics unless independently verified.
+`content` contains optional `context`, `repositoryUrl`, `website` (`label` and `url`, for a project whose code is not public), and `caseStudy`. A case study preserves the existing introduction, challenge, approach, architecture, evidence, limitations and takeaway fields. Do not add performance or business metrics unless independently verified.
 
 ### Resource
 
@@ -90,7 +95,11 @@ Set `content_type = 'lesson'` and `parent_id` to the owning course. `content` co
 
 ### Profile
 
-`content` contains the existing professional profile shape: experience, skill groups, impact, education, certifications, development courses, memberships and coding profile.
+`content` contains the existing professional profile shape: experience, skill groups, impact, education, certifications, development courses, memberships and coding profile. An impact entry may include an optional `story`.
+
+### Updating projects and the profile
+
+The website reads projects and the profile from the database. The files in `src/content` are only used when no database is configured, so a change to `projects.ts` or `profile.ts` does not show until the database is updated too. Print the SQL with `node scripts/create-projects-sql.mjs`, read it, and run it in the SQL editor: development first, production only after approval. It overwrites edits made to those records in the dashboard, and archives the projects listed in the script's `removedProjects`. Add a project's slug there when you remove it from `projects.ts`.
 
 ## Status and publishing rules
 
@@ -153,10 +162,47 @@ Set these variables for a local environment using `.env.local` or in Vercel:
 | `NEXT_PUBLIC_SUPABASE_URL` | Project API URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public API key used with database RLS |
 
-The Supabase URL and publishable key are configured in Vercel Preview for `feat/seo-aeo-production` only. Production and `main` environment variables have not been changed. No secret/service-role key is used by the site.
+Where each environment gets its values (as of 2027-01-01):
+
+- **Local:** `.env.local` holds the development project's values. Git ignores this file.
+- **Vercel Preview:** uses the development project for all branches, except `feat/full-source-curriculum` and `feat/seo-aeo-production`. Those two merged branches have older branch-specific values that point to production.
+- **Vercel Production:** uses the production project.
+
+Use only the publishable key. No secret/service-role key is used by the site.
+
+The development project was copied from production on 2027-01-01, including draft and archived content. The two do not sync: changes made in one do not appear in the other. Try content and schema changes in development first.
 
 For now, manage records through the Supabase Dashboard Table Editor using the project owner account. This is not an application admin interface; no website authoring route or author login has been enabled. Public roles have no write permissions.
 
 ## Migrations
 
-Schema and content changes are versioned under `supabase/migrations/` and applied to the `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
+Schema and content changes are versioned under `supabase/migrations/` and applied to the production `murshi-dev` project. The initial schema, private revision policy, content seed and course-outline read policy are recorded as separate migrations. Apply future changes through reviewed migrations, not ad-hoc production SQL. Keep the database and repository migration history aligned.
+
+Two migrations are not yet recorded in either project's migration history, so `supabase db push` would try to apply both:
+
+- `20261230140600_editorial_display_titles.sql` updates titles and descriptions. Production already contains some of this text, so check for later wording edits and test in development before applying it.
+- `20270101203000_sync_curriculum_schema_with_production.sql` records schema changes both projects already have. It is safe to re-run.
+
+## Chapter view counter
+
+`public.chapter_view_totals` holds views and unique visitors for each chapter and day. `public.chapter_view_visitors` holds that day's visitor codes only. Neither is reachable through the public API. The server calls `record_chapter_view`, which accepts a call only with `VIEW_COUNTER_SECRET`.
+
+To set it up for a database:
+
+1. Apply the migration `20270102190000_chapter_view_counter.sql`.
+2. Run `node scripts/create-view-counter-secret.mjs` and run the SQL it prints in that database.
+3. For Vercel, add `VIEW_COUNTER_SECRET` to the environment that uses that database. Use a different secret for production.
+
+Apply `20270102200000_chapter_view_total.sql` too: it lets the site read a chapter’s total reads, shown beside its reading time and refreshed once a minute. A read is sent only after the chapter has been on screen for 5 seconds and scrolled, and the shown number counts each reader once per day.
+
+Without the secret the site counts nothing. A unique visitor is per chapter per day: one person on three days counts three times, and people sharing a network and browser type may count once. Bot filtering is basic, so treat the numbers as close, not exact.
+
+Totals by chapter:
+
+```sql
+select course_slug, lesson_slug, sum(views) as views, sum(visitors) as daily_visitors
+from public.chapter_view_totals
+group by 1, 2
+order by views desc;
+```
+

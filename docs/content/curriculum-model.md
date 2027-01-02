@@ -82,6 +82,8 @@ For a published chapter, `lesson_content` should contain the lesson fields expec
 
 The chapter's title, summary, slug, ordering and status are separate editable columns. The application reads only chapters whose status is `published` as public lessons.
 
+A published chapter must also have a `summary`; the production build fails if a published lesson is incomplete. Chapter slugs are unique only within a module, but lesson addresses contain only the course and chapter. Before publishing, make sure no other chapter in the course has the same slug, or only the first one in course order can be opened. One clash exists today: `topic-01-fanout-on-write-versus-fanout-on-read` in two System Design & Architecture modules.
+
 ## Editing in Supabase
 
 Until an application authoring dashboard is built, use the Supabase Dashboard Table Editor with an owner/editor account:

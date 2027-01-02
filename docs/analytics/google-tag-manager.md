@@ -15,7 +15,7 @@ The GA4 Measurement ID belongs in the owner-managed Google Tag Manager workspace
 - Rejecting analytics prevents the container from being loaded on later visits.
 - Withdrawing consent after the container has already loaded updates consent to denied and stops the application's manual route page views. A loaded third-party script cannot be reliably unloaded from the current page.
 - Advertising consent remains denied in the website integration.
-- The choice is saved in local browser storage and can be changed from the footer's Cookie settings control.
+- The choice is saved in local browser storage and can be changed from the Cookie settings control on the cookie notice, which the footer links to.
 - App Router path changes emit manual `page_view` events only while the saved preference is accepted.
 
 ## Required remote GTM controls
@@ -28,6 +28,8 @@ The repository cannot inspect or publish the owner's remote GTM workspace. Befor
 5. Configure the GA4 Google tag's initial page view exactly once. Disable browser-history enhanced-measurement page views if manual App Router page views are enabled, to avoid duplicate virtual page views.
 6. Use GTM Preview / Tag Assistant and GA4 DebugView to test first visit, accept, reject, route changes, withdrawal and a subsequent reload.
 7. Review GA4 data retention, data-sharing settings, data-region options where available, and the applicable Google contractual terms.
+
+The Content Security Policy in `src/lib/security-headers.ts` allows only the Google hosts that GTM, GA4 and GTM preview mode need. A new tag that uses another host will be blocked until that host is reviewed and added.
 
 Do not add a second hard-coded `gtag.js` snippet or a separate analytics plugin. GTM is the single tag-loading mechanism.
 

@@ -1,0 +1,49 @@
+/* A labelled piece of code, in a lesson or a blog article. The class names are global because
+   the highlighted code arrives as ready-made HTML. */
+
+:global(.lesson-code-figure) {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: 12px;
+  background: #0b0d12;
+}
+:global(.lesson-code-figure) figcaption {
+  display: flex;
+  min-height: 43px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 15px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  color: var(--color-ink-medium);
+  font-size: var(--text-caption);
+  font-weight: 650;
+}
+:global(.lesson-code-figure) figcaption span {
+  color: var(--color-ink-weak);
+  font-family: var(--font-code);
+  font-size: var(--text-tiny);
+}
+:global(.lesson-code-highlight) {
+  overflow-x: auto;
+  padding: 15px;
+  font-size: var(--text-caption);
+  line-height: 1.7;
+}
+:global(.lesson-code-highlight) pre {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+  background: transparent !important;
+}
+:global(.lesson-code-figure) > pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 15px;
+  color: #e0e8ff;
+  font-size: var(--text-caption);
+  line-height: 1.7;
+}
+:global(.lesson-code-highlight) code {
+  font-family: var(--font-code);
+}

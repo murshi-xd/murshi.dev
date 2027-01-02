@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import CourseDetailPage from '@/app/courses/[slug]/page';
 import { generateMetadata as generateLessonMetadata } from '@/app/courses/[slug]/lessons/[lessonSlug]/page';
 import { getCourseBySlug, getCourses } from '@/content/courses';
-import { loadPublicLessons } from '@/content/cms-readers';
+import { loadPublicLessonRefs } from '@/content/cms-readers';
 import sitemap from '@/app/sitemap';
 
 afterEach(cleanup);
@@ -44,7 +44,7 @@ describe('normalized curriculum routes', () => {
   });
 
   it('does not expose legacy lesson fixtures as public lessons when Supabase is absent', async () => {
-    expect(await loadPublicLessons()).toEqual([]);
+    expect(await loadPublicLessonRefs()).toEqual([]);
   });
 
   it('keeps an un-authored chapter route out of indexing', async () => {

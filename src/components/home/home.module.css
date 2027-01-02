@@ -1,0 +1,742 @@
+/* Homepage sections. The page wrapper, section openings and shared pieces are in
+   src/components/shared/page.module.css; tokens are in src/app/globals.css. */
+
+/* ---------- First screen ---------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: min(calc(100svh - 84px), 54rem);
+  align-items: center;
+  /* Open below, so the light can run on into the next section. */
+  overflow-x: clip;
+}
+
+.heroField {
+  /* Runs on under the start of the next section and fades slowly, so the two blend. */
+  bottom: -16rem;
+  mask-image: linear-gradient(
+    to top,
+    transparent,
+    rgb(0 0 0 / 45%) 22%,
+    #000 42%,
+    rgb(0 0 0 / 70%) 62%,
+    transparent 90%
+  );
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: center;
+  gap: 3rem 4rem;
+  padding-top: 2.5rem;
+  padding-bottom: 3rem;
+}
+
+.heroCopy h1 {
+  font-size: clamp(3rem, 6.6vw, 5.5rem);
+  line-height: 0.98;
+}
+
+.heroLine {
+  margin-top: 0.6rem;
+  color: var(--ink-weak);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.heroPosition {
+  max-width: var(--measure-narrow);
+  margin-top: 2rem;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+
+/* The four plates */
+.stack {
+  position: relative;
+  width: 100%;
+  max-width: var(--measure-narrow);
+  justify-self: end;
+}
+
+.stackLabel {
+  color: var(--ink-weak);
+  font-size: var(--text-caption);
+}
+
+.stackBody {
+  display: grid;
+  grid-template-columns: 54% minmax(0, 1fr);
+  margin: 0.75rem 0;
+}
+
+.stackArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.layers {
+  position: relative;
+}
+
+.layer {
+  position: absolute;
+  right: 0;
+  left: 0.75rem;
+  transform: translateY(-50%);
+}
+
+.layerTitle {
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  animation: label-lit 8s infinite both;
+}
+
+.layerDetail {
+  margin-top: 0.2rem;
+  color: var(--ink-weak);
+  font-size: var(--text-micro);
+  line-height: 1.4;
+}
+
+.lit {
+  opacity: 0;
+  animation: plate-lit 8s infinite both;
+}
+
+.pulse {
+  filter: drop-shadow(0 0 6px rgb(110 155 255));
+  animation: pulse-fall 8s infinite both;
+}
+
+/* Pointing at a label lights its plate, and holds the rest still. */
+.stack:has(.layer:hover) :is(.lit, .layerTitle, .pulse) {
+  animation: none;
+}
+
+.stack:has(.layer:hover) .pulse {
+  opacity: 0;
+}
+
+.stack:has(.layer[data-layer='0']:hover) .lit[data-layer='0'],
+.stack:has(.layer[data-layer='1']:hover) .lit[data-layer='1'],
+.stack:has(.layer[data-layer='2']:hover) .lit[data-layer='2'],
+.stack:has(.layer[data-layer='3']:hover) .lit[data-layer='3'] {
+  opacity: 1;
+}
+
+.layer:hover .layerTitle {
+  color: #fff;
+}
+
+@keyframes plate-lit {
+  0%,
+  2% {
+    opacity: 0;
+  }
+
+  7%,
+  21% {
+    opacity: 1;
+  }
+
+  27%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes label-lit {
+  0%,
+  2%,
+  27%,
+  100% {
+    color: var(--ink-medium);
+  }
+
+  7%,
+  21% {
+    color: #fff;
+  }
+}
+
+@keyframes pulse-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  4%,
+  18% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  27%,
+  43% {
+    transform: translateY(100px);
+  }
+
+  52%,
+  68% {
+    transform: translateY(200px);
+  }
+
+  77%,
+  94% {
+    transform: translateY(300px);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(300px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    min-height: 0;
+  }
+
+  .heroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3rem;
+    padding-top: 2rem;
+  }
+
+  .stack {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 520px) {
+  .stackBody {
+    grid-template-columns: 46% minmax(0, 1fr);
+  }
+
+  .layerTitle {
+    font-size: var(--text-caption);
+  }
+
+  .layerDetail {
+    display: none;
+  }
+}
+
+/* ---------- About ---------- */
+
+/* ---------- About ---------- */
+
+/* A short introduction; the About page has the rest. */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: start;
+  gap: 2rem 5rem;
+}
+
+.aboutText {
+  max-width: var(--measure);
+  color: var(--ink-medium);
+  font-size: var(--text-large);
+  line-height: 1.65;
+}
+
+.aboutNow {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--hairline);
+}
+
+.aboutNow p {
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+}
+
+.aboutNow h3 {
+  margin: 0.25rem 0;
+  font-size: var(--text-lead);
+}
+
+.aboutMore {
+  margin-top: 2rem;
+}
+
+/* ---------- Learning paths ---------- */
+
+.paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.5rem 2rem;
+}
+
+.path {
+  display: block;
+  --tone: 124 168 255;
+}
+
+.path[data-tone='1'] {
+  --tone: 96 208 244;
+}
+
+.path[data-tone='2'] {
+  --tone: 164 152 255;
+}
+
+.path[data-tone='3'] {
+  --tone: 98 222 190;
+}
+
+.pathMap {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  align-content: center;
+  padding: 1.5rem clamp(1.25rem, 4cqw, 2.5rem);
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse 70% 80% at 85% 100%, rgb(var(--tone) / 26%), transparent 70%),
+    radial-gradient(ellipse 60% 60% at 0% 0%, rgb(var(--tone) / 10%), transparent 70%), #0e121c;
+  container-type: inline-size;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.path:hover .pathMap {
+  border-color: rgb(var(--tone) / 45%);
+  transform: translateY(-3px);
+}
+
+.pathIcon {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  color: rgb(var(--tone));
+}
+
+.route {
+  --shift: clamp(1.25rem, 9cqw, 3.75rem);
+  --gap: 1rem;
+
+  display: grid;
+  gap: var(--gap);
+}
+
+.route li {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - var(--step) * var(--shift));
+  margin-left: calc(var(--step) * var(--shift));
+  padding: 0.6rem 1.05rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.8rem;
+  color: var(--ink);
+  background: rgb(255 255 255 / 8%);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 4%);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.3;
+  backdrop-filter: blur(6px);
+}
+
+/* The elbow from the step above, and the dot where it lands. */
+.route li + li::before {
+  position: absolute;
+  bottom: 50%;
+  left: calc(1.1rem - var(--shift));
+  width: calc(var(--shift) - 1.1rem);
+  height: calc(50% + var(--gap) + 1px);
+  border-bottom: 1.5px solid rgb(var(--tone) / 80%);
+  border-left: 1.5px solid rgb(var(--tone) / 80%);
+  border-bottom-left-radius: 0.6rem;
+  content: '';
+}
+
+.route li::after {
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  content: '';
+  background: rgb(var(--tone));
+  box-shadow: 0 0 0 3px #10141f;
+  transform: translateY(-50%);
+}
+
+.pathText {
+  padding: 1.5rem 0.25rem 0;
+}
+
+.pathText h3 {
+  font-size: var(--text-subheading);
+  line-height: 1.2;
+}
+
+.pathLevel {
+  margin-top: 0.3rem;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+.pathAbout {
+  max-width: var(--measure-narrow);
+  margin-top: 0.75rem;
+  color: var(--ink-medium);
+}
+
+.pathMore {
+  margin-top: 0.5rem;
+}
+
+.pathsFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.pathsFoot p {
+  font-size: var(--text-lead);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Impact ---------- */
+
+/* A soft light behind the results. It fades out before every edge, so no band shows. */
+.impactSection {
+  isolation: isolate;
+}
+
+.impactSection::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 42% at 72% 42%, rgb(37 99 235 / 24%), transparent 100%),
+    radial-gradient(ellipse 48% 34% at 20% 64%, rgb(37 99 235 / 15%), transparent 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.impact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3rem;
+}
+
+.impact > li {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.figure {
+  font-size: clamp(4rem, 8vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+/* White that cools to the brand's light blue. Plain text colour where a reader sets their own. */
+@media (forced-colors: none) {
+  .impact .figure {
+    background: linear-gradient(to bottom, #fff 30%, var(--color-brand-blue-bright) 105%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.impactName {
+  margin-top: 0.75rem;
+  font-size: var(--text-lead);
+}
+
+.bars {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-caption);
+}
+
+.bar {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+}
+
+.bar[data-after] {
+  margin-top: 0.5rem;
+  background: linear-gradient(to right, #3f7bff, #7ca8ff);
+  box-shadow: 0 0 18px rgb(63 123 255 / 55%);
+}
+
+.impactDetail {
+  margin-top: 1.25rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+}
+
+.impact .storyOpen {
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+.story {
+  min-height: 0;
+  flex: 1;
+  padding: 1.5rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink-medium);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.story:focus-visible {
+  outline-offset: -3px;
+}
+
+.storyFigure {
+  color: var(--color-brand-off-white);
+  font-size: 3.5rem;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.storyName {
+  margin-top: 0.5rem;
+  color: var(--color-brand-off-white);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.story h3 {
+  margin: 2rem 0 0.5rem;
+  color: var(--color-brand-off-white);
+  font-size: var(--text-large);
+}
+
+.story ol {
+  display: grid;
+  gap: 0.85rem;
+  counter-reset: step;
+}
+
+.story ol li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  counter-increment: step;
+}
+
+.story ol li::before {
+  color: var(--color-brand-blue-bright);
+  font-variant-numeric: tabular-nums;
+  content: counter(step);
+}
+
+.storyIncludes {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.storyIncludes li {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.storySkills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.storySkills li {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--color-brand-off-white);
+  font-size: var(--text-small);
+}
+
+/* ---------- Closing ---------- */
+
+/* With the footer it fills the window, so a link to it shows this section and nothing above it. */
+.closing {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: calc(100svh - var(--footer-height));
+  align-items: center;
+  overflow: hidden;
+  --space: clamp(6rem, 13vw, 11rem);
+  padding: var(--space) 0;
+  scroll-margin-top: calc(-1 * var(--jump-top));
+  text-align: center;
+}
+
+.closing::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  /* Gone before the section ends, so the footer shares its background. */
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgb(37 99 235 / 22%), transparent 100%);
+}
+
+/* The light runs behind the words and is gone before the footer. */
+.closingField {
+  mask-image: linear-gradient(to bottom, transparent 12%, #000 36%, #000 86%, transparent);
+}
+
+.closing h2 {
+  max-width: 12em;
+  margin: 0 auto;
+  font-size: var(--text-display);
+  line-height: 1.02;
+}
+
+.closingText {
+  max-width: var(--measure-narrow);
+  margin: 1.5rem auto 0;
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.closingActions {
+  justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .impact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .closingText {
+    font-size: var(--text-large);
+  }
+
+  .paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A path is its title, one line and its link; the drawing is on the Learn page. */
+  .pathMap,
+  .pathAbout {
+    display: none;
+  }
+
+  .paths {
+    gap: 0;
+  }
+
+  .pathText {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .pathText h3 {
+    font-size: var(--text-lead);
+  }
+
+  .pathsFoot {
+    margin-top: 0;
+  }
+
+  /* Large text steps down; reading text stays at 17px. */
+  .heroCopy h1 {
+    font-size: 2.5rem;
+  }
+
+  .heroLine {
+    font-size: var(--text-subheading);
+  }
+
+  .heroPosition,
+  .pathsFoot p {
+    font-size: var(--text-large);
+  }
+
+  /* Two results a row. The bars are left out: the line below them gives the same numbers. */
+  .impact {
+    gap: 1.75rem 1.25rem;
+  }
+
+  .impact > li {
+    padding-top: 1rem;
+  }
+
+  .figure {
+    font-size: 2.5rem;
+  }
+
+  .impactName {
+    margin-top: 0.4rem;
+    font-size: var(--text-base);
+    line-height: 1.3;
+  }
+
+  .bars {
+    display: none;
+  }
+
+  .impactDetail {
+    margin-top: 0.5rem;
+    font-size: var(--text-caption);
+    line-height: 1.45;
+  }
+
+  .impact .storyOpen {
+    margin-top: 0.25rem;
+    font-size: var(--text-caption);
+  }
+
+  .closing {
+    --space: 5rem;
+
+    text-align: left;
+  }
+
+  .closing h2,
+  .closingText {
+    margin-inline: 0;
+  }
+
+  .closing h2 {
+    font-size: 2rem;
+  }
+
+  .closingActions {
+    justify-content: flex-start;
+  }
+}

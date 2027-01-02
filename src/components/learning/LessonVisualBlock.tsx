@@ -12,7 +12,6 @@ type VisualBlock = Extract<LessonBlock, {
     | 'interactive_diagram'
     | 'process_flow'
     | 'infographic'
-    | 'worked_example'
     | 'knowledge_check'
     | 'practice';
 }>;
@@ -41,10 +40,6 @@ const Chart = dynamic(
   () => import('./LessonChart').then((module) => module.LessonChart),
   { ssr: false, loading: () => <p className="lesson-visual-state" role="status">Loading chart…</p> },
 );
-const WorkedExample = dynamic(
-  () => import('./LessonWorkedExample').then((module) => module.LessonWorkedExample),
-  { loading: () => <p className="lesson-visual-state" role="status">Loading worked example…</p> },
-);
 const KnowledgeCheck = dynamic(
   () => import('./LessonKnowledgeCheck').then((module) => module.LessonKnowledgeCheck),
   { ssr: false, loading: () => <p className="lesson-visual-state" role="status">Loading knowledge check…</p> },
@@ -68,8 +63,6 @@ export function LessonVisualBlock({ block }: { block: VisualBlock }) {
       return <Diagram title={block.title} description={block.description} source={block.source}/>;
     case 'chart':
       return <Chart block={block}/>;
-    case 'worked_example':
-      return <WorkedExample block={block}/>;
     case 'knowledge_check':
       return <KnowledgeCheck block={block}/>;
     case 'practice':

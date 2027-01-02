@@ -35,18 +35,18 @@ export function LessonDiagram({ title, description, source }: LessonDiagramProps
             curve: 'basis',
           },
           themeVariables: {
-            background: '#10151f',
-            primaryColor: '#172a43',
+            background: '#0d1018',
+            primaryColor: '#161a24',
             primaryTextColor: '#f8fafc',
-            primaryBorderColor: '#60a5fa',
+            primaryBorderColor: '#7ca8ff',
             lineColor: '#38bdf8',
-            secondaryColor: '#152235',
-            tertiaryColor: '#1b2636',
-            mainBkg: '#172a43',
-            nodeBorder: '#60a5fa',
-            clusterBkg: '#151e2b',
+            secondaryColor: '#10131b',
+            tertiaryColor: '#161a24',
+            mainBkg: '#161a24',
+            nodeBorder: '#7ca8ff',
+            clusterBkg: '#10131b',
             clusterBorder: '#475569',
-            edgeLabelBackground: '#10151f',
+            edgeLabelBackground: '#0d1018',
             fontFamily: 'Inter, Segoe UI, sans-serif',
           },
         });
@@ -88,7 +88,9 @@ export function LessonDiagram({ title, description, source }: LessonDiagramProps
           />
         ) : (
           <p className="lesson-visual-state" role="status">
-            {failed ? 'This diagram could not be rendered. The description above explains the concept.' : 'Rendering diagram…'}
+            {failed
+              ? 'This diagram could not be rendered. The description above explains the concept.'
+              : 'Rendering diagram…'}
           </p>
         )}
       </div>

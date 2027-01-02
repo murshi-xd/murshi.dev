@@ -1,0 +1,394 @@
+/* Project pictures, project cards, the Projects page and case studies.
+   The page wrapper and shared pieces are in src/components/shared/page.module.css. */
+
+/* ---------- The picture ---------- */
+
+.cover {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 10%),
+    0 30px 80px -40px var(--glow);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.cover svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+}
+
+/* ---------- Project cards ---------- */
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4.5rem 2rem;
+}
+
+.projectLead {
+  grid-column: 1 / -1;
+}
+
+.project {
+  position: relative;
+}
+
+.projectLead .project {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+}
+
+/* Only a card that opens something lifts when pointed at. */
+.project:has(.opensCard):hover .cover {
+  transform: translateY(-4px);
+}
+
+/* Text starts on the picture's own left edge. */
+.projectText {
+  padding-top: 1.5rem;
+}
+
+.projectLead .projectText {
+  padding-top: 0;
+}
+
+.projectText :is(h2, h3) {
+  max-width: 19em;
+  font-size: var(--text-subheading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.projectLead .projectText :is(h2, h3) {
+  font-size: var(--text-subtitle);
+  letter-spacing: -0.03em;
+}
+
+.projectSummary {
+  max-width: var(--measure-narrow);
+  margin-top: 0.75rem;
+  color: var(--ink-medium);
+}
+
+.projectLink {
+  margin-top: 0.75rem;
+}
+
+/* The link covers its whole card, so the picture opens it too. */
+.opensCard::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  content: '';
+}
+
+/* ---------- Projects page ---------- */
+
+.listIntro {
+  padding-top: var(--opening-space);
+}
+
+.listBody {
+  padding-bottom: clamp(4.5rem, 9vw, 8rem);
+}
+
+/* ---------- Case study: opening ---------- */
+
+.studyHead {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.studyTitle {
+  margin-top: 1rem;
+}
+
+/* ---------- Case study: the parts ---------- */
+
+.studyBody {
+  margin-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 2rem 4.5rem;
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.part + .part {
+  border-top: 1px solid var(--hairline);
+}
+
+/* The heading stays in view while a long part scrolls past it. */
+.partHead {
+  position: sticky;
+  top: 7rem;
+}
+
+.partHead h2 {
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.partNote {
+  max-width: 26rem;
+  margin-top: 1rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+}
+
+.partLead {
+  max-width: var(--measure);
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+}
+
+.partMore {
+  max-width: var(--measure);
+  margin-top: 1.1rem;
+  color: var(--ink-medium);
+}
+
+.technologies {
+  margin-top: 1.5rem;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+/* Approach: steps down a line */
+.steps {
+  position: relative;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.steps::before {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: calc(0.7rem - 0.5px);
+  width: 1px;
+  content: '';
+  background: linear-gradient(to bottom, rgb(124 168 255 / 55%), rgb(255 255 255 / 10%));
+}
+
+.steps li {
+  position: relative;
+  padding-left: 3rem;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0.2rem;
+  left: 0;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid rgb(124 168 255 / 45%);
+  border-radius: 50%;
+  content: '';
+  background: radial-gradient(circle, var(--color-brand-blue-bright) 0 3px, #0f1422 3.5px);
+}
+
+.steps h3 {
+  font-size: var(--text-lead);
+  line-height: 1.3;
+}
+
+.steps p {
+  max-width: var(--measure);
+  margin-top: 0.4rem;
+  color: var(--ink-medium);
+}
+
+/* System design: plates stacked in order, joined like the pictures */
+.layers {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.layers li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: baseline;
+  gap: 0.4rem 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 1rem;
+  background: linear-gradient(115deg, rgb(124 168 255 / 10%), rgb(255 255 255 / 2%) 55%);
+}
+
+/* The join between one plate and the next: a short line with a dot at each end. */
+.layers li + li::before {
+  position: absolute;
+  top: calc(-1.5rem - 1px);
+  left: 2.25rem;
+  width: 7px;
+  height: calc(1.5rem + 2px);
+  content: '';
+  background:
+    radial-gradient(circle, rgb(124 168 255) 2.5px, transparent 3px) center top / 7px 7px no-repeat,
+    radial-gradient(circle, rgb(124 168 255) 2.5px, transparent 3px) center bottom / 7px 7px
+      no-repeat,
+    linear-gradient(rgb(124 168 255 / 60%), rgb(124 168 255 / 60%)) center / 1.5px 100% no-repeat;
+  transform: translateX(-50%);
+}
+
+.layers h3 {
+  font-size: var(--text-large);
+  line-height: 1.3;
+}
+
+.layers p {
+  color: var(--ink-medium);
+}
+
+/* Evidence, then what it does not show */
+.evidence {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--measure);
+}
+
+.evidence li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.9rem;
+  color: var(--ink-medium);
+}
+
+.evidence svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.15rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+  color: var(--color-brand-blue-bright);
+  background: rgb(124 168 255 / 14%);
+}
+
+.limits {
+  max-width: var(--measure);
+  margin-top: 2.75rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid rgb(255 255 255 / 20%);
+}
+
+.limits h3 {
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.limits ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--ink-medium);
+}
+
+/* ---------- Case study: the takeaway ---------- */
+
+.takeaway {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(5rem, 10vw, 8.5rem) 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.takeaway::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background: radial-gradient(ellipse 60% 80% at 20% 100%, rgb(37 99 235 / 22%), transparent 70%);
+}
+
+.takeaway h2 {
+  font-size: var(--text-title);
+  line-height: 1.04;
+}
+
+.takeawayText {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ---------- Case study: more projects ---------- */
+
+.more {
+  padding: clamp(4rem, 8vw, 6.5rem) 0 clamp(4.5rem, 9vw, 8rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.more > div > h2 {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+/* Here the plates sit in the narrower half of a two-column part, so each one stacks its
+   heading over its text until there is room for the two side by side. */
+@media (min-width: 961px) and (max-width: 1180px) {
+  .layers li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .projectLead .project {
+    display: block;
+  }
+
+  .projectLead .projectText {
+    padding-top: 1.5rem;
+  }
+
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .part {
+    gap: 1.75rem;
+  }
+
+  .partHead {
+    position: static;
+  }
+}
+
+@media (max-width: 720px) {
+  .projects {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .projectLead {
+    grid-column: auto;
+  }
+
+  .partLead {
+    font-size: var(--text-large);
+  }
+
+  .layers li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.1rem 1.25rem;
+  }
+}

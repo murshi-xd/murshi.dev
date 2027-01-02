@@ -52,6 +52,6 @@ Typecheck, lint, unit tests and production build pass. SEO/content regression te
 
 ## Analytics consent and release gate
 
-Google Tag Manager is not requested until a visitor accepts optional analytics. Consent defaults to denied. The preference is stored locally and can be changed from the footer. Advertising consent remains denied by default. A container already loaded on the current page cannot be reliably unloaded when consent is withdrawn; the application updates the consent signal to denied and suppresses its own subsequent manual page views. This depends on every published tag respecting the consent configuration.
+Google Tag Manager is not requested until a visitor accepts optional analytics. Consent defaults to denied. The preference is stored locally and can be changed on the cookie notice, linked from the footer. Advertising consent remains denied by default. A container already loaded on the current page cannot be reliably unloaded when consent is withdrawn; the application updates the consent signal to denied and suppresses its own subsequent manual page views. This depends on every published tag respecting the consent configuration.
 
 Do not activate analytics for public visitors until the owner has reviewed the remote GTM workspace, tested the actual published tags and updated the cookie notice to match their behaviour. Consent implementation is not a legal compliance certification.

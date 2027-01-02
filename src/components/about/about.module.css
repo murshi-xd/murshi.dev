@@ -1,0 +1,549 @@
+/* The About page: a name card that stays in view beside the introduction, the journey, the
+   skills and the editorial approach. Shared pieces are in src/components/shared/page.module.css. */
+
+.layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+  gap: 4rem clamp(3rem, 7vw, 6rem);
+  padding-top: var(--opening-space);
+  padding-bottom: clamp(4.5rem, 9vw, 8rem);
+}
+
+/* ---------- Name card ---------- */
+
+.card {
+  position: sticky;
+  top: var(--jump-top);
+}
+
+.photo {
+  width: 7.5rem;
+  height: 7.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 14%);
+}
+
+/* Drawn a little larger than its circle: the face fills more of it, and the picture's own
+   white corners stay out of sight. */
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.2);
+  transform-origin: 50% 45%;
+}
+
+.now {
+  margin-top: 1.25rem;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.place {
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+}
+
+.jumps {
+  margin-top: 2.25rem;
+}
+
+.jumps a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+  transition: color 0.2s ease;
+}
+
+.jumps a::before {
+  width: 1rem;
+  height: 1px;
+  background: var(--ink-weak);
+  content: '';
+  transition: width 0.2s ease;
+}
+
+.jumps a:hover {
+  color: #fff;
+}
+
+.jumps a:hover::before {
+  width: 1.5rem;
+}
+
+/* ---------- Introduction ---------- */
+
+.name {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.role {
+  margin-top: 0.6rem;
+  color: var(--ink-medium);
+  font-size: var(--text-subheading);
+  letter-spacing: -0.02em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 4%);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+
+.links a:hover {
+  border-color: rgb(255 255 255 / 40%);
+}
+
+.part {
+  margin-top: clamp(4rem, 8vw, 6.5rem);
+}
+
+.part > h2 {
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+
+.partText {
+  max-width: var(--measure);
+  margin-top: 0.75rem;
+  color: var(--ink-medium);
+  font-size: var(--text-large);
+}
+
+.interests {
+  margin-top: 2.5rem;
+}
+
+.prose {
+  display: grid;
+  gap: 1.1rem;
+  max-width: var(--measure);
+  color: var(--ink-medium);
+  font-size: var(--text-large);
+  line-height: 1.65;
+}
+
+.interests strong {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.interests ul,
+.skillList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.interests li,
+.skillList li {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: rgb(255 255 255 / 4%);
+  font-size: var(--text-small);
+  line-height: 1.3;
+}
+
+/* Journey */
+.journey {
+  margin-top: 1.75rem;
+}
+
+.filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.filters button {
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: none;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.filters button:hover {
+  color: #fff;
+}
+
+.filters button[aria-pressed='true'] {
+  color: #0b0d12;
+  background: var(--ink);
+}
+
+/* On a phone the four choices share one full-width line. */
+@media (max-width: 520px) {
+  .filters {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+
+  .filters button {
+    flex: 1 1 auto;
+    padding: 0 0.5rem;
+    font-size: var(--text-caption);
+  }
+}
+
+.chapter {
+  margin-top: 3rem;
+  animation: settle 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.chapter:not([hidden]) ~ .chapter {
+  margin-top: 4.5rem;
+}
+
+.showAll {
+  width: 100%;
+  margin-top: 2rem;
+}
+
+@media (min-width: 721px) {
+  .journey .showAll {
+    display: none;
+  }
+}
+
+.chapter h3 {
+  font-size: var(--text-subtitle);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+/* One entry: a dot on the line, then the title with its date at the far side, who it was
+   with, and the points about it. */
+.entries {
+  position: relative;
+  max-width: 54rem;
+  margin-top: 1.75rem;
+}
+
+.entries::before {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: calc(0.3rem - 0.5px);
+  width: 1px;
+  content: '';
+  background: rgb(255 255 255 / 16%);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  padding: 0 0 2.75rem;
+}
+
+.entry:last-child {
+  padding-bottom: 0;
+}
+
+.entryNode {
+  position: relative;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.62rem;
+  border-radius: 50%;
+  background: var(--ink-medium);
+  box-shadow: 0 0 0 5px var(--color-brand-navy);
+}
+
+.entryBody {
+  min-width: 0;
+}
+
+.entryHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 1.5rem;
+}
+
+.entryTitle {
+  color: var(--ink);
+  font-size: var(--text-subheading);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.entryTitle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.2s ease;
+}
+
+.entryTitle a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.entryWhen {
+  flex: none;
+  color: var(--ink-weak);
+  font-size: var(--text-base);
+}
+
+.entryPlace {
+  margin-top: 0.2rem;
+  color: var(--ink-medium);
+  font-size: var(--text-large);
+}
+
+.entryLines {
+  display: grid;
+  gap: 0.6rem;
+  max-width: var(--measure);
+  margin-top: 0.9rem;
+  padding-left: 1.35rem;
+  color: var(--ink);
+  list-style: circle;
+}
+
+.entryLines li::marker {
+  color: var(--ink-weak);
+}
+
+/* The extra education list */
+.more {
+  margin-top: 4rem;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.more summary {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::after {
+  flex: none;
+  content: '+';
+  color: var(--ink-medium);
+  font-size: var(--text-subheading);
+  font-weight: 300;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.more[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.more summary:hover {
+  color: #fff;
+}
+
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 4rem;
+  padding: 0.5rem 0 2.5rem;
+}
+
+.moreGrid h3 {
+  margin: 2rem 0 0.75rem;
+  color: var(--ink-medium);
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.moreGrid > div > h3:first-child {
+  margin-top: 0;
+}
+
+.moreItem {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid rgb(255 255 255 / 6%);
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+}
+
+.moreItem strong,
+.moreItem a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.moreItem a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- Toolkit ---------- */
+
+.toolkit {
+  margin-top: 2.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.toolkitRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--hairline);
+  transition: background 0.2s ease;
+}
+
+.toolkitRow h3 {
+  font-size: var(--text-lead);
+}
+
+.editorial {
+  margin-top: 1.25rem;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  /* The card opens the page, and the page is short enough to scroll without its links. */
+  .card {
+    position: static;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .photo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .now {
+    margin-top: 0;
+  }
+
+  .jumps {
+    display: none;
+  }
+
+  /* The date drops under the title. */
+  .entryHead {
+    flex-direction: column;
+  }
+
+  .entryTitle {
+    font-size: var(--text-large);
+  }
+
+  .entryWhen {
+    font-size: var(--text-caption);
+  }
+
+  .entryPlace,
+  .entryLines {
+    font-size: var(--text-base);
+  }
+
+  .entryNode {
+    margin-top: 0.45rem;
+  }
+
+  .entry {
+    grid-template-columns: 1.9rem minmax(0, 1fr);
+    padding-bottom: 2.25rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .moreGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The journey starts with the three latest jobs; see Journey.tsx. */
+  .journey[data-short] .entry:nth-child(n + 4),
+  .journey[data-short] .chapter ~ .chapter {
+    display: none;
+  }
+
+  .prose {
+    font-size: var(--text-body);
+  }
+
+  .chapter h3 {
+    font-size: var(--text-lead);
+  }
+
+  .toolkitRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

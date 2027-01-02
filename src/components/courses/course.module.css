@@ -1,0 +1,783 @@
+/* A course page: its opening, and the outline drawn as a route. Phases are stops on the
+   main line, modules branch off a stop, and chapters hang from a module.
+   The page wrapper and shared pieces are in src/components/shared/page.module.css. */
+
+/* ---------- Opening ---------- */
+
+.courseHead {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+/* The soft sheets of light beside the title, as on the other pages, sit behind this block. */
+.courseTitle {
+  position: relative;
+  isolation: isolate;
+  margin-top: 1.75rem;
+}
+
+.courseMeta {
+  margin-top: 1.25rem;
+}
+
+.courseTitle h1 {
+  font-size: var(--text-display);
+  line-height: 1.02;
+}
+
+.courseIntro {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  color: var(--ink-medium);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+/* ---------- The outline ---------- */
+
+.outline {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  padding-bottom: clamp(4.5rem, 9vw, 8rem);
+}
+
+.outlineHead {
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid var(--hairline);
+}
+
+.outlineHead h2 {
+  font-size: var(--text-heading);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.outlineHead p {
+  max-width: var(--measure);
+  margin-top: 0.6rem;
+  color: var(--ink-medium);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem 4rem;
+}
+
+/* ---------- Jump to a phase ---------- */
+
+/* The list scrolls, which would cut off a ring drawn outside the link. */
+.railNav a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* On wide screens: the whole route in miniature, kept in view */
+.rail {
+  position: sticky;
+  top: 7rem;
+}
+
+.railLabel {
+  margin-bottom: 0.75rem;
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+.railNav {
+  position: relative;
+  max-height: calc(100vh - 11.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 18%) transparent;
+}
+
+.railNav a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: 0.35rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.75rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+.railNav a:hover,
+.railNav a[data-open='true'] {
+  color: var(--ink);
+}
+
+/* The line to the next phase */
+.railNav a::before {
+  position: absolute;
+  top: 1.15rem;
+  bottom: -1.15rem;
+  left: calc(0.6rem - 0.5px);
+  width: 1px;
+  content: '';
+  background: rgb(255 255 255 / 16%);
+}
+
+.railNav a:last-child::before {
+  display: none;
+}
+
+/* Its stop: lit while the phase is open */
+.railNav a::after {
+  position: absolute;
+  top: calc(1.15rem - 4px);
+  left: calc(0.6rem - 4.5px);
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgb(124 168 255 / 70%);
+  border-radius: 50%;
+  content: '';
+  background: #0b0d12;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.railNav a[data-open='true']::after {
+  border-color: var(--color-brand-blue-bright);
+  background: var(--color-brand-blue-bright);
+  box-shadow: 0 0 0 4px rgb(124 168 255 / 18%);
+}
+
+.number {
+  color: var(--ink-weak);
+  font-family: var(--font-code);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+}
+
+/* ---------- Search and filter ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  margin-bottom: clamp(2rem, 4vw, 2.75rem);
+}
+
+.search {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.search svg {
+  position: absolute;
+  top: 50%;
+  left: 1.1rem;
+  color: var(--ink-weak);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1.1rem 0 2.9rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  /* Transparent rather than none, so a forced-colours theme still draws it. */
+  outline: 2px solid transparent;
+  color: var(--ink);
+  background: rgb(255 255 255 / 4%);
+  font: inherit;
+  font-size: var(--text-base);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search input::placeholder {
+  color: var(--ink-weak);
+}
+
+.search input:focus-visible {
+  border-color: rgb(124 168 255 / 70%);
+  box-shadow: 0 0 0 4px rgb(124 168 255 / 14%);
+}
+
+.filter {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.9rem 0 1.1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: rgb(255 255 255 / 4%);
+}
+
+.filter:focus-within {
+  border-color: rgb(124 168 255 / 70%);
+  box-shadow: 0 0 0 4px rgb(124 168 255 / 14%);
+}
+
+.filter select {
+  min-height: 44px;
+  border: 0;
+  outline: 2px solid transparent;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-base);
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.toolButtons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.toolButtons button {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ink-medium);
+  background: none;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.toolButtons button:first-child {
+  color: var(--ink);
+}
+
+.toolButtons button:hover:enabled {
+  color: #fff;
+}
+
+.toolButtons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---------- The route: phases ---------- */
+
+.route {
+  --node: 2.75rem;
+  --gutter: 4.75rem;
+}
+
+.stop {
+  position: relative;
+  padding: 0 0 1.5rem var(--gutter);
+}
+
+.stop:last-child {
+  padding-bottom: 0;
+}
+
+/* The main line, from this stop to the next */
+.stop::before {
+  position: absolute;
+  top: calc(var(--node) / 2);
+  bottom: calc(var(--node) / -2);
+  left: calc(var(--node) / 2 - 0.5px);
+  width: 1px;
+  content: '';
+  background: rgb(124 168 255 / 28%);
+}
+
+.stop:last-child::before {
+  display: none;
+}
+
+.stopButton {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding: 0.35rem 0 0.75rem;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stopButton:disabled {
+  cursor: default;
+}
+
+.stopNumber {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: var(--node);
+  height: var(--node);
+  place-items: center;
+  border: 1px solid rgb(124 168 255 / 45%);
+  border-radius: 50%;
+  color: var(--ink);
+  background: #0f1422;
+  font-family: var(--font-code);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+
+.stopButton:hover:enabled .stopNumber {
+  border-color: var(--color-brand-blue-bright);
+}
+
+.stop[data-open='true'] .stopNumber {
+  border-color: var(--color-brand-blue-bright);
+  color: #fff;
+  background: #16223f;
+  box-shadow:
+    0 0 0 5px rgb(124 168 255 / 12%),
+    0 0 24px rgb(124 168 255 / 35%);
+}
+
+.stopTitle {
+  display: block;
+  font-size: var(--text-subheading);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+  transition: color 0.2s ease;
+}
+
+.stopButton:hover:enabled .stopTitle {
+  color: #fff;
+}
+
+.stopSummary {
+  display: block;
+  max-width: var(--measure);
+  margin-top: 0.5rem;
+  color: var(--ink-medium);
+}
+
+.stopMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.4rem;
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+/* A closed phase shows its modules as small stops on a short line. */
+.peek {
+  display: inline-flex;
+  align-items: center;
+}
+
+.peek i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid rgb(124 168 255 / 65%);
+  border-radius: 50%;
+}
+
+.peek i + i {
+  margin-left: 0.6rem;
+}
+
+.peek i + i::before {
+  position: absolute;
+  top: calc(50% - 0.5px);
+  right: calc(100% + 1.5px);
+  width: 0.6rem;
+  height: 1px;
+  content: '';
+  background: rgb(124 168 255 / 45%);
+}
+
+.chevron {
+  margin-top: 0.45rem;
+  color: var(--ink-weak);
+  transition:
+    transform 0.25s ease,
+    color 0.2s ease;
+}
+
+[aria-expanded='true'] > .chevron {
+  color: var(--ink);
+  transform: rotate(180deg);
+}
+
+.emptyNote {
+  max-width: var(--measure);
+  padding-bottom: 0.75rem;
+  color: var(--ink-medium);
+}
+
+/* ---------- Modules: a branch off the stop ---------- */
+
+.modules {
+  --branch: 0.5rem;
+  --module-node: 1.6rem;
+
+  position: relative;
+  margin: 0.5rem 0 0.75rem;
+}
+
+/* The branch leaves the main line, turns, and drops to the first module. */
+.modules::before {
+  position: absolute;
+  top: -0.5rem;
+  left: calc(var(--node) / 2 - var(--gutter));
+  width: calc(var(--gutter) - var(--node) / 2 + var(--branch));
+  height: calc(0.5rem + var(--module-node));
+  border-top: 1px solid rgb(124 168 255 / 45%);
+  border-right: 1px solid rgb(124 168 255 / 45%);
+  border-top-right-radius: 0.9rem;
+  content: '';
+}
+
+.module {
+  position: relative;
+  padding-left: 2.1rem;
+}
+
+/* The branch, from this module to the next */
+.module::before {
+  position: absolute;
+  top: var(--module-node);
+  bottom: calc(-1 * var(--module-node));
+  left: calc(var(--branch) - 1px);
+  width: 1px;
+  content: '';
+  background: rgb(124 168 255 / 28%);
+}
+
+.module:last-child::before {
+  display: none;
+}
+
+.module::after {
+  position: absolute;
+  top: calc(var(--module-node) - 4.5px);
+  left: calc(var(--branch) - 5px);
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid rgb(124 168 255 / 75%);
+  border-radius: 50%;
+  content: '';
+  background: #0b0d12;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.module[data-open='true']::after {
+  border-color: var(--color-brand-blue-bright);
+  background: var(--color-brand-blue-bright);
+  box-shadow: 0 0 0 4px rgb(124 168 255 / 18%);
+}
+
+.moduleButton {
+  display: grid;
+  width: 100%;
+  min-height: 3.2rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moduleButton:disabled {
+  cursor: default;
+}
+
+.moduleButton .number {
+  padding-top: 0.15rem;
+}
+
+.moduleTitle {
+  display: block;
+  font-size: var(--text-large);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+.moduleButton:hover:enabled .moduleTitle {
+  color: #fff;
+}
+
+.moduleMeta {
+  display: block;
+  color: var(--ink-weak);
+  font-size: var(--text-small);
+}
+
+.moduleButton .chevron {
+  margin-top: 0.2rem;
+}
+
+.moduleBody {
+  padding: 0 0 1rem 1.9rem;
+}
+
+.moduleSummary {
+  max-width: var(--measure);
+  margin-bottom: 0.5rem;
+  color: var(--ink-medium);
+}
+
+/* ---------- Chapters ---------- */
+
+/* A grid, not text columns: a chapter keeps its place when its notes open. */
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  align-items: start;
+  gap: 0 3rem;
+}
+
+.chapter {
+  position: relative;
+  padding: 0.65rem 0 0.65rem 1.5rem;
+  color: var(--ink-medium);
+  line-height: 1.4;
+}
+
+/* Hollow while a chapter is planned, filled once its lesson can be read. */
+.chapter::before {
+  position: absolute;
+  top: 1.07rem;
+  left: 0.1rem;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid rgb(255 255 255 / 32%);
+  border-radius: 50%;
+  content: '';
+}
+
+.chapter[data-available='true']::before {
+  border-color: #8fe9cf;
+  background: #8fe9cf;
+  box-shadow: 0 0 0 3px rgb(98 222 190 / 16%);
+}
+
+.chapter a {
+  position: relative;
+  color: var(--ink);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.chapter a svg {
+  display: inline;
+  margin-left: 0.15rem;
+  color: var(--ink-medium);
+  vertical-align: -0.15em;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.chapter a:hover svg {
+  color: #fff;
+  transform: translateX(3px);
+}
+
+/* The whole row is the target, so a lesson is easy to open on a phone. */
+.chapter a::after {
+  position: absolute;
+  inset: -0.65rem 0;
+  content: '';
+}
+
+.chapter a:hover {
+  color: #fff;
+}
+
+/* ---------- Notes, projects and practice ---------- */
+
+.support {
+  max-width: var(--measure);
+  margin-top: 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 3%);
+}
+
+.support summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+
+.support summary::-webkit-details-marker {
+  display: none;
+}
+
+.supportLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.supportLabel svg {
+  flex: none;
+  color: var(--color-brand-blue-bright);
+}
+
+.supportCount {
+  flex: none;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  color: var(--ink-weak);
+  font-family: var(--font-code);
+  font-size: var(--text-micro);
+}
+
+.supportList {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 0.9rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.supportKind {
+  color: var(--ink-weak);
+  font-size: var(--text-caption);
+}
+
+.supportTitle {
+  margin-top: 0.15rem;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.supportText {
+  margin-top: 0.2rem;
+  color: var(--ink-medium);
+  font-size: var(--text-small);
+  white-space: pre-wrap;
+}
+
+.stopSupport {
+  padding-bottom: 0.5rem;
+}
+
+/* ---------- Nothing found ---------- */
+
+.noResults {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 3.5rem 1.5rem;
+  border: 1px dashed rgb(255 255 255 / 16%);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+.noResults svg {
+  margin-bottom: 0.5rem;
+  color: var(--ink-weak);
+}
+
+.noResultsTitle {
+  font-size: var(--text-lead);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.noResultsText {
+  color: var(--ink-medium);
+}
+
+.noResults button {
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.noResults button:hover {
+  color: #fff;
+}
+
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .courseIntro {
+    font-size: var(--text-large);
+  }
+
+  .route {
+    --node: 2.25rem;
+    --gutter: 3.25rem;
+  }
+
+  .stopButton {
+    padding-top: 0.15rem;
+  }
+
+  .stopNumber {
+    font-size: var(--text-micro);
+  }
+
+  .module {
+    padding-left: 1.6rem;
+  }
+
+  .moduleBody {
+    padding-left: 0;
+  }
+
+  /* A phone keeps the search; tapping a phase does the rest. */
+  .filter,
+  .toolButtons {
+    display: none;
+  }
+}

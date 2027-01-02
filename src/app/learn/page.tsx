@@ -1,26 +1,20 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BrainCircuit,
-  BookOpen,
-  Cloud,
-  Network,
-  Workflow,
-} from 'lucide-react';
-import { createPageMetadata } from '@/lib/metadata';
+import { ArrowUpRight, BrainCircuit, Cloud, Network, Workflow } from 'lucide-react';
 import { PageLayout } from '@/components/layout/PageLayout';
-import { Container } from '@/components/ui/Container';
-import { Card } from '@/components/ui/Card';
-import { SectionHeading } from '@/components/ui/SectionHeading';
-import { PageHero } from '@/components/shared/PageHero';
+import styles from '@/components/learn/learn.module.css';
 import { Reveal } from '@/components/shared/Reveal';
-import { loadPublicLearningPaths, loadPublicCourses } from '@/content/cms-readers';
+import { SectionHead } from '@/components/shared/SectionHead';
+import page from '@/components/shared/page.module.css';
+import { loadPublicCourses, loadPublicLearningPaths } from '@/content/cms-readers';
+import { createPageMetadata } from '@/lib/metadata';
 import { serializeJsonLd, webPageStructuredData } from '@/lib/site';
 
+const description =
+  'Explore four practical programmes covering AI Engineering, System Design & Architecture, AI-Assisted Software Engineering, and Cloud & Production Engineering.';
+
 export const metadata = createPageMetadata({
-  title: 'Learn',
-  description: 'Explore four practical programmes covering AI Engineering, System Design & Architecture, AI-Assisted Software Engineering, and Cloud & Production Engineering.',
+  title: 'Learn AI and Software Engineering',
+  description,
   path: '/learn',
 });
 
@@ -39,94 +33,92 @@ export default async function LearnPage() {
 
   return (
     <PageLayout>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(webPageStructuredData({ path: '/learn', name: 'Learn', description: 'Explore four practical programmes covering AI Engineering, System Design & Architecture, AI-Assisted Software Engineering, and Cloud & Production Engineering.' })) }} />
-      <PageHero
-        eyebrow="Learn · Four engineering paths"
-        title="Learn to understand the system, not just use the tools."
-        description="Build the mental models behind modern software. Choose a programme to explore its curriculum, engineering decisions and practical work."
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(
+            webPageStructuredData({ path: '/learn', name: 'Learn AI and Software Engineering', description }),
+          ),
+        }}
       />
+      <div className={page.page}>
+        <div className={styles.learnIntro}>
+          <div className={page.inner}>
+            <SectionHead
+              heading="h1"
+              title="Learn to understand the system, not just use the tools."
+              motif={3}
+            >
+              Build the mental models behind modern software. Choose a programme to explore its
+              curriculum, engineering decisions and practical work.
+            </SectionHead>
+          </div>
+        </div>
 
-      <section className="portfolio-section">
-        <Container>
-          <SectionHeading
-            eyebrow="Choose a direction"
-            title="Four paths. One engineering mindset."
-            description="Start with the area closest to the systems you want to build. Open a path to explore its full curriculum."
-          />
-          <div className="learning-path-grid">
-            {learningPaths.map((path, index) => {
-              const Icon = pathIcons[path.icon];
-              const relatedCourse = courses.find((course) => path.courseSlugs.includes(course.slug));
-              const courseHref = relatedCourse ? `/courses/${relatedCourse.slug}` : '/learn';
-              const isPublished = relatedCourse?.status === 'published';
+        <section className={styles.learnPaths}>
+          <div className={page.inner}>
+            <Reveal>
+              <SectionHead title="Four paths. One engineering mindset.">
+                Start with the area closest to the systems you want to build. Open a path to explore
+                its full curriculum.
+              </SectionHead>
+            </Reveal>
 
-              return (
-                <Reveal key={path.slug} delay={index * 65}>
-                  <Link
-                    id={path.slug}
-                    href={courseHref}
-                    className="path-card-link scroll-mt-24"
-                  >
-                    <Card className="learning-path-card learn-path-card">
-                      <div className="path-card-top">
-                        <Icon size={22} aria-hidden="true" />
-                        <span>{String(index + 1).padStart(2, '0')}</span>
+            <div className={styles.lanes}>
+              {learningPaths.map((path, index) => {
+                const Icon = pathIcons[path.icon];
+                const relatedCourse = courses.find((course) =>
+                  path.courseSlugs.includes(course.slug),
+                );
+                const courseHref = relatedCourse ? `/courses/${relatedCourse.slug}` : '/learn';
+                const isPublished = relatedCourse?.status === 'published';
+
+                return (
+                  <Reveal key={path.slug} className={styles.laneSlot}>
+                    <Link
+                      id={path.slug}
+                      href={courseHref}
+                      className={`${styles.lane} scroll-mt-28`}
+                      data-tone={index % 4}
+                    >
+                      <div className={styles.laneText}>
+                        <Icon className={styles.laneIcon} size={26} aria-hidden="true" />
+                        <h3>{path.title}</h3>
+                        <p className={styles.laneLevel}>{path.level}</p>
+                        <p className={styles.laneAbout}>{path.description}</p>
+                        <div className={styles.laneFoot}>
+                          <span
+                            className={page.status}
+                            data-state={isPublished ? 'available' : undefined}
+                          >
+                            {isPublished ? 'Available' : 'In development'}
+                          </span>
+                          <span className={page.moreLink}>
+                            Explore course <ArrowUpRight size={16} aria-hidden="true" />
+                          </span>
+                        </div>
                       </div>
-                      <h2>{path.title}</h2>
-                      <p className="path-level">{path.level}</p>
-                      <p className="path-description">{path.description}</p>
 
-                      <div className="path-topics-block">
-                        <p className="path-detail-label">Key areas</p>
-                        <ul className="path-topics">
-                          {path.topics.map((topic) => <li key={topic}>{topic}</li>)}
+                      <div className={styles.laneMap}>
+                        <p className={styles.laneMapLabel}>Key areas</p>
+                        <ul
+                          role="list"
+                          className={styles.stops}
+                          style={{ '--stops': path.topics.length } as React.CSSProperties}
+                        >
+                          {path.topics.map((topic) => (
+                            <li key={topic}>{topic}</li>
+                          ))}
                         </ul>
                       </div>
-
-                      <div className="path-card-footer">
-                        <span className={isPublished ? 'path-status path-status--published' : 'path-status'}>
-                          {isPublished ? 'Available' : 'In development'}
-                        </span>
-                        <span className="path-link">
-                          Explore course <ArrowUpRight size={15} aria-hidden="true" />
-                        </span>
-                      </div>
-                    </Card>
-                  </Link>
-                </Reveal>
-              );
-            })}
+                    </Link>
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
-        </Container>
-      </section>
-
-      <section className="portfolio-section portfolio-section--alternate">
-        <Container>
-          <SectionHeading
-            eyebrow="Keep learning"
-            title="Use reliable references. Then put the ideas into practice."
-            description="Use the resource library for primary documentation, and the blog for explanations and lessons from engineering work."
-          />
-          <div className="learn-next-grid">
-            <Card className="learn-next-card">
-              <BookOpen size={22} className="text-blue-300" aria-hidden="true" />
-              <h3>Official documentation and references</h3>
-              <p>Curated primary sources for AI, software, data, cloud and security.</p>
-              <Link href="/resources" className="brand-button brand-button--primary">
-                Browse resources <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            </Card>
-            <Card className="learn-next-card">
-              <Network size={22} className="text-blue-300" aria-hidden="true" />
-              <h3>Engineering notes and explanations</h3>
-              <p>Longer-form thinking on architecture, experiments and practical engineering decisions.</p>
-              <Link href="/blog" className="text-link">
-                Visit the blog <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </Card>
-          </div>
-        </Container>
-      </section>
+        </section>
+      </div>
     </PageLayout>
   );
 }

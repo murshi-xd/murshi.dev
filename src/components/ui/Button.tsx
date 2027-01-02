@@ -11,15 +11,18 @@ const variants = {
   ghost: 'brand-button--ghost',
 };
 
+/** The site's pill button. It does not submit a form unless `type` says so. */
 export function Button({
   variant = 'primary',
+  type = 'button',
   className = '',
   children,
   ...props
 }: Props) {
   return (
     <button
-      className={`brand-button ${variants[variant]} ${className}`}
+      type={type}
+      className={`brand-button ${variants[variant]} ${className}`.trim()}
       {...props}
     >
       {children}
